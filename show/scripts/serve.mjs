@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Serves the artifacts in ./.museum under museum's toolbar.
+// Serves the pages in ./.show under the viewer's toolbar.
 //
 //   node serve.mjs
 //
-// Each folder in .museum is an artifact. Its index.html is shown in a
+// Each folder in .show is a page. Its index.html is shown in a
 // sandboxed frame below the toolbar; a folder without one shows its files.
 // Built-in modules only, Node 22.2 or newer (for zlib.crc32).
 
@@ -16,18 +16,18 @@ import { pipeline, Readable } from "node:stream";
 import zlib from "node:zlib";
 
 if (typeof zlib.crc32 !== "function") {
-  fail(`museum needs Node 22.2 or newer, this is Node ${process.versions.node}.`);
+  fail(`The viewer needs Node 22.2 or newer, this is Node ${process.versions.node}.`);
 }
 
 const [arg] = process.argv.slice(2);
 if (arg) fail(`Unknown argument ${arg}.\nUsage: node serve.mjs`);
 
 const root = process.cwd();
-const museum = path.join(root, ".museum");
-if (!isDirectory(museum)) {
-  fail(`There is no .museum folder in ${shown(root)}.\nCreate it, or run this from the folder that has it.`);
+const pagesDir = path.join(root, ".show");
+if (!isDirectory(pagesDir)) {
+  fail(`There is no .show folder in ${shown(root)}.\nCreate it, or run this from the folder that has it.`);
 }
-const museumReal = fs.realpathSync(museum);
+const pagesReal = fs.realpathSync(pagesDir);
 // The repository as org/folder: the last two parts of its path.
 const folder = path.basename(root);
 const repo = `${path.basename(path.dirname(root))}/${folder}`;
@@ -121,25 +121,25 @@ const ICONS = {
   image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />',
 };
 
-// Appended to HTML that the frame loads: links that leave the artifact open
+// Appended to HTML that the frame loads: links that leave the page open
 // in a new tab instead of inside the frame.
 const FRAME_SCRIPT = `addEventListener("click", (event) => {
   const link = event.target instanceof Element && event.target.closest("a[href]");
   if (!link || link.hasAttribute("target")) return;
   const url = new URL(link.getAttribute("href"), document.baseURI);
   if (url.protocol === "javascript:") return;
-  const artifact = location.pathname.split("/", 3).join("/") + "/";
-  if (url.host !== location.host || url.protocol !== location.protocol || !url.pathname.startsWith(artifact)) {
+  const base = location.pathname.split("/", 3).join("/") + "/";
+  if (url.host !== location.host || url.protocol !== location.protocol || !url.pathname.startsWith(base)) {
     link.setAttribute("target", "_blank");
   }
 }, true);`;
 
 // Runs before the page paints, so the saved choices apply without a flash.
 const HEAD_SCRIPT = `try {
-  const theme = localStorage.getItem("museum-theme");
+  const theme = localStorage.getItem("show-theme");
   if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-  if (localStorage.getItem("museum-files") === "list") document.documentElement.dataset.files = "list";
-  if (localStorage.getItem("museum-view") === "list") document.documentElement.dataset.view = "list";
+  if (localStorage.getItem("show-files") === "list") document.documentElement.dataset.files = "list";
+  if (localStorage.getItem("show-view") === "list") document.documentElement.dataset.view = "list";
 } catch {}`;
 
 const PAGE_SCRIPT = `addEventListener("blur", () => {
@@ -165,8 +165,8 @@ for (const choice of choices) {
     if (fallback) delete root.dataset[name];
     else root.dataset[name] = value;
     try {
-      if (fallback) localStorage.removeItem("museum-" + name);
-      else localStorage.setItem("museum-" + name, value);
+      if (fallback) localStorage.removeItem("show-" + name);
+      else localStorage.setItem("show-" + name, value);
     } catch {}
     check();
   });
@@ -188,7 +188,7 @@ for (const menu of document.querySelectorAll(".menu")) {
   });
 }
 
-// Each preview on the homepage draws its artifact at 1280 by 800 and scales
+// Each preview on the homepage draws its page at 1280 by 800 and scales
 // it down to the frame.
 const fit = new ResizeObserver((entries) => {
   for (const entry of entries) entry.target.style.setProperty("--scale", entry.contentRect.width / 1280);
@@ -296,7 +296,7 @@ body:has(#group:popover-open) .title svg { transform: rotate(180deg); }
 #group { max-width: min(360px, calc(100vw - 16px)); }
 main { flex: 1; min-height: 0; }
 .stage { display: flex; }
-.artifact { flex: 1; width: 100%; border: 0; background: Canvas; }
+.page { flex: 1; width: 100%; border: 0; background: Canvas; }
 .wall { overflow: auto; padding: 20px; }
 .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 20px 16px; max-width: 1440px; margin: 0 auto;
   padding: 0; list-style: none; }
@@ -357,8 +357,8 @@ start();
 
 // Startup ------------------------------------------------------------------
 
-// Starts on this folder's own port. When that port is taken by museum for
-// the same folder, in another session, waits for it instead; when it is
+// Starts on this folder's own port. When that port is taken by the viewer
+// for the same folder, in another session, waits for it instead; when it is
 // taken by anything else, moves on to the next port.
 async function start() {
   for (let i = 0; i < PORTS; i++) {
@@ -410,7 +410,7 @@ function listen(port) {
   });
 }
 
-// Asks the program on the port whether it is museum for this folder.
+// Asks the program on the port whether it is the viewer for this folder.
 async function occupant(port) {
   try {
     const response = await fetch(`http://127.0.0.1:${port}/_/id`, { signal: AbortSignal.timeout(1000) });
@@ -430,10 +430,10 @@ function links(port) {
 
 // Routes -------------------------------------------------------------------
 
-// /               the homepage, a wall of the artifacts with previews
-// /{name}         an artifact under the toolbar
-// /{name}/_/{path} the artifact's files
-// /{name}.zip     the artifact as a zip
+// /               the homepage, a wall of the pages with previews
+// /{name}         a page under the toolbar
+// /{name}/_/{path} the page's files
+// /{name}.zip     the page as a zip
 // /_/id           the id that tells this server apart from other programs
 function route(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -452,34 +452,34 @@ function route(req, res) {
   if (segments.length === 1 && first === "") return home(req, res);
   if (first === "_") return own(req, res, segments.slice(1));
   if (segments.length === 1) {
-    if (isArtifact(first)) return page(req, res, first);
-    if (first.endsWith(".zip") && isArtifact(first.slice(0, -4))) return download(req, res, first.slice(0, -4));
+    if (isPage(first)) return page(req, res, first);
+    if (first.endsWith(".zip") && isPage(first.slice(0, -4))) return download(req, res, first.slice(0, -4));
     return notFound(req, res);
   }
-  if (!isArtifact(first)) return notFound(req, res);
+  if (!isPage(first)) return notFound(req, res);
   if (segments.length === 2 && second === "") return redirect(req, res, target.slice(0, -1));
   if (second === "_") return file(req, res, first, rest);
   notFound(req, res);
 }
 
 function home(req, res) {
-  const names = artifacts();
+  const names = pages();
   const works = names
     .map((name) => {
       const index = resolve(name, ["index.html"]);
-      const count = flatten(walk(path.join(museum, name))).length;
+      const count = flatten(walk(path.join(pagesDir, name))).length;
       // Previews only run scripts: no dialogs, popups or downloads on the homepage.
       const preview = index?.stat.isFile()
-        ? `<iframe src="${artifactUrl(name)}/_/index.html" sandbox="allow-scripts" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`
+        ? `<iframe src="${pageUrl(name)}/_/index.html" sandbox="allow-scripts" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`
         : `<span class="shapes">${icon("shapes", 24)}</span>`;
-      return `<li class="work" data-name="${escapeHtml(name)}"><div class="frame">${preview}</div><div class="placard"><a href="${artifactUrl(name)}">${escapeHtml(name)}</a><span class="meta">${count} ${count === 1 ? "file" : "files"}</span></div></li>`;
+      return `<li class="work" data-name="${escapeHtml(name)}"><div class="frame">${preview}</div><div class="placard"><a href="${pageUrl(name)}">${escapeHtml(name)}</a><span class="meta">${count} ${count === 1 ? "file" : "files"}</span></div></li>`;
     })
     .join("");
   const wall = names.length
-    ? `<ul class="works">${works}</ul><p class="empty no-match" hidden>No artifacts match.</p>`
-    : `<p class="empty">No artifacts yet. Each folder in .museum shows up here.</p>`;
+    ? `<ul class="works">${works}</ul><p class="empty no-match" hidden>No pages match.</p>`
+    : `<p class="empty">No pages yet. Each folder in .show appears here.</p>`;
   const find = names.length
-    ? `<div class="find"><input placeholder="Filter artifacts" aria-label="Filter artifacts" autocomplete="off" spellcheck="false"><button class="button" type="button" aria-label="Filter artifacts" title="Filter artifacts  /">${icon("search")}</button></div>`
+    ? `<div class="find"><input placeholder="Filter pages" aria-label="Filter pages" autocomplete="off" spellcheck="false"><button class="button" type="button" aria-label="Filter pages" title="Filter pages  /">${icon("search")}</button></div>`
     : "";
   sendPage(req, res, {
     title: repo,
@@ -492,20 +492,20 @@ function home(req, res) {
 function page(req, res, name) {
   const index = resolve(name, ["index.html"]);
   const framed = Boolean(index?.stat.isFile());
-  const members = artifacts()
-    .map((other) => `<a href="${artifactUrl(other)}"${other === name ? ' aria-current="true"' : ""}><span>${escapeHtml(other)}</span>${icon("check", 14)}</a>`)
+  const members = pages()
+    .map((other) => `<a href="${pageUrl(other)}"${other === name ? ' aria-current="true"' : ""}><span>${escapeHtml(other)}</span>${icon("check", 14)}</a>`)
     .join("");
-  const frame = `<main class="stage"><iframe class="artifact" src="${artifactUrl(name)}/_/index.html" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write"></iframe></main>`;
+  const frame = `<main class="stage"><iframe class="page" src="${pageUrl(name)}/_/index.html" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write"></iframe></main>`;
   sendPage(req, res, {
     title: name,
-    bar: `<div class="group"><a class="button" href="/" aria-label="All artifacts in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Artifacts in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${artifactUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
+    bar: `<div class="group"><a class="button" href="/" aria-label="All pages in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Pages in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${pageUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
     menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu({ files: !framed })}`,
     main: framed ? frame : fileView(name),
   });
 }
 
 function fileView(name) {
-  const nodes = walk(path.join(museum, name));
+  const nodes = walk(path.join(pagesDir, name));
   const files = flatten(nodes);
   const total = files.reduce((sum, file) => sum + file.size, 0);
   const link = (file, inner) =>
@@ -529,12 +529,12 @@ function fileView(name) {
   return `<main class="files"><div><h1>${escapeHtml(name)}</h1><ul class="tree">${tree(nodes)}</ul><ul class="list">${list}</ul><p class="total"><span>${count}</span><span>${formatSize(total)}</span></p></div></main>`;
 }
 
-// Serves a file of the artifact as it is, sandboxed like the frame. HTML that
+// Serves a file of the page as it is, sandboxed like the frame. HTML that
 // the frame loads gets FRAME_SCRIPT. A folder serves its index.html.
 function file(req, res, name, segments) {
-  // The sandboxed frame has an opaque origin, so the artifact's own fonts,
+  // The sandboxed frame has an opaque origin, so the page's own fonts,
   // module scripts and fetches are cross-origin requests. Every response here
-  // allows them, so an artifact can see its own 404s and redirects too.
+  // allows them, so a page can see its own 404s and redirects too.
   res.setHeader("Access-Control-Allow-Origin", "*");
   const isFolder = segments.at(-1) === "";
   if (isFolder) segments = segments.slice(0, -1);
@@ -572,14 +572,14 @@ function serveFile(req, res, { real, stat }) {
   stream(req, res, real, { ...headers, "Content-Length": stat.size });
 }
 
-// The artifact folder as a zip, built for each request and sent file by
+// The page's folder as a zip, built for each request and sent file by
 // file. Entries are stored uncompressed under {name}/, with UTF-8 names.
 function download(req, res, name) {
-  const files = flatten(walk(path.join(museum, name))).map((file) => ({ ...file, entry: Buffer.from(`${name}/${file.path}`) }));
+  const files = flatten(walk(path.join(pagesDir, name))).map((file) => ({ ...file, entry: Buffer.from(`${name}/${file.path}`) }));
   // Without ZIP64, a zip holds at most 65535 entries and 4 GiB.
   const size = files.reduce((sum, file) => sum + 30 + 46 + 2 * file.entry.length + file.size, 22);
   if (files.length > 0xffff || size > 0xffffffff) {
-    return send(req, res, 413, { "Content-Type": TEXT }, "This artifact is too large to zip.");
+    return send(req, res, 413, { "Content-Type": TEXT }, "This page is too large to zip.");
   }
   const ascii = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
   const utf8 = encodeURIComponent(name).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
@@ -596,7 +596,7 @@ async function* zip(name, files) {
   const central = [];
   let offset = 0;
   for (const file of files) {
-    const data = await fs.promises.readFile(path.join(museum, name, file.path));
+    const data = await fs.promises.readFile(path.join(pagesDir, name, file.path));
     const { entry } = file;
     const crc = zlib.crc32(data);
     const [time, date] = dosTime(file.mtime);
@@ -659,15 +659,15 @@ function stream(req, res, file, headers) {
   pipeline(fs.createReadStream(file), res, () => {});
 }
 
-// Artifacts and their files --------------------------------------------------
+// Pages and their files ----------------------------------------------------
 
-// An artifact is a folder directly in .museum. Hidden folders and "_", which
-// the toolbar's own routes use, are not artifacts; neither are symlinks.
-function artifacts() {
+// A page is a folder directly in .show. Hidden folders and "_", which
+// the toolbar's own routes use, are not pages; neither are symlinks.
+function pages() {
   try {
     return fs
-      .readdirSync(museum, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && isArtifactName(entry.name))
+      .readdirSync(pagesDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && isPageName(entry.name))
       .map((entry) => entry.name)
       .sort(byName);
   } catch {
@@ -675,16 +675,16 @@ function artifacts() {
   }
 }
 
-function isArtifact(name) {
-  if (!isArtifactName(name)) return false;
+function isPage(name) {
+  if (!isPageName(name)) return false;
   try {
-    return fs.lstatSync(path.join(museum, name)).isDirectory();
+    return fs.lstatSync(path.join(pagesDir, name)).isDirectory();
   } catch {
     return false;
   }
 }
 
-function isArtifactName(name) {
+function isPageName(name) {
   return isSegment(name) && !name.startsWith(".") && name !== "_";
 }
 
@@ -694,14 +694,14 @@ function isSegment(segment) {
   return segment !== "" && segment !== "." && segment !== ".." && !/[/\\\0]/.test(segment);
 }
 
-// Maps segments to a path in the artifact. Hidden files and folders are not
-// served, as they are not listed. Symlinks are allowed only if they resolve
-// to somewhere inside .museum.
+// Maps segments to a path in the page's folder. Hidden files and folders are
+// not served, as they are not listed. Symlinks are allowed only if they
+// resolve to somewhere inside .show.
 function resolve(name, segments) {
   if (!segments.every((segment) => isSegment(segment) && !segment.startsWith("."))) return null;
   try {
-    const real = fs.realpathSync(path.join(museum, name, ...segments));
-    if (!real.startsWith(museumReal + path.sep)) return null;
+    const real = fs.realpathSync(path.join(pagesDir, name, ...segments));
+    if (!real.startsWith(pagesReal + path.sep)) return null;
     return { real, stat: fs.statSync(real) };
   } catch {
     return null;
@@ -709,7 +709,7 @@ function resolve(name, segments) {
 }
 
 // The files of a folder, folders first, each sorted by name. Hidden files are
-// left out, and so are symlinks, except those to a file inside .museum, which
+// left out, and so are symlinks, except those to a file inside .show, which
 // the file route serves too. Symlinked folders are skipped, so there are no
 // cycles, and so are folders with no files left in them.
 function walk(dir, prefix = "") {
@@ -739,7 +739,7 @@ function walk(dir, prefix = "") {
 function linksToFile(link) {
   try {
     const real = fs.realpathSync(link);
-    return real.startsWith(museumReal + path.sep) && fs.statSync(real).isFile();
+    return real.startsWith(pagesReal + path.sep) && fs.statSync(real).isFile();
   } catch {
     return false;
   }
@@ -749,7 +749,7 @@ function flatten(nodes) {
   return nodes.flatMap((node) => (node.children ? flatten(node.children) : [node]));
 }
 
-function artifactUrl(name) {
+function pageUrl(name) {
   return `/${encodeURIComponent(name)}`;
 }
 

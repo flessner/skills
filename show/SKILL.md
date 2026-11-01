@@ -16,6 +16,6 @@ Pages are kept in the repository, one folder each in `.show/`, and shown by a lo
    node <this skill's folder>/scripts/serve.mjs
    ```
 
-   Wait until it prints the addresses under `Open:`. If it exits instead, give the user its message and stop.
+   Wait until it prints its addresses. If it exits instead, give the user its message and stop.
 
 5. Give the user the page's link on every address the viewer printed other than localhost, as `http://<address>:<port>/<name>`, or on localhost when it is the only one. `/` lists every page, for when the user asks to see them all.

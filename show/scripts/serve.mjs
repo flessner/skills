@@ -370,14 +370,14 @@ async function start() {
       if (await occupant(port)) return standby(port);
       continue;
     }
-    console.log(links(port));
+    console.log(`Serving ${shown(pagesDir)} at:\n${links(port)}`);
     return;
   }
   fail(`Every port from ${FIRST_PORT} to ${FIRST_PORT + PORTS - 1} is in use.`);
 }
 
 function standby(port) {
-  console.log(`Another session is already serving this folder, waiting to take over when it ends.\n\n${links(port)}`);
+  console.log(`Another session is serving ${shown(pagesDir)} at:\n${links(port)}\nThis session takes over when it ends.`);
   const retry = async () => {
     try {
       await listen(port);
@@ -425,7 +425,7 @@ function links(port) {
     .flat()
     .filter((address) => address.family === "IPv4" && !address.internal)
     .map((address) => address.address);
-  return ["Open:", ...["localhost", ...addresses].map((host) => `- http://${host}:${port}/`)].join("\n");
+  return ["localhost", ...addresses].map((host) => `- http://${host}:${port}/`).join("\n");
 }
 
 // Routes -------------------------------------------------------------------

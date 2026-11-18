@@ -6,8 +6,8 @@ npx skills add flessner/skills -g
 
 ## Skills
 
-- `artifact`
-- `council`
-- `handoff`
-- `herdr-dissolve`
-- `herdr-handoff`
+- `artifact`: write and edit HTML artifacts, shown by a local viewer.
+- `council`: get a council of other models to review or advise.
+- `handoff`: compile the conversation into a handoff for a fresh agent.
+- `herdr-dissolve`: finish a herdr worktree's work, land it on `main` and remove the worktree.
+- `herdr-handoff`: start a fresh agent session in a new herdr worktree, with what it is to work on.

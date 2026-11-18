@@ -28,18 +28,21 @@ Inputs come from what the user said when asking for the handoff. One without a d
 
    ```bash
    test "${HERDR_ENV:-}" = 1 || { echo "outside herdr"; exit 1; }
-   id() { grep -o "\"$1\":\"[^\"]*\"" | head -1 | cut -d'"' -f4; }
    words=<words>
    parent=$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)
    repo=$(basename "$parent" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '-')
    git rev-parse --verify --quiet "refs/heads/worktree-$words" >/dev/null && { echo "branch worktree-$words exists"; exit 1; }
    herdr agent get "$repo-$words" >/dev/null 2>&1 && { echo "agent $repo-$words exists"; exit 1; }
    created=$(herdr worktree create --cwd "$parent" --branch "worktree-$words" --base "$(git rev-parse HEAD)" --label "$repo/$words" --no-focus) || exit 1
-   herdr agent start "$repo-$words" --kind claude --pane "$(echo "$created" | id pane_id)" -- --model claude-fable-5-2 --effort medium
+   pane=$(echo "$created" | grep -o '"pane_id":"[^"]*"' | head -1 | cut -d'"' -f4)
+   [ -n "$pane" ] || { echo "no pane: $created"; exit 1; }
    echo "workspace $repo/$words, agent $repo-$words, parent checkout $parent"
+   herdr agent start "$repo-$words" --kind claude --pane "$pane" -- --model claude-fable-5-2 --effort medium
    ```
 
    The parent checkout is the one path herdr creates worktrees from, whether this session runs in it or in a linked worktree. For another harness, `herdr agent start --help` lists the kinds, and the harness's own flags go after `--`. When the command prints `outside herdr`, tell the user and stop. When it says the branch or the agent exists, pick other words and run it again.
+
+   When the agent's start fails with `agent_not_ready`, it has the agent waiting at a prompt of its harness. In a repository or worktree the harness has not seen, that is the question whether to trust the folder. This session already works in that repository, so accept it yourself, without a question to the user: read the pane with `herdr agent read <agent name> --source visible`, choose the option that trusts the folder with `herdr agent send-keys <agent name> <keys>`, such as `enter` when it is already selected, and check with `herdr agent get <agent name>` that the agent's status is `idle`, looking again when the harness is still starting. Then it gets the handoff. Any other prompt, such as a login, is the user's: tell them what it asks.
 
 5. Compile the handoff as prompt text, kept in this conversation. It is complete when a fresh agent can do that work from it alone: every decision, open question and next step that lives only in this conversation is in it.
    - It states where the work is headed. Unless the user stated otherwise, that is the local `main`: the next agent commits on the worktree's branch, tells the user when the work is ready to land, and merges into `main` in the parent checkout, whose path step 4 printed and the handoff names, on the user's word.
@@ -49,7 +52,7 @@ Inputs come from what the user said when asking for the handoff. One without a d
    - It names the skills the next agent should load.
    - Secrets and personal information are redacted.
 
-6. Send the handoff as the agent's prompt once step 4 has returned. The quoted heredoc passes the text through the shell unchanged, with a delimiter that does not occur in the handoff, and `--wait` returns once the agent has taken it up:
+6. Send the handoff as the agent's prompt once step 4 has returned and the agent is `idle`. The quoted heredoc passes the text through the shell unchanged, with a delimiter that does not occur in the handoff, and `--wait` returns once the agent has taken it up:
 
    ```bash
    herdr agent prompt <agent name> "$(cat <<'HANDOFF'
@@ -58,11 +61,11 @@ Inputs come from what the user said when asking for the handoff. One without a d
    )" --wait --until working --until blocked --timeout 30000
    ```
 
-   On `blocked` in `.result.agent.agent_status`, the agent waits at an approval or a question: read it with `herdr agent read <agent name> --source visible` and tell the user what it asks. A timeout or a stalled prompt is not a failure either: read the pane the same way and tell the user what it shows.
+   On `blocked` in `.result.agent.agent_status`, the agent waits at an approval or a question: read it with `herdr agent read <agent name> --source visible` and tell the user what it asks. A timeout or a stalled prompt is not a failure either: read the pane the same way, tell the user what it shows and whether the handoff arrived, and send nothing twice.
 
 7. Tell the user the workspace's name and which harness and model run in it.
 
-When a herdr command fails, give the user its message, and the workspace's name when the worktree already exists, and stop.
+When a herdr command fails in a way the steps do not cover, give the user its message, and the workspace's name when the worktree already exists, and stop.
 
 ## Names
 
@@ -76,7 +79,7 @@ When a herdr command fails, give the user its message, and the workspace's name 
 
 ## Removing a worktree
 
-Only when the user asks to remove one. Removing a worktree closes its workspace, so when this session runs in that worktree, tell the user to ask from another workspace and stop.
+Only when the user asks to remove one, and when it is clear which one; when several fit, ask. Removing a worktree closes its workspace, so when the worktree's `open_workspace_id` is this session's `$HERDR_WORKSPACE_ID`, tell the user to ask from another workspace and stop.
 
 1. Find the worktree's `open_workspace_id`, `branch` and `path` with `herdr worktree list --cwd "<parent checkout>"`, the parent checkout being the first path of `git worktree list`.
 

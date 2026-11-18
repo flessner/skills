@@ -8,4 +8,5 @@ npx skills add flessner/skills -g
 
 - `artifact`
 - `herdr-handoff`
+- `herdr-run`
 - `herdr-worktree`

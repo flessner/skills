@@ -16,7 +16,7 @@ This skill hands work to a fresh agent session in a new herdr worktree. It compi
 
 3. Open the worktree with the `herdr-worktree` skill, named for what the next session is for.
 
-4. Start the agent in the worktree's shell pane, under the worktree's name. The default is Claude Code with Fable 5.2 at medium effort:
+4. Start the agent in the worktree's shell pane. Its `<name>` is the workspace's name with the `/` as a `-`, which stays unique across repositories. The default is Claude Code with Fable 5.2 at medium effort:
 
    ```bash
    herdr agent start <name> --kind claude --pane <pane id> -- --model claude-fable-5-2 --effort medium

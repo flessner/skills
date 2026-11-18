@@ -6,4 +6,4 @@ npx skills add flessner/skills -g
 
 ## Skills
 
-- `show`
+- `artifact`

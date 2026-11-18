@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Serves the pages in ./.show under the viewer's toolbar.
+// Serves folders of artifacts under the viewer's toolbar.
 //
-//   node serve.mjs
+//   node serve.mjs <folder>...
 //
-// Each folder in .show is a page. Its index.html is shown in a
-// sandboxed frame below the toolbar; a folder without one shows its files.
+// Each folder in them is an artifact, and a name in more than one is the
+// artifact in the first. Its index.html is shown in a sandboxed frame below
+// the toolbar; a folder without one shows its files.
 // Built-in modules only, Node 22.2 or newer (for zlib.crc32).
 
 import { createHash, randomBytes } from "node:crypto";
@@ -19,27 +20,32 @@ if (typeof zlib.crc32 !== "function") {
   fail(`The viewer needs Node 22.2 or newer, this is Node ${process.versions.node}.`);
 }
 
-const [arg] = process.argv.slice(2);
-if (arg) fail(`Unknown argument ${arg}.\nUsage: node serve.mjs`);
+const args = process.argv.slice(2);
+if (!args.length) fail("Usage: node serve.mjs <folder>...");
 
-const root = process.cwd();
-const pagesDir = path.join(root, ".show");
-if (!isDirectory(pagesDir)) {
-  fail(`There is no .show folder in ${shown(root)}.\nCreate it, or run this from the folder that has it.`);
-}
-const pagesReal = fs.realpathSync(pagesDir);
-// The repository as org/folder: the last two parts of its path.
-const folder = path.basename(root);
-const repo = `${path.basename(path.dirname(root))}/${folder}`;
-// Answered at /_/id, so a second run can tell this folder's server from
-// any other program on the port.
-const id = createHash("sha256").update(root).digest("hex");
+// The folders, in the order given, each with its real path, which the
+// symlinks of its artifacts must stay inside.
+const dirs = [...new Set(args.map((arg) => path.resolve(arg)))];
+const missing = dirs.filter((dir) => !isDirectory(dir));
+if (missing.length) fail(`There is no folder at ${missing.map(shown).join(", ")}.`);
+const roots = dirs.map((dir) => ({ dir, real: fs.realpathSync(dir) }));
+const served = dirs.map(shown).join(", ");
+// The project, for the toolbar: the first git repository that holds one of
+// the folders, as org/folder (the last two parts of its path), or else the
+// first folder.
+const project = dirs.map(repository).find(Boolean);
+const folder = path.basename(project ?? dirs[0]);
+const repo = project ? `${path.basename(path.dirname(project))}/${folder}` : shown(dirs[0]);
+// Answered at /_/id, so a second run can tell the server for these folders
+// from any other program on the port.
+const key = dirs.join("\n");
+const id = createHash("sha256").update(key).digest("hex");
 
 // Ports 20000–20999 sit below where Linux picks ports for outgoing
 // connections (32768) and clear of common dev-tool ports.
 const PORTS = 1000;
 const FIRST_PORT = 20000;
-const HOME_PORT = FIRST_PORT + (zlib.crc32(root) % PORTS);
+const HOME_PORT = FIRST_PORT + (zlib.crc32(key) % PORTS);
 
 const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
 const TEXT = "text/plain; charset=utf-8";
@@ -121,7 +127,7 @@ const ICONS = {
   image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />',
 };
 
-// Appended to HTML that the frame loads: links that leave the page open
+// Appended to HTML that the frame loads: links that leave the artifact open
 // in a new tab instead of inside the frame.
 const FRAME_SCRIPT = `addEventListener("click", (event) => {
   const link = event.target instanceof Element && event.target.closest("a[href]");
@@ -136,10 +142,10 @@ const FRAME_SCRIPT = `addEventListener("click", (event) => {
 
 // Runs before the page paints, so the saved choices apply without a flash.
 const HEAD_SCRIPT = `try {
-  const theme = localStorage.getItem("show-theme");
+  const theme = localStorage.getItem("artifact-theme");
   if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-  if (localStorage.getItem("show-files") === "list") document.documentElement.dataset.files = "list";
-  if (localStorage.getItem("show-view") === "list") document.documentElement.dataset.view = "list";
+  if (localStorage.getItem("artifact-files") === "list") document.documentElement.dataset.files = "list";
+  if (localStorage.getItem("artifact-view") === "list") document.documentElement.dataset.view = "list";
 } catch {}`;
 
 const PAGE_SCRIPT = `addEventListener("blur", () => {
@@ -165,8 +171,8 @@ for (const choice of choices) {
     if (fallback) delete root.dataset[name];
     else root.dataset[name] = value;
     try {
-      if (fallback) localStorage.removeItem("show-" + name);
-      else localStorage.setItem("show-" + name, value);
+      if (fallback) localStorage.removeItem("artifact-" + name);
+      else localStorage.setItem("artifact-" + name, value);
     } catch {}
     check();
   });
@@ -188,7 +194,7 @@ for (const menu of document.querySelectorAll(".menu")) {
   });
 }
 
-// Each preview on the homepage draws its page at 1280 by 800 and scales
+// Each preview on the homepage draws its artifact at 1280 by 800 and scales
 // it down to the frame.
 const fit = new ResizeObserver((entries) => {
   for (const entry of entries) entry.target.style.setProperty("--scale", entry.contentRect.width / 1280);
@@ -370,14 +376,14 @@ async function start() {
       if (await occupant(port)) return standby(port);
       continue;
     }
-    console.log(`Serving ${shown(pagesDir)} at:\n${links(port)}`);
+    console.log(`Serving ${served} at:\n${links(port)}`);
     return;
   }
   fail(`Every port from ${FIRST_PORT} to ${FIRST_PORT + PORTS - 1} is in use.`);
 }
 
 function standby(port) {
-  console.log(`Another session is serving ${shown(pagesDir)} at:\n${links(port)}\nThis session takes over when it ends.`);
+  console.log(`Another session is serving ${served} at:\n${links(port)}\nThis session takes over when it ends.`);
   const retry = async () => {
     try {
       await listen(port);
@@ -430,10 +436,10 @@ function links(port) {
 
 // Routes -------------------------------------------------------------------
 
-// /               the homepage, a wall of the pages with previews
-// /{name}         a page under the toolbar
-// /{name}/_/{path} the page's files
-// /{name}.zip     the page as a zip
+// /               the homepage, a wall of the artifacts with previews
+// /{name}         an artifact under the toolbar
+// /{name}/_/{path} the artifact's files
+// /{name}.zip     the artifact as a zip
 // /_/id           the id that tells this server apart from other programs
 function route(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -452,34 +458,38 @@ function route(req, res) {
   if (segments.length === 1 && first === "") return home(req, res);
   if (first === "_") return own(req, res, segments.slice(1));
   if (segments.length === 1) {
-    if (isPage(first)) return page(req, res, first);
-    if (first.endsWith(".zip") && isPage(first.slice(0, -4))) return download(req, res, first.slice(0, -4));
+    const artifact = locate(first);
+    if (artifact) return show(req, res, artifact);
+    const zipped = first.endsWith(".zip") && locate(first.slice(0, -4));
+    if (zipped) return download(req, res, zipped);
     return notFound(req, res);
   }
-  if (!isPage(first)) return notFound(req, res);
+  const artifact = locate(first);
+  if (!artifact) return notFound(req, res);
   if (segments.length === 2 && second === "") return redirect(req, res, target.slice(0, -1));
-  if (second === "_") return file(req, res, first, rest);
+  if (second === "_") return file(req, res, artifact, rest);
   notFound(req, res);
 }
 
 function home(req, res) {
-  const names = pages();
-  const works = names
-    .map((name) => {
-      const index = resolve(name, ["index.html"]);
-      const count = flatten(walk(path.join(pagesDir, name))).length;
+  const all = artifacts();
+  const works = all
+    .map((artifact) => {
+      const { name } = artifact;
+      const index = resolve(artifact, ["index.html"]);
+      const count = flatten(contents(artifact)).length;
       // Previews only run scripts: no dialogs, popups or downloads on the homepage.
       const preview = index?.stat.isFile()
-        ? `<iframe src="${pageUrl(name)}/_/index.html" sandbox="allow-scripts" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`
+        ? `<iframe src="${artifactUrl(name)}/_/index.html" sandbox="allow-scripts" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`
         : `<span class="shapes">${icon("shapes", 24)}</span>`;
-      return `<li class="work" data-name="${escapeHtml(name)}"><div class="frame">${preview}</div><div class="placard"><a href="${pageUrl(name)}">${escapeHtml(name)}</a><span class="meta">${count} ${count === 1 ? "file" : "files"}</span></div></li>`;
+      return `<li class="work" data-name="${escapeHtml(name)}"><div class="frame">${preview}</div><div class="placard"><a href="${artifactUrl(name)}">${escapeHtml(name)}</a><span class="meta">${count} ${count === 1 ? "file" : "files"}</span></div></li>`;
     })
     .join("");
-  const wall = names.length
-    ? `<ul class="works">${works}</ul><p class="empty no-match" hidden>No pages match.</p>`
-    : `<p class="empty">No pages yet. Each folder in .show appears here.</p>`;
-  const find = names.length
-    ? `<div class="find"><input placeholder="Filter pages" aria-label="Filter pages" autocomplete="off" spellcheck="false"><button class="button" type="button" aria-label="Filter pages" title="Filter pages  /">${icon("search")}</button></div>`
+  const wall = all.length
+    ? `<ul class="works">${works}</ul><p class="empty no-match" hidden>No artifacts match.</p>`
+    : `<p class="empty">No artifacts yet. Each folder in ${escapeHtml(served)} appears here.</p>`;
+  const find = all.length
+    ? `<div class="find"><input placeholder="Filter artifacts" aria-label="Filter artifacts" autocomplete="off" spellcheck="false"><button class="button" type="button" aria-label="Filter artifacts" title="Filter artifacts  /">${icon("search")}</button></div>`
     : "";
   sendPage(req, res, {
     title: repo,
@@ -489,23 +499,25 @@ function home(req, res) {
   });
 }
 
-function page(req, res, name) {
-  const index = resolve(name, ["index.html"]);
+function show(req, res, artifact) {
+  const { name } = artifact;
+  const index = resolve(artifact, ["index.html"]);
   const framed = Boolean(index?.stat.isFile());
-  const members = pages()
-    .map((other) => `<a href="${pageUrl(other)}"${other === name ? ' aria-current="true"' : ""}><span>${escapeHtml(other)}</span>${icon("check", 14)}</a>`)
+  const members = artifacts()
+    .map(({ name: other }) => `<a href="${artifactUrl(other)}"${other === name ? ' aria-current="true"' : ""}><span>${escapeHtml(other)}</span>${icon("check", 14)}</a>`)
     .join("");
-  const frame = `<main class="stage"><iframe class="page" src="${pageUrl(name)}/_/index.html" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write"></iframe></main>`;
+  const frame = `<main class="stage"><iframe class="page" src="${artifactUrl(name)}/_/index.html" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write"></iframe></main>`;
   sendPage(req, res, {
     title: name,
-    bar: `<div class="group"><a class="button" href="/" aria-label="All pages in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Pages in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${pageUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
+    bar: `<div class="group"><a class="button" href="/" aria-label="All artifacts in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Artifacts in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${artifactUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
     menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu({ files: !framed })}`,
-    main: framed ? frame : fileView(name),
+    main: framed ? frame : fileView(artifact),
   });
 }
 
-function fileView(name) {
-  const nodes = walk(path.join(pagesDir, name));
+function fileView(artifact) {
+  const { name } = artifact;
+  const nodes = contents(artifact);
   const files = flatten(nodes);
   const total = files.reduce((sum, file) => sum + file.size, 0);
   const link = (file, inner) =>
@@ -529,20 +541,20 @@ function fileView(name) {
   return `<main class="files"><div><h1>${escapeHtml(name)}</h1><ul class="tree">${tree(nodes)}</ul><ul class="list">${list}</ul><p class="total"><span>${count}</span><span>${formatSize(total)}</span></p></div></main>`;
 }
 
-// Serves a file of the page as it is, sandboxed like the frame. HTML that
+// Serves a file of the artifact as it is, sandboxed like the frame. HTML that
 // the frame loads gets FRAME_SCRIPT. A folder serves its index.html.
-function file(req, res, name, segments) {
-  // The sandboxed frame has an opaque origin, so the page's own fonts,
+function file(req, res, artifact, segments) {
+  // The sandboxed frame has an opaque origin, so the artifact's own fonts,
   // module scripts and fetches are cross-origin requests. Every response here
-  // allows them, so a page can see its own 404s and redirects too.
+  // allows them, so an artifact can see its own 404s and redirects too.
   res.setHeader("Access-Control-Allow-Origin", "*");
   const isFolder = segments.at(-1) === "";
   if (isFolder) segments = segments.slice(0, -1);
-  const target = resolve(name, segments);
+  const target = resolve(artifact, segments);
   if (!target) return notFound(req, res);
   if (target.stat.isDirectory()) {
     if (!isFolder) return redirect(req, res, `${req.url.split("?", 1)[0]}/`);
-    const index = resolve(name, [...segments, "index.html"]);
+    const index = resolve(artifact, [...segments, "index.html"]);
     return index?.stat.isFile() ? serveFile(req, res, index) : notFound(req, res);
   }
   if (isFolder || !target.stat.isFile()) return notFound(req, res);
@@ -572,14 +584,15 @@ function serveFile(req, res, { real, stat }) {
   stream(req, res, real, { ...headers, "Content-Length": stat.size });
 }
 
-// The page's folder as a zip, built for each request and sent file by
+// The artifact's folder as a zip, built for each request and sent file by
 // file. Entries are stored uncompressed under {name}/, with UTF-8 names.
-function download(req, res, name) {
-  const files = flatten(walk(path.join(pagesDir, name))).map((file) => ({ ...file, entry: Buffer.from(`${name}/${file.path}`) }));
+function download(req, res, artifact) {
+  const { name } = artifact;
+  const files = flatten(contents(artifact)).map((file) => ({ ...file, entry: Buffer.from(`${name}/${file.path}`) }));
   // Without ZIP64, a zip holds at most 65535 entries and 4 GiB.
   const size = files.reduce((sum, file) => sum + 30 + 46 + 2 * file.entry.length + file.size, 22);
   if (files.length > 0xffff || size > 0xffffffff) {
-    return send(req, res, 413, { "Content-Type": TEXT }, "This page is too large to zip.");
+    return send(req, res, 413, { "Content-Type": TEXT }, "This artifact is too large to zip.");
   }
   const ascii = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
   const utf8 = encodeURIComponent(name).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
@@ -596,7 +609,7 @@ async function* zip(name, files) {
   const central = [];
   let offset = 0;
   for (const file of files) {
-    const data = await fs.promises.readFile(path.join(pagesDir, name, file.path));
+    const data = await fs.promises.readFile(file.full);
     const { entry } = file;
     const crc = zlib.crc32(data);
     const [time, date] = dosTime(file.mtime);
@@ -659,32 +672,35 @@ function stream(req, res, file, headers) {
   pipeline(fs.createReadStream(file), res, () => {});
 }
 
-// Pages and their files ----------------------------------------------------
+// Artifacts and their files ------------------------------------------------
 
-// A page is a folder directly in .show. Hidden folders and "_", which
-// the toolbar's own routes use, are not pages; neither are symlinks.
-function pages() {
-  try {
-    return fs
-      .readdirSync(pagesDir, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && isPageName(entry.name))
-      .map((entry) => entry.name)
-      .sort(byName);
-  } catch {
-    return [];
+// An artifact is a folder directly in one of the served folders, and a name
+// in more than one is the artifact in the first. Hidden folders and "_", which
+// the toolbar's own routes use, are not artifacts; neither are symlinks. Each
+// is { name, dir, base }: its folder, and the real path of the served folder
+// that holds it.
+function artifacts() {
+  const found = new Map();
+  for (const { dir, real } of roots) {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || !isArtifactName(entry.name) || found.has(entry.name)) continue;
+      found.set(entry.name, { name: entry.name, dir: path.join(dir, entry.name), base: real });
+    }
   }
+  return [...found.values()].sort((a, b) => byName(a.name, b.name));
 }
 
-function isPage(name) {
-  if (!isPageName(name)) return false;
-  try {
-    return fs.lstatSync(path.join(pagesDir, name)).isDirectory();
-  } catch {
-    return false;
-  }
+function locate(name) {
+  return artifacts().find((artifact) => artifact.name === name) ?? null;
 }
 
-function isPageName(name) {
+function isArtifactName(name) {
   return isSegment(name) && !name.startsWith(".") && name !== "_";
 }
 
@@ -694,25 +710,30 @@ function isSegment(segment) {
   return segment !== "" && segment !== "." && segment !== ".." && !/[/\\\0]/.test(segment);
 }
 
-// Maps segments to a path in the page's folder. Hidden files and folders are
+// Maps segments to a path in the artifact's folder. Hidden files and folders are
 // not served, as they are not listed. Symlinks are allowed only if they
-// resolve to somewhere inside .show.
-function resolve(name, segments) {
+// resolve to somewhere inside the served folder that holds the artifact.
+function resolve(artifact, segments) {
   if (!segments.every((segment) => isSegment(segment) && !segment.startsWith("."))) return null;
   try {
-    const real = fs.realpathSync(path.join(pagesDir, name, ...segments));
-    if (!real.startsWith(pagesReal + path.sep)) return null;
+    const real = fs.realpathSync(path.join(artifact.dir, ...segments));
+    if (!real.startsWith(artifact.base + path.sep)) return null;
     return { real, stat: fs.statSync(real) };
   } catch {
     return null;
   }
 }
 
+// The artifact's files, as walk gives them.
+function contents(artifact) {
+  return walk(artifact.dir, artifact.base);
+}
+
 // The files of a folder, folders first, each sorted by name. Hidden files are
-// left out, and so are symlinks, except those to a file inside .show, which
+// left out, and so are symlinks, except those to a file inside base, which
 // the file route serves too. Symlinked folders are skipped, so there are no
 // cycles, and so are folders with no files left in them.
-function walk(dir, prefix = "") {
+function walk(dir, base, prefix = "") {
   let entries;
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true }).filter((entry) => !entry.name.startsWith("."));
@@ -721,13 +742,14 @@ function walk(dir, prefix = "") {
   }
   const sorted = (filter) => entries.filter(filter).sort((a, b) => byName(a.name, b.name));
   const folders = sorted((entry) => entry.isDirectory())
-    .map((entry) => ({ name: entry.name, children: walk(path.join(dir, entry.name), `${prefix}${entry.name}/`) }))
+    .map((entry) => ({ name: entry.name, children: walk(path.join(dir, entry.name), base, `${prefix}${entry.name}/`) }))
     .filter((folder) => folder.children.length);
-  const isFile = (entry) => entry.isFile() || (entry.isSymbolicLink() && linksToFile(path.join(dir, entry.name)));
+  const isFile = (entry) => entry.isFile() || (entry.isSymbolicLink() && linksToFile(path.join(dir, entry.name), base));
   const files = sorted(isFile).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
     try {
-      const stat = fs.statSync(path.join(dir, entry.name));
-      return [{ name: entry.name, path: prefix + entry.name, size: stat.size, mtime: stat.mtime }];
+      const stat = fs.statSync(full);
+      return [{ name: entry.name, path: prefix + entry.name, full, size: stat.size, mtime: stat.mtime }];
     } catch {
       // Deleted since the folder was read, or not readable.
       return [];
@@ -736,10 +758,10 @@ function walk(dir, prefix = "") {
   return [...folders, ...files];
 }
 
-function linksToFile(link) {
+function linksToFile(link, base) {
   try {
     const real = fs.realpathSync(link);
-    return real.startsWith(pagesReal + path.sep) && fs.statSync(real).isFile();
+    return real.startsWith(base + path.sep) && fs.statSync(real).isFile();
   } catch {
     return false;
   }
@@ -749,7 +771,7 @@ function flatten(nodes) {
   return nodes.flatMap((node) => (node.children ? flatten(node.children) : [node]));
 }
 
-function pageUrl(name) {
+function artifactUrl(name) {
   return `/${encodeURIComponent(name)}`;
 }
 
@@ -865,6 +887,14 @@ function dosTime(date) {
   const year = Math.max(date.getFullYear(), 1980);
   const time = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
   return [time, ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()];
+}
+
+// The git repository that holds the folder, or null.
+function repository(dir) {
+  for (let at = dir; ; at = path.dirname(at)) {
+    if (fs.existsSync(path.join(at, ".git"))) return at;
+    if (at === path.dirname(at)) return null;
+  }
 }
 
 function isDirectory(p) {

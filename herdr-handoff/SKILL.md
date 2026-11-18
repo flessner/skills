@@ -1,32 +1,38 @@
 ---
 name: herdr-handoff
-description: Hand work off to a fresh Claude session in a new herdr worktree. Load when the user asks for a herdr handoff or wants to continue this work in a herdr worktree.
-disable-model-invocation: true
+description: Hand work off to a fresh agent session in a new herdr worktree. Load when the user asks for a herdr handoff, or wants to continue work in a new session in a herdr worktree.
 ---
 
-This skill moves the current work into its own herdr worktree: it writes a handoff document, creates the worktree, and starts a Claude session there with the handoff as its prompt.
+This skill hands work to a fresh agent session in a new herdr worktree. It compiles a handoff, opens the worktree, starts the agent there, and sends the handoff straight to it as its prompt.
 
-1. Run `test "${HERDR_ENV:-}" = 1`. When it fails, tell the user this session is outside herdr and stop.
+1. Settle what the next session is for: what the user said when asking for the handoff, else what the conversation makes plain. When neither settles it, ask the user.
 
-2. Write the handoff document by following [`../handoff/SKILL.md`](../handoff/SKILL.md). Its reader works in the new worktree, so it names files by their path from the repository root. The worktree starts from the last commit, so when uncommitted changes matter to the next session, ask the user whether to commit them first.
+2. Compile the handoff as prompt text, kept in this conversation. It is complete when a fresh agent can do that work from it alone: every decision, open question and next step that lives only in this conversation is in it.
+   - Its reader works in the new worktree, so files are named by their path from the repository root.
+   - Whatever a spec, plan, issue, commit or diff already captures is referenced by path or URL.
+   - The worktree starts from the last commit. Uncommitted changes the work needs are named, together with the checkout that holds them.
+   - It names the skills the next agent should load.
+   - Secrets and personal information are redacted.
 
-3. Run `git worktree list --porcelain | head -1`. It prints the parent checkout, the one path herdr creates worktrees from, whether this session runs in it or in a linked worktree.
+3. Open the worktree with the `herdr-worktree` skill, named for what the next session is for.
 
-4. Name the worktree `<workspace>-<word>` in lowercase: the parent checkout's folder name, then the one word that says what the next session focuses on (`shop-login`). Add another hyphenated word only when that branch already exists (`shop-login-tokens`). The name is also the branch, the workspace and the agent.
-
-5. Create the worktree from the parent checkout, based on this session's commit, and read the pane from `.result.root_pane.pane_id`:
-
-   ```bash
-   herdr worktree create --cwd <parent checkout> --branch <name> --base "$(git rev-parse HEAD)" --label <name> --no-focus
-   ```
-
-6. Start Claude in that pane and give it the handoff:
+4. Start the agent in the worktree's shell pane, under the worktree's name. The default is Claude Code with Fable 5.2 at medium effort:
 
    ```bash
-   herdr agent start <name> --kind claude --pane <pane id>
-   herdr agent prompt <name> "$(cat <handoff document>)"
+   herdr agent start <name> --kind claude --pane <pane id> -- --model claude-fable-5-2 --effort medium
    ```
 
-7. Tell the user the workspace's name and that the session is running in it.
+   When the user names another harness, model or effort, start that instead: `herdr agent start --help` lists the harnesses as kinds, and the harness's own flags go after `--`.
+
+5. Send the handoff as the agent's prompt. The quoted heredoc passes the text through the shell unchanged:
+
+   ```bash
+   herdr agent prompt <name> "$(cat <<'HANDOFF'
+   <handoff>
+   HANDOFF
+   )"
+   ```
+
+6. Tell the user the workspace's name and which harness and model run in it.
 
 When a herdr command fails, give the user its message and stop.

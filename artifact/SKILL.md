@@ -3,29 +3,44 @@ name: artifact
 description: Write and edit HTML artifacts, shown by a local viewer. Load when the user wants to see something visually, asks for an artifact, page or mockup, or works in an artifacts folder.
 ---
 
-An artifact is a folder of files with an `index.html`, kept in an artifacts folder and shown by a local viewer. This skill writes or edits one and gives the user its link.
+An artifact is a folder of files with an `index.html`, kept in an artifacts folder and shown by a local viewer. This skill writes or edits one and gives the user its link. It works in any folder: artifacts are temporary unless the repository has a place for them.
 
-1. Pick the artifacts folder: the one that already holds the artifact being changed, else the local one in a git repository, else the temporary one. [Where artifacts live](#where-artifacts-live) defines the three.
+## Inputs
 
-2. Pick the artifact's folder. A change to an existing artifact edits its folder in place. When a request is close to an existing artifact's subject, ask the user whether it goes into that artifact or gets a new one. A new subject gets a new folder, named in short, lowercase, hyphenated words (`auth-flow`, `q4-roadmap`). When the name is taken in the local or the public folder, pick a more specific one: of two artifacts with one name, the viewer shows only the local one.
+Inputs come from what the user said when asking for the artifact. One without a default is settled in the steps.
 
-3. Write `index.html`, and load any libraries and fonts it uses from a CDN. Its other files go next to it, always referenced by relative paths (`fetch("data.json")`, `<img src="chart.png">`). Keep state in memory, because localStorage, sessionStorage, cookies and IndexedDB throw an error.
+| Input   | Default                                           |
+| ------- | ------------------------------------------------- |
+| Request | -                                                 |
+| Host    | no: the viewer answers on Tailscale and localhost |
 
-4. Start the viewer once per session, in the background, on the local or temporary folder, followed in a git repository by the public one. It serves only folders that exist, so create them first:
+## Steps
+
+1. Settle the request: what the artifact shows, or which existing artifact changes. When a request is close to an existing artifact's subject and does not say which it means, ask the user whether it goes into that artifact or gets a new one.
+
+2. Pick the artifacts folder. [Where artifacts live](#where-artifacts-live) defines the three.
+   - A change to an existing artifact stays in the folder that holds it.
+   - A new artifact goes into the local folder when the repository has one, else into the temporary folder.
+   - The public folder is committed, so it gets an artifact only when the user asked for a public one. When it is unclear whether they did, ask before writing there.
+
+3. Pick the artifact's folder. A change edits the existing one in place. A new artifact gets a new folder, named in short, lowercase, hyphenated words (`auth-flow`, `q4-roadmap`). When the name is taken in any of the artifacts folders, pick a more specific one: of two artifacts with one name, the viewer shows only the first.
+
+4. Write `index.html`, and load any libraries and fonts it uses from a CDN. Its other files go next to it, always referenced by relative paths (`fetch("data.json")`, `<img src="chart.png">`). Keep state in memory, because localStorage, sessionStorage, cookies and IndexedDB throw an error.
+
+5. Start the viewer once per session, in the background, on every artifacts folder there is: the local one, the temporary one, and the public one. A folder that does not exist yet is served from the moment it does.
 
    ```bash
-   mkdir -p <local or temporary folder> <repository>/docs/artifacts
-   node <this skill's folder>/scripts/serve.mjs <local or temporary folder> <repository>/docs/artifacts
+   node <this skill's folder>/scripts/serve.mjs <local folder> <temporary folder> <public folder>
    ```
 
-   Wait until it prints its addresses. If it exits instead, give the user its message and stop.
+   With the host input, add `--host` before the folders, which opens the viewer to the whole network. Wait until the viewer prints its addresses. If it exits instead, give the user its message and stop.
 
-5. Give the user the artifact's link on every address the viewer printed, as `http://<address>:<port>/<name>`. `/` lists every artifact, for when the user asks to see them all.
+6. Give the user the artifact's link on the first address the viewer printed, as `http://<address>:<port>/<name>`. That is the machine's Tailscale address when it has one, which also opens on the user's other devices, and localhost otherwise. `/` lists every artifact, for when the user asks to see them all.
 
 ## Where artifacts live
 
-Paths in a git repository are relative to its root (`git rev-parse --show-toplevel`).
+- **Temporary**, the default everywhere: `${TMPDIR:-/tmp}/artifacts/`. It is the only artifacts folder outside a git repository, and the working directory stays untouched.
+- **Local**, in a git repository that sets a folder aside for local files: `artifacts/` inside that folder. `docs/local/` is the common one, and the repository's `.gitignore` shows what it uses instead. It counts only when `git -C "<repository>" check-ignore -q <folder>` succeeds.
+- **Public**, in a git repository: `docs/artifacts/`, or the folder where the repository already keeps its committed artifacts. Publishing an existing artifact moves its folder here.
 
-- **Local**, the default in a git repository: `docs/local/artifacts/`, used only when `git check-ignore -q docs/local/artifacts/` succeeds. When it fails, use `artifacts/` inside another gitignored folder in `docs/` that holds local files. When there is none, use the temporary folder.
-- **Public**, in a git repository: `docs/artifacts/`, committed with it. An artifact goes here only when the user asks to make it public, which moves its folder out of the local one.
-- **Temporary**, everywhere else: `artifacts/` in the session's scratchpad, else in one `mktemp -d` per session. Outside a git repository this is the only artifacts folder, and the working directory stays untouched.
+`<repository>` is the repository's root, `git rev-parse --show-toplevel`.

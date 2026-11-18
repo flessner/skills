@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 // Serves folders of artifacts under the viewer's toolbar.
 //
-//   node serve.mjs <folder>...
+//   node serve.mjs [--host] <folder>...
 //
+// It answers on localhost and on the machine's Tailscale address, and with
+// --host on every address. A folder may not exist yet.
 // Each folder in them is an artifact, and a name in more than one is the
 // artifact in the first. Its index.html is shown in a sandboxed frame below
 // the toolbar; a folder without one shows its files.
 // Built-in modules only, Node 22.2 or newer (for zlib.crc32).
 
+import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
@@ -20,15 +23,14 @@ if (typeof zlib.crc32 !== "function") {
   fail(`The viewer needs Node 22.2 or newer, this is Node ${process.versions.node}.`);
 }
 
-const args = process.argv.slice(2);
-if (!args.length) fail("Usage: node serve.mjs <folder>...");
+// --host opens the viewer to every device on the network.
+const exposed = process.argv.includes("--host");
+const args = process.argv.slice(2).filter((arg) => arg !== "--host");
+if (!args.length) fail("Usage: node serve.mjs [--host] <folder>...");
 
-// The folders, in the order given, each with its real path, which the
-// symlinks of its artifacts must stay inside.
+// The folders, in the order given. One that does not exist yet is served
+// from the moment it does.
 const dirs = [...new Set(args.map((arg) => path.resolve(arg)))];
-const missing = dirs.filter((dir) => !isDirectory(dir));
-if (missing.length) fail(`There is no folder at ${missing.map(shown).join(", ")}.`);
-const roots = dirs.map((dir) => ({ dir, real: fs.realpathSync(dir) }));
 const served = dirs.map(shown).join(", ");
 // The project, for the toolbar: the first git repository that holds one of
 // the folders, as org/folder (the last two parts of its path), or else the
@@ -349,15 +351,23 @@ main { flex: 1; min-height: 0; }
 }
 `;
 
-const server = http.createServer({ noDelay: true }, (req, res) => {
-  try {
-    route(req, res);
-  } catch (error) {
-    console.error(error);
-    if (res.headersSent) res.destroy();
-    else send(req, res, 500, { "Content-Type": TEXT }, "Something went wrong.");
-  }
-});
+// The viewer is reachable from this machine and, when it is on a tailnet,
+// from the user's other devices on it. Each address gets its own server,
+// because a server listens on one. With --host there is one server on every
+// interface, which is what listening without a host means.
+const tailnet = tailscale();
+const hosts = exposed ? [undefined] : ["127.0.0.1", ...(tailnet ? [tailnet.ip] : [])];
+const servers = hosts.map(() =>
+  http.createServer({ noDelay: true }, (req, res) => {
+    try {
+      route(req, res);
+    } catch (error) {
+      console.error(error);
+      if (res.headersSent) res.destroy();
+      else send(req, res, 500, { "Content-Type": TEXT }, "Something went wrong.");
+    }
+  }),
+);
 
 start();
 
@@ -398,7 +408,18 @@ function standby(port) {
   setTimeout(retry, 1000);
 }
 
-function listen(port) {
+// Listens on every host, or on none: a port that is taken on one of them is
+// given up on the others too.
+async function listen(port) {
+  try {
+    for (const [i, host] of hosts.entries()) await listenOn(servers[i], port, host);
+  } catch (error) {
+    for (const server of servers) if (server.listening) await new Promise((done) => server.close(done));
+    throw error;
+  }
+}
+
+function listenOn(server, port, host) {
   return new Promise((resolve, reject) => {
     const onError = (error) => {
       server.off("listening", onListening);
@@ -410,9 +431,7 @@ function listen(port) {
     };
     server.once("error", onError);
     server.once("listening", onListening);
-    // Without a host, Node listens on every interface, so other devices on
-    // the network can open it too.
-    server.listen(port);
+    server.listen(port, host);
   });
 }
 
@@ -426,12 +445,30 @@ async function occupant(port) {
   }
 }
 
+// The tailnet link comes first: it is the one that also opens on the user's
+// other devices.
 function links(port) {
-  const addresses = Object.values(os.networkInterfaces())
+  const network = Object.values(os.networkInterfaces())
     .flat()
-    .filter((address) => address.family === "IPv4" && !address.internal)
+    .filter((address) => address.family === "IPv4" && !address.internal && address.address !== tailnet?.ip)
     .map((address) => address.address);
-  return ["localhost", ...addresses].map((host) => `- http://${host}:${port}/`).join("\n");
+  return [...(tailnet ? [tailnet.name] : []), "localhost", ...(exposed ? network : [])].map((host) => `- http://${host}:${port}/`).join("\n");
+}
+
+// This machine's address on its tailnet, if it has one, with its name there.
+// Tailscale hands out addresses from 100.64.0.0/10.
+function tailscale() {
+  const ip = Object.values(os.networkInterfaces())
+    .flat()
+    .map((address) => address.address)
+    .find((address) => /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(address));
+  if (!ip) return null;
+  try {
+    const status = execFileSync("tailscale", ["status", "--json"], { encoding: "utf8", timeout: 2000, stdio: ["ignore", "pipe", "ignore"] });
+    return { ip, name: JSON.parse(status).Self.DNSName.replace(/\.$/, "") || ip };
+  } catch {
+    return { ip, name: ip };
+  }
 }
 
 // Routes -------------------------------------------------------------------
@@ -681,9 +718,10 @@ function stream(req, res, file, headers) {
 // that holds it.
 function artifacts() {
   const found = new Map();
-  for (const { dir, real } of roots) {
-    let entries;
+  for (const dir of dirs) {
+    let entries, real;
     try {
+      real = fs.realpathSync(dir);
       entries = fs.readdirSync(dir, { withFileTypes: true });
     } catch {
       continue;
@@ -894,14 +932,6 @@ function repository(dir) {
   for (let at = dir; ; at = path.dirname(at)) {
     if (fs.existsSync(path.join(at, ".git"))) return at;
     if (at === path.dirname(at)) return null;
-  }
-}
-
-function isDirectory(p) {
-  try {
-    return fs.statSync(p).isDirectory();
-  } catch {
-    return false;
   }
 }
 

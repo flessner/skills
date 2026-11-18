@@ -8,4 +8,6 @@ npx skills add flessner/skills -g
 
 - `artifact`
 - `council`
+- `handoff`
+- `herdr-dissolve`
 - `herdr-handoff`

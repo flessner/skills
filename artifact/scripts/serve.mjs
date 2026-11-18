@@ -40,7 +40,8 @@ const folder = path.basename(project ?? dirs[0]);
 const repo = project ? `${path.basename(path.dirname(project))}/${folder}` : shown(dirs[0]);
 // Answered at /_/id, so a second run can tell the server for these folders
 // from any other program on the port.
-const key = dirs.join("\n");
+// --host is part of it: a viewer open to the network is another viewer.
+const key = [...dirs, ...(exposed ? ["--host"] : [])].join("\n");
 const id = createHash("sha256").update(key).digest("hex");
 
 // Ports 20000–20999 sit below where Linux picks ports for outgoing
@@ -356,7 +357,7 @@ main { flex: 1; min-height: 0; }
 // because a server listens on one. With --host there is one server on every
 // interface, which is what listening without a host means.
 const tailnet = tailscale();
-const hosts = exposed ? [undefined] : ["127.0.0.1", ...(tailnet ? [tailnet.ip] : [])];
+const hosts = exposed ? [undefined] : ["127.0.0.1", ...(tailnet?.ips ?? [])];
 const servers = hosts.map(() =>
   http.createServer({ noDelay: true }, (req, res) => {
     try {
@@ -450,25 +451,27 @@ async function occupant(port) {
 function links(port) {
   const network = Object.values(os.networkInterfaces())
     .flat()
-    .filter((address) => address.family === "IPv4" && !address.internal && address.address !== tailnet?.ip)
+    .filter((address) => address.family === "IPv4" && !address.internal && !tailnet?.ips.includes(address.address))
     .map((address) => address.address);
   return [...(tailnet ? [tailnet.name] : []), "localhost", ...(exposed ? network : [])].map((host) => `- http://${host}:${port}/`).join("\n");
 }
 
-// This machine's address on its tailnet, if it has one, with its name there.
-// Tailscale hands out addresses from 100.64.0.0/10.
+// This machine's addresses on its tailnet, as Tailscale itself reports them,
+// with its name there; null when it is on none.
 function tailscale() {
-  const ip = Object.values(os.networkInterfaces())
-    .flat()
-    .map((address) => address.address)
-    .find((address) => /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(address));
-  if (!ip) return null;
-  try {
-    const status = execFileSync("tailscale", ["status", "--json"], { encoding: "utf8", timeout: 2000, stdio: ["ignore", "pipe", "ignore"] });
-    return { ip, name: JSON.parse(status).Self.DNSName.replace(/\.$/, "") || ip };
-  } catch {
-    return { ip, name: ip };
+  // The macOS app keeps its command inside the app, off the PATH.
+  for (const command of ["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale"]) {
+    try {
+      const status = execFileSync(command, ["status", "--json"], { encoding: "utf8", timeout: 2000, stdio: ["ignore", "pipe", "ignore"] });
+      const self = JSON.parse(status).Self;
+      const local = Object.values(os.networkInterfaces()).flat().map((address) => address.address);
+      const ips = self.TailscaleIPs.filter((ip) => local.includes(ip));
+      if (!ips.length) return null;
+      // Without a name, the IPv4 address: it needs no brackets in a link.
+      return { ips, name: self.DNSName.replace(/\.$/, "") || ips.find((ip) => !ip.includes(":")) || `[${ips[0]}]` };
+    } catch {}
   }
+  return null;
 }
 
 // Routes -------------------------------------------------------------------

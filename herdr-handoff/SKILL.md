@@ -18,48 +18,49 @@ Inputs come from what the user said when asking for the handoff. One without a d
 
 ## Steps
 
-1. Run `test "${HERDR_ENV:-}" = 1`. When it fails, tell the user this session is outside herdr and stop.
+1. Settle the request, what the next session is to do: what the user said when asking for the handoff, else what the conversation makes plain. When neither settles it, ask the user. From here on the skill runs through without questions.
 
-2. Settle the request, what the next session is to do: what the user said when asking for the handoff, else what the conversation makes plain. When neither settles it, ask the user. From here on the skill runs through without questions.
+2. Pick the worktree's `<words>`: one or two lowercase words in the singular, hyphenated, with one preferred. They are the general, technical term for the area the work is in, the one that still fits when the work moves on from the part it started with. [Names](#names) builds every name from them.
 
-3. Compile the handoff as prompt text, kept in this conversation. It is complete when a fresh agent can do that work from it alone: every decision, open question and next step that lives only in this conversation is in it.
-   - It states where the work ends. Unless the user stated otherwise, that is landed on the local `main`: committed on the worktree's branch and merged into `main` in the parent checkout. The merge happens only into a parent checkout that is on `main` with nothing uncommitted; otherwise the next agent leaves its branch unmerged and says so.
+3. Commit this session's uncommitted work when it belongs to the work handed off and commits cleanly, so the worktree starts with it.
+
+4. Start the worktree and its agent at once, with one command in the background, so the agent comes up while you compile the handoff. With the default harness, model and effort:
+
+   ```bash
+   test "${HERDR_ENV:-}" = 1 || { echo "outside herdr"; exit 1; }
+   id() { grep -o "\"$1\":\"[^\"]*\"" | head -1 | cut -d'"' -f4; }
+   words=<words>
+   parent=$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)
+   repo=$(basename "$parent" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '-')
+   git rev-parse --verify --quiet "refs/heads/worktree-$words" >/dev/null && { echo "branch worktree-$words exists"; exit 1; }
+   herdr agent get "$repo-$words" >/dev/null 2>&1 && { echo "agent $repo-$words exists"; exit 1; }
+   created=$(herdr worktree create --cwd "$parent" --branch "worktree-$words" --base "$(git rev-parse HEAD)" --label "$repo/$words" --no-focus) || exit 1
+   herdr agent start "$repo-$words" --kind claude --pane "$(echo "$created" | id pane_id)" -- --model claude-fable-5-2 --effort medium
+   echo "workspace $repo/$words, agent $repo-$words, parent checkout $parent"
+   ```
+
+   The parent checkout is the one path herdr creates worktrees from, whether this session runs in it or in a linked worktree. For another harness, `herdr agent start --help` lists the kinds, and the harness's own flags go after `--`. When the command prints `outside herdr`, tell the user and stop. When it says the branch or the agent exists, pick other words and run it again.
+
+5. Compile the handoff as prompt text, kept in this conversation. It is complete when a fresh agent can do that work from it alone: every decision, open question and next step that lives only in this conversation is in it.
+   - It states where the work is headed. Unless the user stated otherwise, that is the local `main`: the next agent commits on the worktree's branch, tells the user when the work is ready to land, and merges into `main` in the parent checkout, whose path step 4 printed and the handoff names, on the user's word.
    - Its reader works in the new worktree, so files are named by their path from the repository root.
    - Whatever a spec, plan, issue, commit or diff already captures is referenced by path or URL.
-   - The worktree starts from the last commit. Uncommitted changes the work needs are named, together with the checkout that holds them, so the next agent can copy them over.
+   - The worktree starts from this session's last commit, with the work of its branch. Uncommitted changes that are still left and that the work needs are named, together with the checkout that holds them, so the next agent can copy them over.
    - It names the skills the next agent should load.
    - Secrets and personal information are redacted.
 
-4. Run `git worktree list --porcelain | head -1`. The path after `worktree` is the parent checkout, the one path herdr creates worktrees from, whether this session runs in it or in a linked worktree.
-
-5. Pick the worktree's `<words>`: one or two lowercase words in the singular, hyphenated, with one preferred. They are the general, technical term for the area the work is in, the one that still fits when the work moves on from the part it started with. [Names](#names) builds every name from them. When the branch already exists (`git rev-parse --verify --quiet refs/heads/worktree-<words>` prints it), pick other words.
-
-6. Create the worktree from the parent checkout, based on this session's commit, and take `.result.root_pane.pane_id`:
+6. Send the handoff as the agent's prompt once step 4 has returned. The quoted heredoc passes the text through the shell unchanged, with a delimiter that does not occur in the handoff, and `--wait` returns once the agent has taken it up:
 
    ```bash
-   herdr worktree create --cwd "<parent checkout>" --branch worktree-<words> --base "$(git rev-parse HEAD)" --label "<repository>/<words>" --no-focus
-   ```
-
-7. Start the harness in that pane with the model and effort. With the defaults:
-
-   ```bash
-   herdr agent start <repository>-<words> --kind claude --pane <pane id> -- --model claude-fable-5-2 --effort medium
-   ```
-
-   For other inputs, `herdr agent start --help` lists the harnesses as kinds, and the harness's own flags go after `--`.
-
-8. Send the handoff as the agent's prompt. The quoted heredoc passes the text through the shell unchanged, with a delimiter that does not occur in the handoff, and `--wait` returns once the agent has taken it up:
-
-   ```bash
-   herdr agent prompt <repository>-<words> "$(cat <<'HANDOFF'
+   herdr agent prompt <agent name> "$(cat <<'HANDOFF'
    <handoff>
    HANDOFF
    )" --wait --until working --until blocked --timeout 30000
    ```
 
-   On `blocked` in `.result.agent.agent_status`, the agent waits at an approval or a question: read it with `herdr agent read <repository>-<words> --source visible` and tell the user what it asks.
+   On `blocked` in `.result.agent.agent_status`, the agent waits at an approval or a question: read it with `herdr agent read <agent name> --source visible` and tell the user what it asks. A timeout or a stalled prompt is not a failure either: read the pane the same way and tell the user what it shows.
 
-9. Tell the user the workspace's name and which harness and model run in it.
+7. Tell the user the workspace's name and which harness and model run in it.
 
 When a herdr command fails, give the user its message, and the workspace's name when the worktree already exists, and stop.
 
@@ -71,11 +72,11 @@ When a herdr command fails, give the user its message, and the workspace's name 
 | Branch    | `worktree-<words>`     |
 | Agent     | `<repository>-<words>` |
 
-`<repository>` is the parent checkout's folder name, in lowercase letters, digits and hyphens, cut so that `<repository>-<words>` stays within the 32 characters herdr allows an agent name. The agent has the workspace's name with the `/` as a `-`. The branch says `worktree` instead of the repository, so that handoff branches stand out in `git branch`. Agent names are shared by all of herdr: when `herdr agent get <agent name>` succeeds, the name is taken, so pick other words.
+`<repository>` is the parent checkout's folder name in lowercase letters, digits and hyphens, as step 4 builds it. herdr wants an agent name to start with a letter and stay within 32 characters: for a repository whose name breaks that, set `repo` in the command to a short form that fits.
 
 ## Removing a worktree
 
-Only when the user asks to remove one:
+Only when the user asks to remove one. Removing a worktree closes its workspace, so when this session runs in that worktree, tell the user to ask from another workspace and stop.
 
 1. Find the worktree's `open_workspace_id`, `branch` and `path` with `herdr worktree list --cwd "<parent checkout>"`, the parent checkout being the first path of `git worktree list`.
 

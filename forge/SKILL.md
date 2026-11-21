@@ -94,7 +94,7 @@ headings:
 An issue is put as a decision the user can answer in a word:
 
 ```text
-`I<n>` <the issue, as a short and plain question>? (Council)
+`I<n>`: <the issue, as a short and plain question>? (Council)
 <context>
 
 `A.` <option>

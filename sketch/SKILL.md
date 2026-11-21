@@ -68,7 +68,7 @@ Used unless the user says otherwise.
    that explain the work in your own words, as few as its size allows, under the
    heading `Sketch: <the work, in a few words and title case>`, and goes on
    under these headings:
-   - **Layout**: where in the tree the work happens, as [Layout](#layout)
+   - **Context**: where in the tree the work happens, as [Context](#context)
      defines it.
    - **Contracts**: what other code or data will depend on, as
      [Contracts](#contracts) defines them.
@@ -126,9 +126,9 @@ that is costly to reverse is a question, and a cheap one is an assumption.
 A fact is looked up. A fact only the user knows is asked when a decision hangs
 on it.
 
-## Layout
+## Context
 
-The layout shows where the work happens, as a tree in a `diff` code block. A
+The context shows where the work happens, as a tree in a `diff` code block. A
 marker in a line's first column says what happens there: `+` for added, `-` for
 removed, `~` for changed. It goes down to the files where that tells the user
 what the work is about, and stays at folders where it does not. Lines without a

@@ -44,18 +44,32 @@ Used unless the user says otherwise.
      as `Score: N/10`. The brief names no score, of an earlier round or as an
      example, so each member scores by its own judgement.
 
-3. Run every member's command from [Harnesses](#harnesses), with its model and
-   effort, each as its own command, all in the background at once, from the
-   folder that holds the work. The brief goes in as a quoted heredoc, which
-   passes it through the shell unchanged, with a delimiter that does not occur
-   in it. Each command prints the member's answer when the member is done. A
-   review can take long: give each command the longest time limit your harness
-   allows.
+3. Make a folder for the round with `mktemp -d`. Run every member's command from
+   [Harnesses](#harnesses), with its model and effort, each as its own command,
+   all in the background at once, from the folder that holds the work. Each
+   command opens with a line that records its process in the round's folder:
 
-4. Take each answer as its command returns, and check every finding against the
-   work. Edit files only once every command has returned, with an answer or an
-   error. A member whose command failed is reported with its error, and the
-   council goes on with the others.
+   ```bash
+   echo $$ > <round folder>/<member>
+   ```
+
+   The brief goes in as a quoted heredoc, which passes it through the shell
+   unchanged, with a delimiter that does not occur in it. Each command prints
+   the member's answer when the member is done. A review can take long: give
+   each command the longest time limit your harness allows.
+
+4. Stay in the turn while the members run, so the session shows as working to
+   whoever watches it. Wait in the foreground until every member's process has
+   ended, and run the wait again when its time limit ends it first:
+
+   ```bash
+   for p in $(cat <round folder>/*); do while kill -0 "$p" 2>/dev/null; do sleep 2; done; done
+   ```
+
+   Then take each member's answer and check every finding against the work. Edit
+   files only once every command has returned, with an answer or an error. A
+   member whose command failed is reported with its error, and the council goes
+   on with the others.
 
 5. After a round, sort the findings you agree with:
    - A bug or a plain problem is fixed now.

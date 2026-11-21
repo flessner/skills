@@ -21,18 +21,25 @@ machine-made.
    project without a design of its own takes its direction from its subject and
    its users.
 
-3. Design it by the [Principles](#principles), in the project's own components
+3. Name the purpose before any design. Say what kind of thing this is, such as a
+   website, an app's screen or a game's interface, and what people expect of
+   that kind. Then list, for each screen, what a user wants to do from there.
+   The design starts from those lists.
+
+4. Design it by the [Principles](#principles), in the project's own components
    and styles.
 
-4. Run it and look, at a phone's width and a desktop's, in light and dark where
+5. Run it and look, at a phone's width and a desktop's, in light and dark where
    the project has both, and in every state it has: filled, empty, loading and
    failed. Leave the user's desktop undisturbed where there is an easy way to,
    such as a headless browser.
 
-5. Go through the [Tells](#tells) against what you saw, fix each one found, and
+6. Check what you saw against the purpose from step 3: can a user do each thing
+   they came for from where they land, and does it look and behave as its kind
+   is expected to? Then go through the [Tells](#tells), fix each one found, and
    look again. Behaviour stays as it was, unless a fix is for a clear bug.
 
-6. Tell the user what was designed or changed, in a few sentences, and how to
+7. Tell the user what was designed or changed, in a few sentences, and how to
    look at it.
 
 ## Principles
@@ -40,6 +47,13 @@ machine-made.
 Where what is convenient to build and what is good to use pull apart, take what
 is good to use.
 
+- A design is for use. For every screen, ask what a user wants to do from there,
+  and put those things within reach of where they land. A first screen that only
+  presents itself, like a poster, fails a website.
+- A design is the kind of thing it is. Ask what is expected here: a website
+  reads and navigates as a website, an app as an app, and a game's interface is
+  stylised as a part of its game. Character is found within the kind, by its
+  subject's own colours, materials and type.
 - Every element earns its place. A control, label or option serves what the user
   came to do, or it goes.
 - Fewer things, finished. Three polished parts are worth more than ten rough
@@ -47,6 +61,9 @@ is good to use.
 - A screen has one main action, and the eye finds it first.
 - The details are the design: alignment, spacing, transitions, feedback on every
   action, and the empty, loading and failed states.
+- Text is readable against what is behind it, in every theme and state.
+- Controls that sit together look like one set: the same height, corner radius
+  and weight.
 - The project's own system comes first. A new colour, size or component needs a
   reason the existing ones cannot serve.
 - Words are part of it. Labels are short and in sentence case, a button names
@@ -54,7 +71,8 @@ is good to use.
 
 ## Tells
 
-These mark a design as machine-made. Each names what to do in its place.
+These mark a design as machine-made. Each names what to do in its place, and
+each holds unless the user asks for the thing itself.
 
 1. A gradient as decoration, on a background, a heading or a button. Use a flat
    colour from the project's palette.
@@ -73,9 +91,20 @@ These mark a design as machine-made. Each names what to do in its place.
    importance.
 9. Motion that carries no information, such as cards that lift on hover. Animate
    a change the user caused.
-10. Blur, glow and glass effects. Use a plain surface.
+10. Glow and glass as decoration. Use a plain surface. Where a surface is
+    translucent and content passes under it, it is blurred as well, so what is
+    on it stays readable.
 11. Copy that could sit on any product's page. Say what this one does, in the
     user's words.
 12. Explaining text beside a control that is already clear. Remove it.
 13. Sections that all share one structure. Give each the form its content asks
     for.
+14. An invented logo or brand mark. Set the name in type.
+15. A brutalist look, with heavy black borders, hard offset shadows and raw
+    blocks, as a shortcut to character. Take the character from the subject.
+16. Em dashes in the copy, and centred dots that string labels together, as in a
+    name, a dot and a founding year. Write a sentence, or set the parts apart by
+    layout.
+17. A status chip or a live dot in a hero, an eyebrow or a footer. Show a status
+    where the user goes to check it.
+18. A border on one side of a rounded box. Border it all round, or not at all.

@@ -27,7 +27,10 @@ them.
 1. Settle the request: what the worktree is for, and whether a session starts in
    it and on what. Take it from what the user said when asking, else from what
    the conversation makes plain. When neither settles it, ask the user. From
-   here on the skill runs through without questions.
+   here on the skill runs through without questions. The worktree is always one
+   of the repository this session works in, so inside herdr it groups under that
+   repository. Only when the user asks for it does the work go to another
+   repository or a scratch one.
 
 2. Pick the worktree's `<words>`: one or two lowercase words in the singular,
    hyphenated, with one preferred. They are the general, technical term for the

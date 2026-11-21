@@ -83,7 +83,7 @@ defaults unless the user names them.
      file, issue, commit or diff already captures is referenced by path or URL.
    - It says where the session finds itself: its branch, the parent checkout's
      path that step 4 printed, and that the work is headed for the local `main`,
-     where the `herdr-finish` skill lands it on the user's word.
+     where the `herdr-merge` skill lands it on the user's word.
    - Secrets and personal information are redacted.
 
 6. Send the brief as the agent's prompt once step 4 has returned and the agent

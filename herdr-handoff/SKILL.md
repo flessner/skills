@@ -74,7 +74,7 @@ defaults unless the user names them.
    [`../handoff/SKILL.md`](../handoff/SKILL.md), from its step 2. Add to it
    where the session finds itself: its branch, the parent checkout's path that
    step 4 printed, and that the work is headed for the local `main`, where the
-   `herdr-finish` skill lands it on the user's word.
+   `herdr-merge` skill lands it on the user's word.
 
 6. Send the handoff as the agent's prompt once step 4 has returned and the agent
    is `idle`. The quoted heredoc passes the text through the shell unchanged,

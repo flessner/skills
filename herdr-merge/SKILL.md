@@ -1,15 +1,15 @@
 ---
-name: herdr-finish
-description: Finish the herdr worktree this session runs in, by completing its work, landing it on main and removing the worktree. Load when the user asks to finish, conclude or wrap up a herdr worktree.
+name: herdr-merge
+description: Merge the herdr worktree this session runs in, by completing its work, landing it on main and removing the worktree. Load when the user asks to merge, finish or wrap up a herdr worktree.
 ---
 
-This skill finishes a herdr worktree. It takes nearly finished work the rest of
-the way: it completes it, brings it up to date, proves it, merges it into the
-local `main`, and removes the worktree, its branch and this session with them.
-Asking for it is the user's permission to merge, and the user is not watching:
-the skill owns the work to the end and decides what it can decide itself.
-Whatever needs the user is asked before the merge; after it, the worktree leaves
-without a word.
+This skill merges a herdr worktree into `main`. It takes nearly finished work
+the rest of the way: it completes it, brings it up to date, proves it, merges it
+into the local `main`, and removes the worktree, its branch and this session
+with them. Asking for it is the user's permission to merge, and the user is not
+watching: the skill owns the work to the end and decides what it can decide
+itself. Whatever needs the user is asked before the merge; after it, the
+worktree leaves without a word.
 
 ## Steps
 

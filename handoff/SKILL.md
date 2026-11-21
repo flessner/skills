@@ -26,5 +26,5 @@ starts the next session.
    - Secrets and personal information are redacted.
 
 3. Give the handoff to what starts the next session. When the request names it,
-   such as a herdr worktree, the handoff is the prompt that session starts with.
+   such as a new worktree, the handoff is the prompt that session starts with.
    Otherwise show it to the user in a code block, ready to paste.

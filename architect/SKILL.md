@@ -44,8 +44,8 @@ Used unless the user says otherwise.
    headings:
    - **Layout**: where in the tree the work happens, as [Layout](#layout)
      defines it.
-   - **Contract**: what other code or data will depend on, as
-     [Contract](#contract) defines it.
+   - **Contracts**: what other code or data will depend on, as
+     [Contracts](#contracts) defines them.
    - **Questions**: what the interview settled, one line per question behind its
      code-highlighted number, as `` `Q<n>` <what was settled> ``. Left out when
      nothing was asked.
@@ -122,26 +122,29 @@ on it.
 
 ## Layout
 
-The layout shows where the work happens, as a tree of folders in a `diff` code
-block. A marker in a line's first column says what happens to the folder: `+`
-for added, `-` for removed, `~` for changed. Folders without a marker are
-context, and the context is generous: the parents and the neighbours, as much as
-the user needs to know where in the system the work lands.
+The layout shows where the work happens, as a tree in a `diff` code block. A
+marker in a line's first column says what happens there: `+` for added, `-` for
+removed, `~` for changed. It goes down to the files where that tells the user
+what the work is about, and stays at folders where it does not. Lines without a
+marker are the surroundings, and they are generous: the parents and the
+neighbours, as much as the user needs to know where in the system the work
+lands.
 
-## Contract
+## Contracts
 
-The contract is what other code or data will depend on, shown as code and
-nothing else: the types and functions other modules use, declared without
-bodies, and the routes, commands, schemas, migrations, data formats, state
-machines and environment variables. Each part is a code block of its own, with
-only what is added or changed, and the module or file it belongs to stands
-code-highlighted on the line above it. Work that adds or changes none has no
-contract, and the sketch leaves the heading out.
+The contracts are what other code or data will depend on, shown as code: the
+types and functions other modules use, declared without bodies, and the routes,
+commands, schemas, migrations, data formats, state machines and environment
+variables. Each is a code block of its own, with only what is added or changed,
+and the module or file it belongs to stands code-highlighted on the line above
+it. Work that adds or changes none has no contracts, and the sketch leaves the
+heading out.
 
 Stored data is exact. A schema, a migration or a data format is given in full:
-every field with its type, every constraint and default, and for a migration
-what happens to the data already there. The build follows it to the letter, and
-a change to it goes to the user first.
+every field with its type, and every constraint and default. A migration or a
+format change also shows what happens to the data already there, as the
+migration's code, or as a few plain lines where there is no code for it. The
+build follows it to the letter, and a change to it goes to the user first.
 
 ## Ready
 

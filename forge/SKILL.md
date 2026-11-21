@@ -78,8 +78,8 @@ work already carries where it has one. One to three sentences in your own words
 say what exists now, with the commit and its branch. It goes on under these
 headings:
 
-- **Validation**: what the work was validated against, what was run and seen,
-  and what was not, with the council's score table when it ran.
+- **Validation**: a list of what was run and seen and what was not, with the
+  figures that matter, and the council's score table when it ran.
 - **Notes**: what the user should know and need not answer, one line each as
   `` `N<n>` <the note> ``, numbered from one. A note is a decision taken while
   building or a departure from what is settled, and it says in its own words
@@ -94,14 +94,15 @@ headings:
 An issue is put as a decision the user can answer in a word:
 
 ```text
-**I<n>: <the issue, as a short and plain question>?** (Council)
+`I<n>` <the issue, as a short and plain question>? (Council)
 <context>
 
 `A.` <option>
 `B.` <option>
 ```
 
-- The bold question is the issue itself in as few words as carry it.
+- The question is the issue itself in as few words as carry it, in plain text
+  behind its code-highlighted label.
 - `(Council)` stands only behind an issue that comes from the council.
 - The context is one to four sentences on what was found, where, and what hangs
   on the answer.

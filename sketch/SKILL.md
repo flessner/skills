@@ -1,6 +1,6 @@
 ---
 name: sketch
-description: Settle a piece of work with the user and sketch its design, ready to be built. Load when the user asks for a sketch or says "grill me", or wants an idea, feature or design talked through and decided.
+description: Settle a piece of work with the user and sketch its design, ready to be built. Load when the user asks to sketch a piece of work or says "grill me", or wants an idea, feature or design talked through and decided.
 ---
 
 This skill settles a piece of work with the user before any of it is built. It
@@ -34,18 +34,26 @@ Used unless the user says otherwise.
    decisions it would take to the user. The council only advises here: nothing
    is edited on its answers, and they feed the interview instead of being
    reported to the user. Of the decisions that [What is asked](#what-is-asked)
-   leaves to the user, one on which the members and you all agree is yours, and
-   one on which any of you differ is asked, with the positions taken as its
-   options. A decision a member names that the grounding missed is sorted like
-   any other. The council runs here or not at all: once the interview's first
-   question is asked, none is run unless the user or another skill asks for it.
+   leaves to the user, one on which the members and you all agree has one
+   straightforward option and is yours, unless it changes stored data or a
+   format, and one on which any of you differ is asked, with the positions taken
+   as its options. A decision a member names that the grounding missed is sorted
+   like any other. The council runs here or not at all: once the interview's
+   first question is asked, none is run unless the user or another skill asks
+   for it.
 
 4. Interview the user on the decisions that [What is asked](#what-is-asked)
-   leaves to them, in [Rounds](#rounds). A simple idea leaves none, and goes
-   straight on. The interview is on the what and the foundation: what is being
-   built, where it ends, and what it stands on. Keep it short: a decision is
-   settled once the user takes your proposal or names another option, and only
-   one the user pushes back on is stayed with. The interview is through when no
+   leaves to them, in [Rounds](#rounds). It settles what the user wants built
+   and how, so that the sketch lands as close as it can to what they had in
+   mind: what is being built, where it ends, and what it stands on. It does not
+   keep the user in the loop on everything, and best practice is assumed
+   everywhere else. It reads as a conversation with a colleague, in which you
+   propose the way you would take and ask for theirs. Its length follows the
+   work: a simple idea needs no round and goes straight on, and a tough refactor
+   or redesign may take twenty questions or more. Go deepest where a change is
+   hardest to undo, with migrations and format changes first. A decision is
+   settled once the user takes your proposal or names another option, and is
+   asked again only while it is still open. The interview is through when no
    decision that is asked stays open, however many cheaper ones remain.
 
 5. Work the build through before the sketch is given, as its builder would:
@@ -102,6 +110,9 @@ questions:
   is not there yet.
 - Between options that both work, take the plainer one and the one that is
   easier to change later.
+- Think a decision through to what it means for the code around it, and care for
+  maintainability and code quality, cleaning up the mess the work passes
+  through.
 - For a contract, sketch two that differ in structure and take the one where
   each piece of state has one owner, each task has one way to do it, and callers
   need to know least.
@@ -131,14 +142,16 @@ The contracts are what other code or data will depend on, shown as code: the
 types and functions other modules use, declared without bodies, and the routes,
 commands, schemas, migrations, data formats, state machines and environment
 variables. Each is a code block of its own, with only what is added, changed or
-removed, and the module or file it belongs to stands code-highlighted on the
-line above it. A removal says what happens to what depended on it. Work that
-touches none has no contracts, and the sketch leaves the heading out.
+removed, except for stored data, and the module or file it belongs to stands
+code-highlighted on the line above it. A removal says what happens to what
+depended on it. Work that touches none has no contracts, and the sketch leaves
+the heading out.
 
-Stored data is exact. A schema, a migration or a data format is given in full:
-every field with its type, and every constraint and default. A migration or a
-format change also shows what happens to the data already there, as the
-migration's code, or as a few plain lines where there is no code for it.
+Stored data is exact, whatever part of it changes. A schema, a migration or a
+data format is given in full: every field with its type, and every constraint
+and default. A migration or a format change also shows what happens to the data
+already there, as the migration's code, or as a few plain lines where there is
+no code for it.
 
 ## Rounds
 
@@ -162,7 +175,8 @@ form:
 - The options are lettered lines, so the user can answer `1A, 2B`. There are two
   or more, as many as are reasonable. Each is a full sentence, or a name or a
   format where that says it better.
-- `A` is always the option you propose. A plain "yes" takes it.
+- `A` is always the option you propose. A plain "yes" takes the proposal on
+  every open question.
 - Numbers run on across all rounds.
 - A round holds the open decisions that do not depend on another open one, the
   most foundational first. The rest wait for a later round.

@@ -108,7 +108,8 @@ An issue is put as a decision the user can answer in a word:
 - The context is one to four sentences on what was found, where, and what hangs
   on the answer.
 - The options are lettered lines, so the user can answer `C1A, I1B`. There are
-  two or more. `A` is always the option you propose, and a plain "yes" takes it.
+  two or more. `A` is always the option you propose, and a plain "yes" takes the
+  proposal on every open issue.
 
 What the user's answers change is built, validated and committed as the steps
 say.

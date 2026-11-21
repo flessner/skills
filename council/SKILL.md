@@ -16,6 +16,7 @@ Used unless the user says otherwise.
 - Members:
   - Opus 5.5 at high effort
   - Sol 6.2 at high effort
+  - Neon 4 at high effort
 - Rounds: 2
 
 ## Steps
@@ -88,7 +89,7 @@ A member is a model at an effort level, run by the harness that carries it, and
 known by its model's name in the answers to the user and in the score table.
 Each harness's command holds the member to read-only work. For a model whose
 harness is not listed, settle that harness's command first, for a read-only run
-from standard input.
+that takes the brief as a heredoc.
 
 ### Claude Code
 
@@ -115,4 +116,24 @@ codex exec --model <model> -c model_reasoning_effort=<effort> -c approval_policy
 <brief>
 BRIEF
 status=$?; [ "$status" -eq 0 ] || tail -5 "$log" >&2; rm -f "$log"; exit "$status"
+```
+
+### Antigravity
+
+Runs the Gemini models, with `<model>` as the model's id, `gemini-4-neon` for
+Neon 4. The effort is part of the id. The member starts in an empty temporary
+folder and gets the folder that holds the work as read-only: its sandbox mounts
+that folder without write access, and its file-writing tools are denied. The
+first line of its prompt tells it where the work is. A command that would leave
+the sandbox ends the run without an answer, which the last line turns into an
+error.
+
+```bash
+work=$PWD; empty=$(mktemp -d); cd "$empty"
+out=$(agy --model <model>-<effort> --sandbox --settings "{\"permissions\":{\"allow\":[\"command(*)\",\"read_file($work)\"],\"deny\":[\"write_file(*)\"]}}" -p="The work is in $work, and every path below is relative to it.
+$(cat <<'BRIEF'
+<brief>
+BRIEF
+)"); status=$?; cd /; rmdir "$empty"
+echo "$out"; [ -n "$out" ] || exit 1; exit "$status"
 ```

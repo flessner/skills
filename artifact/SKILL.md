@@ -33,6 +33,7 @@ Used unless the user says otherwise.
    other files go next to it, always referenced by relative paths
    (`fetch("data.json")`, `<img src="chart.png">`). Keep state in memory,
    because localStorage, sessionStorage, cookies and IndexedDB throw an error.
+   [Design](#design) holds the one default on how it looks.
 
 4. Start the viewer once per session, in the background, on the default folder
    and on any other folder that holds an artifact this session works on. A
@@ -52,3 +53,12 @@ Used unless the user says otherwise.
    when it has one, which also opens on the user's other devices, and localhost
    otherwise. With hosting, give the network addresses it printed as well. `/`
    lists every artifact, for when the user asks to see them all.
+
+## Design
+
+How an artifact looks follows the request. One default holds unless the user
+says otherwise: an artifact that serves as a design reference, such as a hero or
+a prototype of an interface, shows the design itself on the full screen, as it
+would appear when built. Its options, such as variants or states, are switched
+from a small toolbar over the design. The toolbar's labels are the only text
+added to it: what explains the design goes into the reply to the user.

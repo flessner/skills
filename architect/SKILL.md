@@ -46,8 +46,13 @@ Used unless the user says otherwise.
      defines it.
    - **Contract**: what other code or data will depend on, as
      [Contract](#contract) defines it.
-   - **Record**: the decisions the sketch stands on, as [Record](#record)
-     defines it.
+   - **Questions**: what the interview settled, one line per question behind its
+     code-highlighted number, as `` `Q<n>` <what was settled> ``. Left out when
+     nothing was asked.
+   - **Assumptions**: the decisions you took yourself that change what gets
+     built, one line each as `` `A<n>` <what you assumed> ``, numbered from one
+     with the costly ones first. What the work leaves out is an assumption when
+     the user might expect it in.
 
    The sketch ends on one line that asks for the user's word. Every run gives
    the sketch and waits for the user's word on it, however simple the idea. A
@@ -58,15 +63,18 @@ Used unless the user says otherwise.
 5. Build what the sketch says. A decision that comes up while building is sorted
    by [What is asked](#what-is-asked) like any other: one that is asked stops
    the work it touches and goes to the user, and the rest is decided and added
-   to the assumptions.
+   to the assumptions. While building and proving, leave the user's desktop
+   undisturbed: work headless wherever there is an easy way to, such as a
+   headless browser or a virtual display. Where there is none, a window may
+   open.
 
 6. Prove the work against the sketch, with evidence seen in this session: run
    the project's checks in full, and where the work changes what someone sees or
-   does, run it and look, as far as that goes without opening anything on the
-   user's screen. Fix what fails and prove again. With the council default, then
-   run the `council` skill on the built work, with the sketch in its brief as
-   what is settled, and prove again what its fixes touched. Work that cannot be
-   proven stays uncommitted, and the user is told what is missing.
+   does, run it and look. Fix what fails and prove again. With the council
+   default, then run the `council` skill on the built work, with the sketch in
+   its brief as what is settled, and prove again what its fixes touched. Work
+   that cannot be proven stays uncommitted, and the user is told what is
+   missing.
 
 7. Commit the work and leave it ready to jump into. The commit takes only what
    this work changed, by the repository's commit rules, on the branch and in the
@@ -76,8 +84,7 @@ Used unless the user says otherwise.
    - Whatever would open on the user's screen is prepared and left for the user
      to start.
 
-   Give the user the commit, how to look at the result, how it was proven, the
-   assumptions added while building, and what the council left for the user.
+   Close with the message that [Ready](#ready) defines.
 
 ## What is asked
 
@@ -130,21 +137,25 @@ every field with its type, every constraint and default, and for a migration
 what happens to the data already there. The build follows it to the letter, and
 a change to it goes to the user first.
 
-## Record
+## Ready
 
-The record lists the decisions the sketch stands on, one line each behind a
-code-highlighted label:
+The closing message opens under the heading `Ready: <the sketch's title>`, with
+one to three sentences in your own words on what exists now, and the commit with
+its branch. It goes on under these headings:
 
-```text
-`Q<n>` <what was settled with the user>
-`A<n>` <what you assumed>
-```
+- **Proof**: what was run and seen and what was not, with the council's score
+  table when it ran.
+- **Issues**: what needs the user's review, one line each behind a
+  code-highlighted label. Left out when there is none.
+  - `Q<n>` is where the build diverged from what that question settled.
+  - `A<n>` is an assumption added while building, numbered on from the sketch.
+  - `C<n>` is a council finding left for the user.
+  - `I<n>` is any other issue.
+- **Review**: the address to open or the command that starts it. The message
+  ends here.
 
-- A `Q` line is a decision from the interview, under its question's number. What
-  the request itself settled is in the opening sentences.
-- An `A` line is an assumption: a decision you took yourself that changes what
-  gets built, numbered from one with the costly ones first. What the work leaves
-  out is an assumption when the user might expect it in.
+Work that could not be proven closes under `Blocked: <the sketch's title>`
+instead, with what is missing and that nothing is committed.
 
 ## Rounds
 

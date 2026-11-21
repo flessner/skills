@@ -27,8 +27,9 @@ Used unless the user says otherwise.
    issue you already know of, so the council reviews work that runs. Skip that
    when the issue is what the council is to discuss.
 
-2. Compile the brief as prompt text, kept in this conversation. It is complete
-   when a member can answer from it alone:
+2. Make a folder for the round with `mktemp -d` and write the brief to
+   `brief.md` in it. The brief is complete when a member can answer from it
+   alone:
    - It states the request and the context it needs, with files named by their
      path from the repository root.
    - It names what is already settled with the user, such as an agreed design,
@@ -44,32 +45,38 @@ Used unless the user says otherwise.
      as `Score: N/10`. The brief names no score, of an earlier round or as an
      example, so each member scores by its own judgement.
 
-3. Make a folder for the round with `mktemp -d`. Run every member's command from
-   [Harnesses](#harnesses), with its model and effort, each as its own command,
-   all in the background at once, from the folder that holds the work. Each
-   command opens with a line that records its process in the round's folder:
+3. Hand the round to one sub-agent, started in the background, so this session
+   stays free while the members run. Its work is mechanical, so a small model is
+   enough. Its task is what follows, given in full, since the sub-agent knows
+   nothing else:
+   - Run every member's command from [Harnesses](#harnesses), with its model,
+     its effort and the brief's path filled in, all in the background at once,
+     from the folder that holds the work. Each goes into this wrapper, which
+     saves the member's answer, its errors and its exit status in the round's
+     folder:
 
-   ```bash
-   echo $$ > <round folder>/<member>
-   ```
+     ```bash
+     ( <member's command> ) > <round folder>/<member>.md 2> <round folder>/<member>.err; echo $? > <round folder>/<member>.status
+     ```
 
-   The brief goes in as a quoted heredoc, which passes it through the shell
-   unchanged, with a delimiter that does not occur in it. Each command prints
-   the member's answer when the member is done. A review can take long: give
-   each command the longest time limit your harness allows.
+   - Wait until every member has a status file, and run the wait again when its
+     time limit ends it first. A member whose command ended without one counts
+     as failed:
 
-4. Stay in the turn while the members run, so the session shows as working to
-   whoever watches it. Wait in the foreground until every member's process has
-   ended, and run the wait again when its time limit ends it first:
+     ```bash
+     until [ "$(ls <round folder>/*.status 2>/dev/null | wc -l)" -ge <number of members> ]; do sleep 2; done
+     ```
 
-   ```bash
-   for p in $(cat <round folder>/*); do while kill -0 "$p" 2>/dev/null; do sleep 2; done; done
-   ```
+   - Reply with the path of each member's answer file and its exit status, and
+     nothing else. The sub-agent reads no answer, checks no finding and writes
+     no summary.
 
-   Then take each member's answer and check every finding against the work. Edit
-   files only once every command has returned, with an answer or an error. A
-   member whose command failed is reported with its error, and the council goes
-   on with the others.
+   In a harness without sub-agents, do that task yourself.
+
+4. When the sub-agent returns, read each member's answer file and check every
+   finding against the work. Edit files only then. A member with another status
+   than 0, or with an empty answer, failed: it is reported with the end of its
+   `.err` file, and the council goes on with the others.
 
 5. After a round, sort the findings you agree with:
    - A bug or a plain problem is fixed now.
@@ -80,10 +87,11 @@ Used unless the user says otherwise.
 
    The council ends when every member answered `Satisfied: yes`, when the round
    led to no fix, or with the last round the rounds default allows. Otherwise
-   run the next round as step 3 does. Every round is a fresh session, so each
-   member judges the work as it now stands. Its brief is the first one, with the
-   findings kept and rejected so far added to what is settled. Keep the scope of
-   the original request; findings beyond it are reported, not built.
+   run the next round from step 2, in a folder of its own. Every round is a
+   fresh session, so each member judges the work as it now stands. Its brief is
+   the first one, with the findings kept and rejected so far added to what is
+   settled. Keep the scope of the original request; findings beyond it are
+   reported, not built.
 
 6. Give the user what was fixed, the findings kept for their approval, the
    disagreements, the recommended next steps, and for a code review the scores
@@ -101,9 +109,10 @@ Used unless the user says otherwise.
 
 A member is a model at an effort level, run by the harness that carries it, and
 known by its model's name in the answers to the user and in the score table.
-Each harness's command holds the member to read-only work. For a model whose
-harness is not listed, settle that harness's command first, for a read-only run
-that takes the brief as a heredoc.
+Each harness's command reads the brief from its file, prints the member's
+answer, and holds the member to read-only work. For a model whose harness is not
+listed, settle that harness's command first, for a read-only run that takes the
+brief from a file.
 
 ### Claude Code
 
@@ -113,23 +122,16 @@ loads no settings files, so no permission rule of the user or the project widens
 that.
 
 ```bash
-claude -p --model <model> --effort <effort> --permission-mode dontAsk --setting-sources "" --tools Read Grep Glob Bash <<'BRIEF'
-<brief>
-BRIEF
+claude -p --model <model> --effort <effort> --permission-mode dontAsk --setting-sources "" --tools Read Grep Glob Bash < <brief file>
 ```
 
 ### Codex
 
 Runs the GPT models, with `<model>` as the model's id, `gpt-6.2-sol` for Sol
-6.2. Its progress goes to a temporary log, which is removed at the end. A failed
-run prints the log's last lines as an error and keeps its exit status.
+6.2. Its sandbox is read-only.
 
 ```bash
-log=$(mktemp)
-codex exec --model <model> -c model_reasoning_effort=<effort> -c approval_policy=never --sandbox read-only --skip-git-repo-check - 2>"$log" <<'BRIEF'
-<brief>
-BRIEF
-status=$?; [ "$status" -eq 0 ] || tail -5 "$log" >&2; rm -f "$log"; exit "$status"
+codex exec --model <model> -c model_reasoning_effort=<effort> -c approval_policy=never --sandbox read-only --skip-git-repo-check - < <brief file>
 ```
 
 ### Antigravity
@@ -139,15 +141,9 @@ Neon 4. The effort is part of the id. The member starts in an empty temporary
 folder and gets the folder that holds the work as read-only: its sandbox mounts
 that folder without write access, and its file-writing tools are denied. The
 first line of its prompt tells it where the work is. A command that would leave
-the sandbox ends the run without an answer, which the last line turns into an
-error.
+the sandbox ends the run with an empty answer.
 
 ```bash
-work=$PWD; empty=$(mktemp -d); cd "$empty"
-out=$(agy --model <model>-<effort> --sandbox --settings "{\"permissions\":{\"allow\":[\"command(*)\",\"read_file($work)\"],\"deny\":[\"write_file(*)\"]}}" -p="The work is in $work, and every path below is relative to it.
-$(cat <<'BRIEF'
-<brief>
-BRIEF
-)"); status=$?; cd /; rmdir "$empty"
-echo "$out"; [ -n "$out" ] || exit 1; exit "$status"
+work=$PWD; cd "$(mktemp -d)" && agy --model <model>-<effort> --sandbox --settings "{\"permissions\":{\"allow\":[\"command(*)\",\"read_file($work)\"],\"deny\":[\"write_file(*)\"]}}" -p="The work is in $work, and every path below is relative to it.
+$(cat <brief file>)"
 ```

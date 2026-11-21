@@ -111,6 +111,12 @@ questions:
   each piece of state has one owner, each task has one way to do it, and callers
   need to know least.
 
+The interview and the sketch may also raise what the grounding found worth
+improving in the code the work touches: its layout, its maintainability or an
+architectural decision. Raise it by the same rules, as a senior developer
+following best practice would, and straightforward code wins. An improvement
+that is costly to reverse is a question, and a cheap one is an assumption.
+
 A fact is looked up. A fact only the user knows is asked when a decision hangs
 on it.
 

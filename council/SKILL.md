@@ -75,9 +75,9 @@ Used unless the user says otherwise.
    per round:
 
    ```markdown
-   | Member   | Round 1 | Round 2 |
-   | -------- | ------- | ------- |
-   | <member> | N/10    | N/10    |
+   | Member   | R1   | R2   |
+   | -------- | ---- | ---- |
+   | <member> | N/10 | N/10 |
    ```
 
    A member that gave no score is entered as `no score`.

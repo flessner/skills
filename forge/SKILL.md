@@ -80,24 +80,21 @@ headings:
 
 - **Validation**: what the work was validated against, what was run and seen,
   and what was not, with the council's score table when it ran.
-- **Notes**: what the user should know and need not answer, one line each behind
-  a code-highlighted label. Left out when there is none.
-  - Where the build diverged from a settled item that carries a label, such as
-    `Q<n>`, the line stands behind that label.
-  - `A<n>` is an assumption taken while building, numbered on from the
-    assumptions that are already settled, else from one. A divergence from a
-    settled item without a label is one as well, and names the item.
-- **Issues**: what needs the user's input or approval, each in the form below.
-  Left out when there is none.
-  - `C<n>` is a council finding or disagreement left for the user.
-  - `I<n>` is any other open issue.
+- **Notes**: what the user should know and need not answer, one line each as
+  `` `N<n>` <the note> ``, numbered from one. A note is a decision taken while
+  building or a departure from what is settled, and it says in its own words
+  what it touches. Left out when there is none.
+- **Issues**: what needs the user's input or approval, each behind `I<n>` in the
+  form below, numbered from one. A council finding or disagreement left for the
+  user is an issue like any other, marked `(Council)` after its question. Issues
+  that are similar enough are merged into one. Left out when there is none.
 - **Review**: the address to open or the command that starts it, else the files
   to read. The message ends here.
 
 An issue is put as a decision the user can answer in a word:
 
 ```text
-**C<n>: <the issue, as a short and plain question>?**
+**I<n>: <the issue, as a short and plain question>?** (Council)
 <context>
 
 `A.` <option>
@@ -105,10 +102,11 @@ An issue is put as a decision the user can answer in a word:
 ```
 
 - The bold question is the issue itself in as few words as carry it.
+- `(Council)` stands only behind an issue that comes from the council.
 - The context is one to four sentences on what was found, where, and what hangs
   on the answer.
-- The options are lettered lines, so the user can answer `C1A, I1B`. There are
-  two or more. `A` is always the option you propose, and a plain "yes" takes the
+- The options are lettered lines, so the user can answer `1A, 2B`. There are two
+  or more. `A` is always the option you propose, and a plain "yes" takes the
   proposal on every open issue.
 
 What the user's answers change is built, validated and committed as the steps

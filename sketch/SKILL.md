@@ -12,6 +12,10 @@ reverse, and gives a sketch of the design that is exact enough to build from.
 Used unless the user says otherwise.
 
 - Council: yes
+- Model: Fable 5.2 at high effort
+
+The model is what a session started for this skill runs on, as the `worktree`
+skill starts one. A session that already runs keeps its own.
 
 ## Steps
 

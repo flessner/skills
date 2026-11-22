@@ -14,15 +14,19 @@ Used unless the user says otherwise.
 
 - Session: no
 - Harness: Claude Code
-- Model: Fable 5.2
-- Effort: medium
+- Model: Opus 5.5
+- Effort: high
 
 A session is started when the request names work beyond the worktree itself, or
 gives a prompt or a handoff for it. That work moves to the worktree: asked for a
 worktree and a sketch of something, this skill starts a session there that
-sketches it, and this session does none of that work itself. The model and
-effort belong to Claude Code: another harness runs on its own defaults unless
-the user names them.
+sketches it, and this session does none of that work itself.
+
+A skill can declare a model and effort of its own in its Defaults. When the
+session's work starts with such a skill, its choice replaces this skill's: read
+it from the skill's `SKILL.md`, which sits in a folder beside this skill's. What
+the user names wins over both. The model and effort belong to Claude Code:
+another harness runs on its own defaults unless the user names them.
 
 ## Steps
 
@@ -66,11 +70,12 @@ the user names them.
    and run it again. Without a session, go on to step 7.
 
 5. Start the session. Inside herdr, add this line to the end of the command in
-   step 4, with the default harness, model and effort:
+   step 4, with the harness, model and effort that [Defaults](#defaults)
+   settles. Here it is with this skill's own:
 
    ```bash
    herdr agent get "$repo-$words" >/dev/null 2>&1 && { echo "agent $repo-$words exists"; exit 1; }
-   herdr agent start "$repo-$words" --kind claude --pane "$pane" -- --model claude-fable-5-2 --effort medium
+   herdr agent start "$repo-$words" --kind claude --pane "$pane" -- --model claude-opus-5-5 --effort high
    ```
 
    For another harness, `herdr agent start --help` lists the kinds, and the

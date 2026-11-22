@@ -17,10 +17,12 @@ Used unless the user says otherwise.
 - Model: Fable 5.2
 - Effort: medium
 
-A session is started when the user asks for work to start or continue in the
-worktree, or gives a prompt or a handoff for it. The model and effort belong to
-Claude Code: another harness runs on its own defaults unless the user names
-them.
+A session is started when the request names work beyond the worktree itself, or
+gives a prompt or a handoff for it. That work moves to the worktree: asked for a
+worktree and a sketch of something, this skill starts a session there that
+sketches it, and this session does none of that work itself. The model and
+effort belong to Claude Code: another harness runs on its own defaults unless
+the user names them.
 
 ## Steps
 
@@ -87,11 +89,13 @@ them.
    Outside herdr this session cannot start another one: the user gets the
    command that does, as step 7 says.
 
-6. Write the session's prompt and send it. The prompt is what the user gave for
-   the session, or a handoff when one was compiled for it. Add where the session
-   finds itself: its branch, the parent checkout's path, and that the work is
-   headed for the local `main`, where the `merge` skill lands it on the user's
-   word.
+6. Write the session's prompt and send it. The prompt is the work the user asked
+   for, in their words and with the skills they named for it, or a handoff when
+   one was compiled for it. Add the context from this conversation that the work
+   needs to start, so the session can begin from the prompt alone. Add where the
+   session finds itself: its branch, the parent checkout's path, and that the
+   work is headed for the local `main`, where the `merge` skill lands it on the
+   user's word.
 
    Inside herdr, send it once the agent is `idle`. The quoted heredoc passes the
    text through the shell unchanged, with a delimiter that does not occur in it,

@@ -91,8 +91,8 @@ What people expect of the common kinds:
   to order. Its footer holds the contact details, the social links and the legal
   pages.
 - A landing page may captivate. It has one strong visual idea, and gets its pull
-  from type, imagery, texture and motion, as the product pages of Resend,
-  Stripe, GitHub and Apple do. Clean is its aim, and plain is short of it.
+  from type, imagery, texture and motion. Clean is its aim, and plain is short
+  of it.
 - An app or a console is worked in for hours. Its navigation and its actions
   carry an icon beside the label, and it answers selection and hover with subtle
   motion.
@@ -144,9 +144,10 @@ each holds unless the user asks for the thing itself.
 17. A status chip or a live dot in a hero, an eyebrow or a footer. Show a status
     where the user goes to check it.
 18. A border on one side of a rounded box. Border it all round, or not at all.
-19. A small line in capitals or in a monospaced face above a heading or as a
-    label, and monospace for anything that is not code or data. Set it in the
-    design's own type and case, or leave it out.
+19. A small line in capitals or in a monospaced face above every heading, most
+    of all on a landing page, where it repeats section after section. Keep such
+    a line for where it is at home, such as a group's label in an app's sidebar,
+    and keep monospace for code, commands and data.
 20. A palette of green and gold. Take the colours from the subject.
 21. Small ornaments beside a label, such as a diamond, a tick or a dot. Leave
     the label alone.

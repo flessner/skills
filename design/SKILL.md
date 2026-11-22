@@ -30,12 +30,12 @@ machine-made.
 4. Design it by the [Principles](#principles), in the project's own components
    and styles, and clear of the [Tells](#tells) from the start.
 
-5. Run it and look, in a headless browser or another headless way where there is
-   one, which is preferred and leaves the user's desktop undisturbed. Look at
-   each screen in full, from top to bottom, at a phone's width and a desktop's,
-   and in light and dark where the project has both. Then do each line of the
-   states from step 3 as a user would, with the pointer and with the keyboard,
-   and look at the screen before and after it.
+5. Run it headless and look, in a headless browser or another way that opens
+   nothing on the user's screen. A window on their desktop is opened only where
+   no headless way exists. Look at each screen in full, from top to bottom, at a
+   phone's width and a desktop's, and in light and dark where the project has
+   both. Then do each line of the states from step 3 as a user would, with the
+   pointer and with the keyboard, and look at the screen before and after it.
 
 6. Check what you saw against the list from step 3, item by item. Then go
    through the [Tells](#tells) one group at a time, fix each one found, and look

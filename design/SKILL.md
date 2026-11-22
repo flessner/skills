@@ -23,8 +23,9 @@ machine-made.
 
 3. Name the purpose before any design. Say what kind of thing this is, such as a
    website, an app's screen or a game's interface, and what people expect of
-   that kind. Then list, for each screen, what a user wants to do from there.
-   The design starts from those lists.
+   that kind, with [Kinds](#kinds) for the common ones. Then list, for each
+   screen, what a user wants to do from there. The design starts from those
+   lists.
 
 4. Design it by the [Principles](#principles), in the project's own components
    and styles.
@@ -52,22 +53,55 @@ is good to use.
   presents itself, like a poster, fails a website.
 - A design is the kind of thing it is. Ask what is expected here: a website
   reads and navigates as a website, an app as an app, and a game's interface is
-  stylised as a part of its game. Character is found within the kind, by its
-  subject's own colours, materials and type.
+  stylised as a part of its game.
+- Character comes from the subject: its own colours, materials and type. A
+  subject with grit gets texture and depth, worked into the surfaces, and a
+  flat, plain rendering of it has missed it.
 - Every element earns its place. A control, label or option serves what the user
   came to do, or it goes.
 - Fewer things, finished. Three polished parts are worth more than ten rough
-  ones.
+  ones. A part that is shown works, at least in outline, and one that cannot is
+  left out.
 - A screen has one main action, and the eye finds it first.
-- The details are the design: alignment, spacing, transitions, feedback on every
-  action, and the empty, loading and failed states.
+- The details are the design: alignment, spacing, feedback on every action, and
+  the empty, loading and failed states. Subtle motion answers what the user
+  does, such as a hover or a selection.
+- Type is chosen for reading first. A face with character is welcome, and one
+  that is hard to read is not.
 - Text is readable against what is behind it, in every theme and state.
 - Controls that sit together look like one set: the same height, corner radius
-  and weight.
+  and weight. Items in a list or a sidebar keep a gap between them, so each
+  one's hover and selection stands apart.
+- A marker that sits on a line, such as a tab's indicator on a border, is drawn
+  as a part of that line.
+- A warning colour stands on a neutral ground. A destructive action is kept off
+  a tinted bar.
 - The project's own system comes first. A new colour, size or component needs a
   reason the existing ones cannot serve.
 - Words are part of it. Labels are short and in sentence case, a button names
-  what it does, and a message says what happened and what to do next.
+  what it does, and a message says what happened and what to do next. The design
+  speaks as the real thing, with no note that it is a demo or made up.
+
+## Kinds
+
+What people expect of the common kinds:
+
+- A business's website carries what such a business really puts on its site. For
+  a restaurant that is the menu, the hours, the place, how to reach it and how
+  to order. Its footer holds the contact details, the social links and the legal
+  pages.
+- A landing page may captivate. It has one strong visual idea, and gets its pull
+  from type, imagery, texture and motion, as the product pages of Resend,
+  Stripe, GitHub and Apple do. Clean is its aim, and plain is short of it.
+- An app or a console is worked in for hours. Its navigation and its actions
+  carry an icon beside the label, and it answers selection and hover with subtle
+  motion.
+- A game's interface belongs to the game's world. It is stylised in the game's
+  own look and laid over the scene, where a bar across the top and one across
+  the bottom would frame it like a web page. It is played from the keyboard or a
+  controller, so each thing shows the key that triggers it. An item's details
+  come as a tooltip, feedback appears in one place, and each screen is reached
+  one way.
 
 ## Tells
 
@@ -80,7 +114,7 @@ each holds unless the user asks for the thing itself.
    alignment, and keep a card for what is one object.
 3. Emoji standing in for icons. Use the project's icon set, or no icon.
 4. An icon on every heading and list item. Keep an icon where it is recognised
-   faster than its word.
+   faster than its word, as on navigation and actions.
 5. A centred headline over three equal feature cards. Lay the page out by what
    its content is.
 6. Badges, pills and tags on things that have no state to show. Keep them for a
@@ -96,10 +130,12 @@ each holds unless the user asks for the thing itself.
     on it stays readable.
 11. Copy that could sit on any product's page. Say what this one does, in the
     user's words.
-12. Explaining text beside a control that is already clear. Remove it.
+12. Text that explains or narrates the interface, beside a control that is
+    already clear or as a caption on what the user can see. Remove it.
 13. Sections that all share one structure. Give each the form its content asks
     for.
-14. An invented logo or brand mark. Set the name in type.
+14. An invented logo or brand mark, and a wordmark in two colours or with a full
+    stop after it. Set the name in type, in one colour.
 15. A brutalist look, with heavy black borders, hard offset shadows and raw
     blocks, as a shortcut to character. Take the character from the subject.
 16. Em dashes in the copy, and centred dots that string labels together, as in a
@@ -108,3 +144,9 @@ each holds unless the user asks for the thing itself.
 17. A status chip or a live dot in a hero, an eyebrow or a footer. Show a status
     where the user goes to check it.
 18. A border on one side of a rounded box. Border it all round, or not at all.
+19. A small line in capitals or in a monospaced face above a heading or as a
+    label, and monospace for anything that is not code or data. Set it in the
+    design's own type and case, or leave it out.
+20. A palette of green and gold. Take the colours from the subject.
+21. Small ornaments beside a label, such as a diamond, a tick or a dot. Leave
+    the label alone.

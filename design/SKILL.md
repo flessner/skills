@@ -36,17 +36,20 @@ machine-made.
    such as a headless browser.
 
 6. Check what you saw against the purpose from step 3: can a user do each thing
-   they came for from where they land, and does it look and behave as its kind
-   is expected to? Then go through the [Tells](#tells), fix each one found, and
-   look again. Behaviour stays as it was, unless a fix is for a clear bug.
+   they came for from where they land, does it look and behave as its kind is
+   expected to, and does it hold everything [Kinds](#kinds) lists for its kind?
+   Then go through the [Tells](#tells), fix each one found, and look again.
+   Behaviour stays as it was, unless a fix is for a clear bug.
 
 7. Tell the user what was designed or changed, in a few sentences, and how to
    look at it.
 
 ## Principles
 
-Where what is convenient to build and what is good to use pull apart, take what
-is good to use.
+Two things are aimed at above all. Immersion: it feels like the real thing of
+its kind, made for a real business or product. Cohesion: every part belongs to
+one design. Where what is convenient to build and what is good to use pull
+apart, take what is good to use.
 
 - A design is for use. For every screen, ask what a user wants to do from there,
   and put those things within reach of where they land. A first screen that only
@@ -54,21 +57,28 @@ is good to use.
 - A design is the kind of thing it is. Ask what is expected here: a website
   reads and navigates as a website, an app as an app, and a game's interface is
   stylised as a part of its game.
-- Character comes from the subject: its own colours, materials and type. A
-  subject with grit gets texture and depth, worked into the surfaces, and a
-  flat, plain rendering of it has missed it.
+- Character comes from the subject: its own colours, materials and type.
+  Texture, grain and other strong devices are placed in few spots, subtly and
+  for a reason. A real thing people come for, such as food, is shown as a
+  photograph.
 - Every element earns its place. A control, label or option serves what the user
-  came to do, or it goes.
+  came to do, or it goes. A system nobody asked for, such as an order ticket on
+  a restaurant's site, stays out.
 - Fewer things, finished. Three polished parts are worth more than ten rough
   ones. A part that is shown works, at least in outline, and one that cannot is
   left out.
 - A screen has one main action, and the eye finds it first.
 - The details are the design: alignment, spacing, feedback on every action, and
-  the empty, loading and failed states. Subtle motion answers what the user
-  does, such as a hover or a selection.
+  the empty, loading and failed states. Everything that can be clicked has its
+  hover, focus and selected state, each fully visible.
+- Motion is subtle and answers what the user does, such as a hover or a
+  selection. It adds polish and never draws the eye from the task.
+- Nothing shifts the layout. A change of state, such as a scrollbar that comes
+  and goes, leaves everything else in place.
 - Type is chosen for reading first. A face with character is welcome, and one
-  that is hard to read is not.
-- Text is readable against what is behind it, in every theme and state.
+  that slows the reading of a menu or a paragraph is not.
+- Text is readable against what is behind it, in every theme and state, and
+  stays clear of the picture beside it.
 - Controls that sit together look like one set: the same height, corner radius
   and weight. Items in a list or a sidebar keep a gap between them, so each
   one's hover and selection stands apart.
@@ -79,29 +89,48 @@ is good to use.
 - The project's own system comes first. A new colour, size or component needs a
   reason the existing ones cannot serve.
 - Words are part of it. Labels are short and in sentence case, a button names
-  what it does, and a message says what happened and what to do next. The design
-  speaks as the real thing, with no note that it is a demo or made up.
+  what it does, and a message says what happened and what to do next. The copy
+  speaks as the real business would, without jokes in its labels and with no
+  note that it is a demo or made up.
 
 ## Kinds
 
-What people expect of the common kinds:
+What people expect of the common kinds. Each holds all of what is listed for it.
 
 - A business's website carries what such a business really puts on its site. For
   a restaurant that is the menu, the hours, the place, how to reach it and how
-  to order. Its footer holds the contact details, the social links and the legal
-  pages.
-- A landing page may captivate. It has one strong visual idea, and gets its pull
-  from type, imagery, texture and motion. Clean is its aim, and plain is short
-  of it.
+  to order, with photographs of the food. Its footer holds the contact details,
+  the social links and the legal pages.
+- A landing page may captivate. Clean is its aim, and plain is short of it.
+  - Its hero is the centrepiece and gets the most care: a headline of a few
+    words in large type, one sentence under it, one main button with a quieter
+    second one, and a single crafted visual with room around it.
+  - It shows the product as itself, early and plainly: real screens or the real
+    object, set into the page, so a visitor knows what it is and does before
+    reading far.
+  - What the product does is laid out as a showcase, such as a bento grid of
+    tiles in unequal sizes, each with one short claim and a piece of the product
+    in it.
+  - Its sections differ in form and are set apart by generous space: a large
+    single showcase, a grid, a customer's story with a picture and figures.
+  - Its palette is restrained, a near-monochrome base with one accent, and the
+    colour comes from the imagery. Fine lines give it structure where boxes
+    would.
+  - Its proof is concrete: named customers and real figures.
+  - One visual idea drawn from the product runs through it, and its footer is a
+    real one.
 - An app or a console is worked in for hours. Its navigation and its actions
   carry an icon beside the label, and it answers selection and hover with subtle
-  motion.
+  motion. It is shown filled with believable content of the kind it holds, such
+  as pictures in a picture library.
 - A game's interface belongs to the game's world. It is stylised in the game's
-  own look and laid over the scene, where a bar across the top and one across
-  the bottom would frame it like a web page. It is played from the keyboard or a
-  controller, so each thing shows the key that triggers it. An item's details
-  come as a tooltip, feedback appears in one place, and each screen is reached
-  one way.
+  own art, such as pixels and blocks for a game of blocks, and laid over the
+  scene, where a bar across the top and one across the bottom would frame it
+  like a web page. It follows the conventions players know, such as a hotbar,
+  slots in a grid and bars for health. It is played from the keyboard or a
+  controller, so a key is shown small on the thing it triggers. An item's
+  details come as a tooltip, feedback appears in one place, and each screen is
+  reached one way.
 
 ## Tells
 
@@ -123,8 +152,8 @@ each holds unless the user asks for the thing itself.
    belong together.
 8. Many type sizes and weights. Hold to a small scale, and let size follow
    importance.
-9. Motion that carries no information, such as cards that lift on hover. Animate
-   a change the user caused.
+9. Motion that carries no information or pulls at the eye, such as cards that
+   lift on hover. Animate a change the user caused, subtly.
 10. Glow and glass as decoration. Use a plain surface. Where a surface is
     translucent and content passes under it, it is blurred as well, so what is
     on it stays readable.
@@ -148,6 +177,17 @@ each holds unless the user asks for the thing itself.
     of all on a landing page, where it repeats section after section. Keep such
     a line for where it is at home, such as a group's label in an app's sidebar,
     and keep monospace for code, commands and data.
-20. A palette of green and gold. Take the colours from the subject.
+20. A palette of green and gold, or gold and yellow as the accent. Take the
+    colours from the subject.
 21. Small ornaments beside a label, such as a diamond, a tick or a dot. Leave
     the label alone.
+22. A texture or material on every surface, or one rendered as the literal
+    thing, such as photographic wood. Keep it to a subtle grain in few places.
+23. A drawn or cartoon picture where the real thing is expected, such as a
+    sketched burger. Use a photograph.
+24. A selected item set in bold beside an icon that stays thin. Fill or thicken
+    the icon with it, or mark the selection another way.
+25. A focus ring or a hover background cut off by its container. Give it the
+    room to show whole.
+26. A product shown as a row of cards that read like blog posts. Show the
+    product's own screen or object.

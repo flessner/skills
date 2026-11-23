@@ -35,10 +35,13 @@ defaults unless the user names them.
    repository. Only when the user asks for it does the work go to another
    repository or a scratch one.
 
-2. Pick the worktree's `<words>`: one or two lowercase words in the singular,
-   hyphenated, with one preferred. They are the general, technical term for the
-   area the work is in, the one that still fits when the work moves on from the
-   part it started with. [Names](#names) builds every name from them.
+2. Pick the worktree's `<words>`: one or two lowercase words, hyphenated, with
+   one preferred. They are always in the singular, also where the plural is the
+   usual name for the area. They are plain and descriptive, so that anyone who
+   reads them knows at once what the worktree and its session are about. They
+   name the area the work is in by its general, technical term, the one that
+   still fits when the work moves on from the part it started with.
+   [Names](#names) builds every name from them.
 
 3. Commit this session's uncommitted work when it belongs to the work that moves
    to the worktree and commits cleanly, so the worktree starts with it.

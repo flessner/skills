@@ -19,8 +19,9 @@ the interface, and audits the result for the common problems of an interface.
    the content the interface will hold, with real data where there is some. In a
    redesign the look that exists is what gets replaced: read it for its content
    and for what its users do there, and keep of the look only what the user
-   wants kept. A project without a design of its own, or one whose design is
-   being replaced, takes its direction from its subject and its users.
+   wants kept. In a polish the look that exists stays, and the work puts right
+   what is wrong within it. A project without a design of its own, or one whose
+   design is being replaced, takes its direction from its subject and its users.
 
 3. Name the purpose before any design. Start from the person step 1 names: what
    they come for, and the journey they take to get it, from where they arrive to
@@ -40,15 +41,18 @@ the interface, and audits the result for the common problems of an interface.
    bottom, at a phone's width and a desktop's where it runs on both, and in
    light and dark where the project has both. Walk the journey from step 3 and
    do each line of the states as a user would, with the pointer and with the
-   keyboard, and look at the screen before and after each move. Check what you
+   keyboard, and look at the screen before and after each move. Reach the
+   empty, loading and failed states, a slow answer and the longest content by
+   stubbing, slowing or seeding what feeds them, and take that out again
+   afterwards. Check what you
    saw against the list from step 3, item by item, and fix what falls short.
    Then go through the [Audit](#audit) one by one, from the first to the last:
    check it, try what it tests, fix what it finds, and look again at what the
    fix touched. What the product does stays as it was, apart from a clear bug
    and what an audit item calls for.
 
-6. Tell the user what was designed or changed, in a few sentences, and how to
-   look at it.
+6. Tell the user what was designed or changed, in a few sentences, how to look
+   at it, and what could not be checked.
 
 ## States
 
@@ -69,7 +73,8 @@ full model is more than a design needs. Each line is one move:
 
 Two things are aimed at above all. Immersion: it feels like the real thing of
 its kind, made for a real business or product. Cohesion: every part belongs to
-one design. The look itself is yours to choose, from the subject.
+one design. Where the project has no look of its own, or its look is being
+replaced, the look itself is yours to choose, from the subject.
 
 - The actions a user can take from a screen are clear at a glance. Mostly one
   leads, and it may stand in more than one place, such as a header and a hero.
@@ -87,7 +92,7 @@ one design. The look itself is yours to choose, from the subject.
 - A typeface that is hard to read is bad UX. Text is readable against what is
   behind it and clear of the picture beside it.
 - Controls that sit together look like one set: the same height, corner radius
-  and weight. A gap keeps the items of a list apart, and an item apart from a
+  and border. A gap keeps the items of a list apart, and an item apart from a
   line beside it.
 
 ## Kinds
@@ -98,19 +103,20 @@ What people expect of the common kinds:
 - A landing page shows the product as itself, early and plainly, with real
   screens at the proportions of a real screen or the real object set into the
   page. A hero that only presents itself, like a poster, fails it. A clear call
-  to action and social proof follow, and navigation within the page scrolls
-  smoothly.
-- An app or a console is shown filled with believable content of the kind it
-  holds.
+  to action follows, and social proof where the project has some, never
+  invented. Navigation within the page scrolls smoothly, unless the device asks
+  for less motion.
+- An app or a console is shown filled with real content, or with believable
+  content of the kind it holds where there is none yet.
 - A game's interface is stylised in the game's own art and sits in its world.
 
 ## Audit
 
 The common problems of an interface, each one checked on the running design.
 Many of them mark a design as machine-made. Where the fix is not plain, the item
-names it. Each holds unless the user asks for the thing itself. A look the
-design keeps, such as a brand's own gradient or a game's own art, stands as long
-as it can still be read and used.
+names it. Each holds unless the user asks for the thing itself. A part of the
+project's own look that the work keeps, such as a brand's gradient or a game's
+art, stands as long as it can still be read and used.
 
 ### Layout
 
@@ -142,8 +148,9 @@ as it can still be read and used.
 ### Surfaces and colour
 
 9. A gradient, glow or glass as decoration, on a background, a heading or a
-   button. Use a flat colour, and where a surface must be translucent, blur what
-   passes under it.
+   button. Use a flat colour, and keep a translucent surface for where content
+   passes under it, such as a fixed bar, blurred so that its text stays
+   readable.
 10. A brutalist look, with heavy black borders and hard offset shadows, as a
     shortcut to character.
 11. A border on one side of a rounded box. Border it all round, or not at all.
@@ -156,8 +163,10 @@ as it can still be read and used.
     and passed. Add a word, an icon or a shape.
 15. A dark theme that is the light one inverted, with text that glares, shadows
     that no longer show and controls left light. Design it as its own theme.
-16. A drawn or cartoon picture where the real thing is expected, such as a
-    sketched burger. Use a photograph.
+16. A picture that is broken, stretched, blurred or cropped through its
+    subject, or a drawn or cartoon one where the real thing is expected, such as
+    a sketched burger. Use a photograph the project has or the user gives, and
+    where there is none, ask or do without.
 
 ### Type
 
@@ -178,8 +187,9 @@ as it can still be read and used.
 ### Words
 
 22. Em dashes in the copy, centred dots that string labels together, and small
-    ornaments beside a label or a tagline, such as a diamond, a tick, a dot or a
-    short coloured dash. Write a sentence, or set the parts apart by layout.
+    ornaments that carry no meaning beside a label or a tagline, such as a
+    diamond, a tick, a dot or a short coloured dash. Write a sentence, or set
+    the parts apart by layout.
 23. Copy that could sit on any product's page, filler such as lorem ipsum, jokes
     in labels, and a note that the thing is a demo or made up. Say what this one
     does, in the user's words.
@@ -192,7 +202,7 @@ as it can still be read and used.
     Name the action, such as "Save address".
 27. An error that says only that something went wrong, or says it in the
     system's words. Say what happened and what to do next, beside the place it
-    happened.
+    happened, brought into view and kept there until it is put right.
 
 ### Icons and controls
 
@@ -221,10 +231,12 @@ as it can still be read and used.
 
 37. Motion that carries no information or pulls at the eye, such as sections
     that fade or slide in as they scroll into view, or cards that lift on hover.
+    Show a hover by a change of colour or of border.
 38. Motion that makes the user wait for it, or that keeps running for someone
     whose device asks for less of it.
 39. An action with no answer, where nothing shows between the click and the
-    result. Answer at once, and show that it is working when it takes time.
+    result. Answer at once, show that it is working when it takes time, and keep
+    a second click from running it twice.
 40. An empty, loading or failed state left blank or bare. An empty one says what
     belongs there and how to start, a loading one shows what is coming, and a
     failed one offers a way to try again.
@@ -237,9 +249,11 @@ as it can still be read and used.
     a step without its place in the sequence.
 44. A control that is switched off with no word of why. Say beside it what is
     missing, or leave it on and say so when it is used.
-45. A dialog, drawer or menu with no plain way out. Escape and a click outside
-    close it, asking first where work would be lost. A dialog or a drawer has a
-    visible close as well, and focus returns to what opened it.
+45. A dialog, drawer or menu with no plain way out, or one that lets focus or
+    scrolling slip behind it. Escape and a click outside close it, asking first
+    where work would be lost, and a dialog or a drawer has a visible close as
+    well. Focus moves into it, stays there while it is open, and returns to what
+    opened it.
 46. A hover, focus, pressed or selected mark that is missing or cut off by its
     container.
 47. A control the pointer reaches and the keyboard does not, or a focus that

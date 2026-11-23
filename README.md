@@ -8,8 +8,8 @@ npx skills add flessner/skills -g
 
 - `artifact`: write and edit HTML artifacts, shown by a local viewer.
 - `council`: get a council of other models to review or advise.
-- `design`: design or polish a user interface, and cut what makes it look
-  machine-made.
+- `design`: design or polish a user interface, and audit it for the common
+  problems of an interface.
 - `forge`: build what is settled, validate it and commit it, ready for review.
 - `handoff`: compile the conversation into a handoff for a fresh agent.
 - `merge`: finish the work in a checkout, and in a worktree land it on `main`

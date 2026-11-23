@@ -14,5 +14,5 @@ npx skills add flessner/skills -g
 - `handoff`: compile the conversation into a handoff for a fresh agent.
 - `sketch`: settle what is to be built and on what foundation in short rounds of
   questions, and sketch the design to build from.
-- `worktree`: open a worktree with an agent session in it, land its work on
-  `main`, or drop it, in herdr.
+- `worktree`: start a new worktree with an agent session in it, land its work on
+  `main`, or delete it, in herdr.

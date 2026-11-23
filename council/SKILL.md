@@ -41,9 +41,10 @@ Used unless the user says otherwise.
    - It asks the member to end on `Satisfied: yes` or `Satisfied: no`. A member
      is satisfied when it has no finding left that it would hold the work back
      for.
-   - A code review ends on a whole-number score after that, on its own last line
-     as `Score: N/10`. The brief names no score, of an earlier round or as an
-     example, so each member scores by its own judgement.
+   - It asks the member to close with a score for the work as it stands, to one
+     decimal, on its own last line as `Score: N.N/10`. The brief names no score,
+     of an earlier round or as an example, so each member scores by its own
+     judgement.
 
 3. Hand the round to one sub-agent, started in the background, so this session
    stays free while the members run. Its work is mechanical, so a small model is
@@ -94,13 +95,12 @@ Used unless the user says otherwise.
    reported, not built.
 
 6. Give the user what was fixed, the findings kept for their approval, the
-   disagreements, the recommended next steps, and for a code review the scores
-   per round:
+   disagreements, the recommended next steps, and the scores per round:
 
    ```markdown
-   | Member   | R1   | R2   |
-   | -------- | ---- | ---- |
-   | <member> | N/10 | N/10 |
+   | Member   | R1     | R2     |
+   | -------- | ------ | ------ |
+   | <member> | N.N/10 | N.N/10 |
    ```
 
    A member that gave no score is entered as `no score`.

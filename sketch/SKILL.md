@@ -7,16 +7,6 @@ This skill settles a piece of work with the user before any of it is built. It
 grounds itself in the codebase, settles the decisions that are costly to
 reverse, and gives a sketch of the design that is exact enough to build from.
 
-## Defaults
-
-Used unless the user says otherwise.
-
-- Council: yes
-- Model: Fable 5.2 at high effort
-
-The model is what a session started for this skill runs on, as the `worktree`
-skill starts one. A session that already runs keeps its own.
-
 ## Steps
 
 1. Settle what is to be sketched: what the user said when asking, else what the
@@ -30,23 +20,7 @@ skill starts one. A session that already runs keeps its own.
    and what it builds on, and nothing you would ask could be answered by
    looking.
 
-3. With the council default, and when the work is difficult enough, run the
-   `council` skill for one round of advice. The work is difficult enough when
-   the grounding leaves several decisions that would be asked, or approaches
-   that differ in structure. The brief gives what the user wants and what the
-   grounding found, and asks each member to propose an approach and to name the
-   decisions it would take to the user. The council only advises here: nothing
-   is edited on its answers, and they feed the interview instead of being
-   reported to the user. Of the decisions that [What is asked](#what-is-asked)
-   leaves to the user, one on which the members and you all agree has one
-   straightforward option and is yours, unless it changes stored data or a
-   format, and one on which any of you differ is asked, with the positions taken
-   as its options. A decision a member names that the grounding missed is sorted
-   like any other. The council runs here or not at all: once the interview's
-   first question is asked, none is run unless the user or another skill asks
-   for it.
-
-4. Interview the user on the decisions that [What is asked](#what-is-asked)
+3. Interview the user on the decisions that [What is asked](#what-is-asked)
    leaves to them, in [Rounds](#rounds). It settles what the user wants built
    and how, so that the sketch lands as close as it can to what they had in
    mind: what is being built, where it ends, and what it stands on. It does not
@@ -60,15 +34,17 @@ skill starts one. A session that already runs keeps its own.
    asked again only while it is still open. The interview is through when no
    decision that is asked stays open, however many cheaper ones remain.
 
-5. Work the build through before the sketch is given, as its builder would:
+4. Work the build through before the sketch is given, as its builder would:
    every file it touches, every contract in its exact form, the order of the
    work, and how the result will be checked. This is your own thinking, and none
-   of it is written to a file or shown beyond what the sketch's form holds. It
-   is complete when a fresh agent could build from the sketch and the codebase
-   without asking a question or taking a decision that is costly to reverse. A
-   decision that is asked and turns up here goes back to the interview.
+   of it is written to a file or shown beyond what the sketch's form holds. The
+   sketch is all of this conversation that the session which builds it gets, so
+   this is complete when a fresh agent could build from the sketch and the
+   codebase alone, without asking a question or taking a decision that is costly
+   to reverse. A decision that is asked and turns up here goes back to the
+   interview.
 
-6. Give the sketch for the user to agree to. It opens with two to six sentences
+5. Give the sketch for the user to agree to. It opens with two to six sentences
    that explain the work in your own words, as few as its size allows, under the
    heading `Sketch: <the work, in a few words and title case>`, and goes on
    under these headings:
@@ -85,13 +61,20 @@ skill starts one. A session that already runs keeps its own.
      first. What the work leaves out is an assumption when the user might expect
      it in. Left out when there is none.
 
-   The sketch ends on one line that asks for the user's word and recommends
-   building it now with the `forge` skill. Every run gives the sketch and waits
-   for the user's word on it, however simple the idea. A reply that changes only
-   what is cheap to reverse is the word as well, unless it asks you to wait. A
-   change that is costly to reverse goes back to the interview. On the user's
-   word, load the `forge` skill and run it on the sketch, with what that word
-   changed.
+   The sketch ends on this line, with the model and effort the `worktree` skill
+   starts its session on, read from its Defaults:
+
+   ```text
+   Go? Say the word and I'll `forge` it in a new `worktree` on <model> at <effort> effort.
+   ```
+
+   Every run gives the sketch and waits for the user's word on it, however
+   simple the idea. A reply that changes only what is cheap to reverse is the
+   word as well, unless it asks you to wait. A change that is costly to reverse
+   goes back to the interview. On the user's word, load the `worktree` skill and
+   give the session it starts the prompt that [Prompt](#prompt) defines. This
+   session builds none of it. When it already runs in a worktree of its own,
+   that worktree stays behind empty, for the user to remove.
 
 ## What is asked
 
@@ -198,3 +181,22 @@ form:
   under its old number while it is still open. Your answer goes into its
   context, and the alternatives they asked for become new options. Where their
   question hangs on no open decision, answer it on its own.
+
+## Prompt
+
+The prompt asks the session to build the sketch with the `forge` skill, and is
+complete when a fresh agent can do that from it and the codebase alone.
+
+- The sketch stands in it in full and word for word, with what the user's word
+  changed worked in.
+- Around it stands what the build needs from this conversation that the sketch
+  does not hold: the user's goals and constraints in their own words, the reason
+  behind each settled question where the line alone does not give it, and the
+  options the user turned down.
+- Files are named by their path from the repository root, so the prompt reads
+  the same from another checkout.
+- Whatever an issue, spec, doc or commit the user pointed to already holds is
+  referenced by path or URL.
+- Uncommitted changes the build needs are named, with the checkout that holds
+  them.
+- Secrets and personal information are redacted.

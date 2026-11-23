@@ -22,11 +22,8 @@ gives a prompt or a handoff for it. That work moves to the worktree: asked for a
 worktree and a sketch of something, this skill starts a session there that
 sketches it, and this session does none of that work itself.
 
-A skill can declare a model and effort of its own in its Defaults. When the
-session's work starts with such a skill, its choice replaces this skill's: read
-it from the skill's `SKILL.md`, which sits in a folder beside this skill's. What
-the user names wins over both. The model and effort belong to Claude Code:
-another harness runs on its own defaults unless the user names them.
+The model and effort belong to Claude Code: another harness runs on its own
+defaults unless the user names them.
 
 ## Steps
 

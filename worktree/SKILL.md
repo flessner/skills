@@ -1,144 +1,186 @@
 ---
 name: worktree
-description: Create a git worktree for a piece of work, and start an agent session in it when asked. Load when the user asks for a worktree, or wants work started or continued in a new worktree.
+description: Open a git worktree with an agent session in it, land a worktree's work on main, or drop a worktree, in herdr. Load when the user asks to open, merge, land or drop a worktree, or wants work started in a new one.
 ---
 
-This skill creates a git worktree on a new branch from the current commit. When
-the user wants work started there, it also starts an agent session in the
-worktree and gives it its first prompt. Inside herdr the worktree is a workspace
-of its own, and the session runs in it.
-
-## Defaults
-
-Used unless the user says otherwise.
-
-- Session: no
-- Harness: Claude Code
-- Model: Opus 5.5
-- Effort: high
-
-A session is started when the request names work beyond the worktree itself, or
-gives a prompt or a handoff for it. That work moves to the worktree: asked for a
-worktree and a sketch of something, this skill starts a session there that
-sketches it, and this session does none of that work itself.
-
-The model and effort belong to Claude Code: another harness runs on its own
-defaults unless the user names them.
+This skill opens, lands and drops worktrees in herdr, where each worktree is a
+workspace of its own.
 
 ## Steps
 
-1. Settle the request: what the worktree is for, and whether a session starts in
-   it and on what. Take it from what the user said when asking, else from what
-   the conversation makes plain. When neither settles it, ask the user. From
-   here on the skill runs through without questions. The worktree is always one
-   of the repository this session works in, so inside herdr it groups under that
-   repository. Only when the user asks for it does the work go to another
-   repository or a scratch one.
+1. Pick the action from the user's words:
+   - [Open](#open): open or create a worktree, or start work in a new one.
+   - [Land](#land): merge or land the work of a worktree.
+   - [Drop](#drop): drop, remove or close a worktree, or throw its work away.
 
-2. Pick the worktree's `<words>`: one or two lowercase words, hyphenated, with
-   one preferred. They are always in the singular, also where the plural is the
-   usual name for the area. They are plain and descriptive, so that anyone who
-   reads them knows at once what the worktree and its session are about. They
-   name the area the work is in by its general, technical term, the one that
-   still fits when the work moves on from the part it started with.
-   [Names](#names) builds every name from them.
+   When the words name none of them or more than one, ask the user which, and
+   do nothing else. Outside herdr (`HERDR_ENV` is not `1`), tell the user this
+   skill needs herdr, and stop.
 
-3. Commit this session's uncommitted work when it belongs to the work that moves
-   to the worktree and commits cleanly, so the worktree starts with it.
+2. Find the parent checkout, the one worktrees are made from. Every command
+   below starts with these lines:
 
-4. Create the worktree with one command. When a session starts in it, run the
-   command in the background, so the agent comes up while its prompt is written:
+   ```bash
+   parent=$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)
+   repo=$(basename "$parent" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '-')
+   ```
+
+3. Follow the action's steps below.
+
+## Open
+
+1. Settle what the worktree is for: from what the user said, else from what the
+   conversation makes plain, else ask. From here on, open runs through without
+   questions. A session starts in the worktree when the request names work
+   beyond the worktree itself, or gives a prompt or handoff for it. That work
+   moves there, and this session does none of it.
+
+2. Pick the worktree's `<words>`: one or two lowercase words, hyphenated, one
+   preferred, always singular. They name the area of the work by its plain,
+   general technical term, the one that still fits when the work moves on. The
+   names follow from them:
+
+   | Thing     | Name                   |
+   | --------- | ---------------------- |
+   | Branch    | `worktree-<words>`     |
+   | Workspace | `<repository>/<words>` |
+   | Agent     | `<repository>-<words>` |
+
+   `<repository>` is `$repo`. An agent's name starts with a letter and stays
+   within 32 characters: where the repository's name breaks that, set `repo` to
+   a short form that fits.
+
+3. Commit this session's uncommitted work where it belongs to the work that
+   moves and commits cleanly.
+
+4. Create the worktree. With a session, add the last two lines and run it in the
+   background, so the agent comes up while its prompt is written. The session
+   runs Claude Code on Opus 5.5 at high effort unless the user names another
+   harness, model or effort. For another harness, `herdr agent start --help`
+   lists the kinds, and its flags go after `--`.
 
    ```bash
    words=<words>
-   parent=$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)
-   repo=$(basename "$parent" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '-')
    git rev-parse --verify --quiet "refs/heads/worktree-$words" >/dev/null && { echo "branch worktree-$words exists"; exit 1; }
-   if [ "${HERDR_ENV:-}" = 1 ]; then
-     created=$(herdr worktree create --cwd "$parent" --branch "worktree-$words" --base "$(git rev-parse HEAD)" --label "$repo/$words" --no-focus) || exit 1
-     pane=$(echo "$created" | grep -o '"pane_id":"[^"]*"' | head -1 | cut -d'"' -f4)
-     echo "workspace $repo/$words, pane $pane"
-   else
-     git worktree add -b "worktree-$words" "$parent-$words" HEAD || exit 1
-   fi
-   echo "parent checkout $parent"; git worktree list | grep "\[worktree-$words\]"
-   ```
-
-   The parent checkout is the one path worktrees are created from, whether this
-   session runs in it or in a linked worktree. The last line prints the
-   worktree's folder. When the command says the branch exists, pick other words
-   and run it again. Without a session, go on to step 7.
-
-5. Start the session. Inside herdr, add this line to the end of the command in
-   step 4, with the harness, model and effort that [Defaults](#defaults)
-   settles. Here it is with this skill's own:
-
-   ```bash
+   created=$(herdr worktree create --cwd "$parent" --branch "worktree-$words" --base "$(git rev-parse HEAD)" --label "$repo/$words" --no-focus) || exit 1
+   pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "workspace $repo/$words, folder $(echo "$created" | jq -r .result.root_pane.cwd)"
    herdr agent get "$repo-$words" >/dev/null 2>&1 && { echo "agent $repo-$words exists"; exit 1; }
    herdr agent start "$repo-$words" --kind claude --pane "$pane" -- --model claude-opus-5-5 --effort high
    ```
 
-   For another harness, `herdr agent start --help` lists the kinds, and the
-   harness's own flags go after `--`. When the agent's start fails with
-   `agent_not_ready`, it has the agent waiting at a prompt of its harness. In a
-   repository or worktree the harness has not seen, that is the question whether
-   to trust the folder. This session already works in that repository, so accept
-   it yourself, without a question to the user: read the pane with
-   `herdr agent read <agent name> --source visible`, choose the option that
-   trusts the folder with `herdr agent send-keys <agent name> <keys>`, such as
-   `enter` when it is already selected, and check with
-   `herdr agent get <agent name>` that the agent's status is `idle`, looking
-   again when the harness is still starting. Any other prompt, such as a login,
-   is the user's: tell them what it asks.
+   When the branch exists, pick other words.
 
-   Outside herdr this session cannot start another one: the user gets the
-   command that does, as step 7 says.
+5. When the start fails with `agent_not_ready`, read the agent's pane with
+   `herdr agent read <agent> --source visible`. A question whether to trust the
+   folder is yours to accept: choose the trusting option with
+   `herdr agent send-keys <agent> <keys>`, `down` then `enter` where Claude Code
+   selects "No, exit", and wait for `herdr agent get <agent>` to show `idle`.
+   Any other prompt, such as a login, is the user's: tell them what it asks.
 
-6. Write the session's prompt and send it. The prompt is the work the user asked
-   for, in their words and with the skills they named for it, or a handoff when
-   one was compiled for it. Add the context from this conversation that the work
-   needs to start, so the session can begin from the prompt alone. Add where the
-   session finds itself: its branch, the parent checkout's path, and that the
-   work is headed for the local `main`, where the `merge` skill lands it on the
-   user's word.
-
-   Inside herdr, send it once the agent is `idle`. The quoted heredoc passes the
-   text through the shell unchanged, with a delimiter that does not occur in it,
-   and `--wait` returns once the agent has taken it up:
+6. Write the session's prompt and send it. The prompt is the work in the user's
+   words with the skills they named for it, or the handoff compiled for it, and
+   the context from this conversation the work needs to start from it alone. It
+   names the session's branch and the parent checkout's path, and says the work
+   is headed for the local `main`, where this skill lands it on the user's word.
 
    ```bash
-   herdr agent prompt <agent name> "$(cat <<'PROMPT'
+   herdr agent prompt <agent> "$(cat <<'PROMPT'
    <prompt>
    PROMPT
    )" --wait --until working --until blocked --timeout 30000
    ```
 
-   On `blocked` in `.result.agent.agent_status`, the agent waits at an approval
-   or a question: read it with `herdr agent read <agent name> --source visible`
-   and tell the user what it asks. A timeout or a stalled prompt is not a
-   failure either: read the pane the same way, tell the user what it shows and
-   whether the prompt arrived, and send nothing twice.
+   When the agent ends up `blocked` or the wait times out, read its pane, tell
+   the user what it shows, and send nothing twice.
 
-7. Tell the user the worktree's folder and branch. Inside herdr, add the
-   workspace's name, and with a session which harness and model run in it.
-   Outside herdr with a session, give the user the command that starts the
-   harness in the worktree's folder, and the prompt in a code block, ready to
-   paste.
+7. Tell the user the workspace and branch, and with a session the harness and
+   model in it.
 
-When a command fails in a way the steps do not cover, give the user its message,
-and the worktree's folder when it already exists, and stop.
+## Land
 
-## Names
+Asking to land is the user's permission to, and the user is not watching: land
+owns the work to the end. A stop leaves the worktree as it is, with the work
+committed as far as it got, and goes to the user with the harness's question
+tool: what stopped it, what it needs, and the options with your recommendation
+first.
 
-| Thing     | Name                        |
-| --------- | --------------------------- |
-| Branch    | `worktree-<words>`          |
-| Folder    | `<parent checkout>-<words>` |
-| Workspace | `<repository>/<words>`      |
-| Agent     | `<repository>-<words>`      |
+1. Check that this session runs in a worktree, and that the parent checkout is
+   on `main` and clean. Stop otherwise.
 
-`<repository>` is the parent checkout's folder name in lowercase letters, digits
-and hyphens, as step 4 builds it. Inside herdr the folder is where herdr puts
-it, and the workspace and the agent exist only there. herdr wants an agent name
-to start with a letter and stay within 32 characters: for a repository whose
-name breaks that, set `repo` in the command to a short form that fits.
+   ```bash
+   echo "$(git rev-parse --show-toplevel) on $(git branch --show-current); parent $parent on $(git -C "$parent" branch --show-current), $(git -C "$parent" status --porcelain | wc -l) uncommitted"
+   ```
+
+2. Finish the work. Work this session forged, unchanged since, is finished.
+   Otherwise review what is uncommitted and `git diff main...HEAD`, fix the bugs
+   it finds, complete what is nearly done with the smallest change that works,
+   and commit. When more than finishing touches are missing, stop.
+
+3. Bring the idea up to date, not just the branch. Read what landed on `main`
+   since the branch split off (`git log HEAD..main` and its diff). Stop when
+   `main` solved the same problem, the code the work builds on changed shape, or
+   landing it would bring back old behaviour or leave two ways to do one thing.
+   Otherwise rebase onto `main`, resolving each conflict by what the work
+   intends and what `main` now requires. Stop at a conflict that is a
+   disagreement about the design.
+
+4. Prove the work as it now stands, with evidence seen in this session: run the
+   project's checks in full, and where the work changes what a user sees or
+   does, run it and look. Skip this when a proof this session saw still holds,
+   such as work it forged and validated that steps 2 and 3 left as it was, or
+   when the user asked to land without a proof. Benchmarks and other long runs
+   are left out unless the user asked for them. Fix a failure the work caused,
+   commit, and prove again. Stop when a failure remains or a change cannot be
+   proven.
+
+5. Land. Check again that the parent checkout is on `main` and clean, then run
+   `git -C "$parent" merge --ff-only <branch>`. When `main` has moved, go back
+   to step 3.
+
+6. [Drop](#drop) the worktree. Its branch is on `main`, so it goes too, nothing
+   is asked, and the report says what landed.
+
+## Drop
+
+A drop loses nothing the user did not say to lose.
+
+1. Settle the worktree: the one the user names, else this session's own.
+   `git worktree list` shows them, and the parent checkout is never dropped.
+   When this session runs in the parent checkout and the user named none, ask.
+
+2. Look at what it holds:
+
+   ```bash
+   folder=<worktree folder>; branch=$(git -C "$folder" branch --show-current)
+   git -C "$folder" status --porcelain; git log --oneline "main..$branch"
+   ```
+
+3. Settle what stays:
+   - Uncommitted changes: ask whether to commit them to the branch or throw them
+     away with `git -C "$folder" reset --hard && git -C "$folder" clean -fd`.
+     When the user already said to throw the work away, do so without asking.
+   - Ignored files the user would miss, such as local artifacts: move them to
+     the same place in the parent checkout. Build output and dependencies go.
+   - Files this session made in the temporary folder: delete them when the
+     worktree is its own.
+   - The branch: delete it when all its commits are on `main`, or the user said
+     to throw its work away. Otherwise keep it, and name it in the report.
+
+4. Remove it, with `delete` 1 when the branch goes and the report as one line on
+   what was dropped and what stays. Removing the workspace ends any session in
+   it. When that is this session, the removal runs in a process that outlives
+   it, and the report goes to a herdr notification. Otherwise tell the user the
+   report.
+
+   ```bash
+   folder=<worktree folder>; branch=<its branch>; delete=<1 or 0>; report='<report>'
+   ws=$(herdr workspace list | jq -r --arg f "$folder" '.result.workspaces[] | select(.worktree.checkout_path == $f) | .workspace_id')
+   [ -n "$ws" ] || { echo "no herdr workspace for $folder"; exit 1; }
+   export parent branch delete report ws
+   drop='cd "$parent" && herdr worktree remove --workspace "$ws" >/dev/null && { [ "$delete" = 0 ] || git branch -D "$branch"; }'
+   if [ "$folder" = "$(git rev-parse --show-toplevel)" ]; then
+     setsid nohup sh -c "sleep 2; $drop && herdr notification show 'Worktree dropped' --body \"\$report\"" </dev/null >/dev/null 2>&1 &
+   else
+     sh -c "$drop"
+   fi
+   ```

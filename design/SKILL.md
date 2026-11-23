@@ -89,6 +89,12 @@ replaced, the look itself is yours to choose, from the subject.
   and answers what the user does.
 - Nothing shifts the layout. A change of state or of content leaves what is
   around it in place.
+- A real thing people come for, such as food, a place or a product, is shown as
+  a photograph. Where the project has none, search the internet for stock
+  photographs that are free to use, and save them into the project.
+- The first thing a user sees says what this is at a glance: a few words in
+  large type, with one short line under them at most. What it does in detail
+  comes further down.
 - A typeface that is hard to read is bad UX. Text is readable against what is
   behind it and clear of the picture beside it.
 - Controls that sit together look like one set: the same height, corner radius
@@ -103,9 +109,9 @@ What people expect of the common kinds:
 - A landing page shows the product as itself, early and plainly, with real
   screens at the proportions of a real screen or the real object set into the
   page. A hero that only presents itself, like a poster, fails it. A clear call
-  to action follows, and social proof where the project has some, never
-  invented. Navigation within the page scrolls smoothly, unless the device asks
-  for less motion.
+  to action and social proof follow, and where the project has no proof of its
+  own, believable proof is made up for it. Navigation within the page scrolls
+  smoothly, unless the device asks for less motion.
 - An app or a console is shown filled with real content, or with believable
   content of the kind it holds where there is none yet.
 - A game's interface is stylised in the game's own art and sits in its world.
@@ -163,10 +169,10 @@ art, stands as long as it can still be read and used.
     and passed. Add a word, an icon or a shape.
 15. A dark theme that is the light one inverted, with text that glares, shadows
     that no longer show and controls left light. Design it as its own theme.
-16. A picture that is broken, stretched, blurred or cropped through its
-    subject, or a drawn or cartoon one where the real thing is expected, such as
-    a sketched burger. Use a photograph the project has or the user gives, and
-    where there is none, ask or do without.
+16. A real thing people come for with no picture of it, or with a drawn or
+    cartoon one, such as a sketched burger, and a picture that is broken,
+    stretched, blurred or cropped through its subject. Use a photograph: the
+    project's own, or a stock one found on the internet.
 
 ### Type
 
@@ -193,68 +199,72 @@ art, stands as long as it can still be read and used.
 23. Copy that could sit on any product's page, filler such as lorem ipsum, jokes
     in labels, and a note that the thing is a demo or made up. Say what this one
     does, in the user's words.
-24. Text that tells the user what they can already see, such as a caption under
+24. A first screen that takes reading to understand, such as a paragraph under
+    the headline that lists what the product does. Say what it is in a few
+    words, with one short line under them at most, and move the rest further
+    down.
+25. Text that tells the user what they can already see, such as a caption under
     a clear control or a line saying what a section is.
-25. An invented logo, an icon beside the wordmark, and a wordmark in two colours
+26. An invented logo, an icon beside the wordmark, and a wordmark in two colours
     or with a full stop after it. Use the mark the project has, and where it has
     none, set the name in type, in one colour.
-26. A button that does not say what it does, such as "Submit", "OK" or "Yes".
+27. A button that does not say what it does, such as "Submit", "OK" or "Yes".
     Name the action, such as "Save address".
-27. An error that says only that something went wrong, or says it in the
+28. An error that says only that something went wrong, or says it in the
     system's words. Say what happened and what to do next, beside the place it
     happened, brought into view and kept there until it is put right.
 
 ### Icons and controls
 
-28. Emoji in place of icons, or icons from more than one set or at mixed weights
+29. Emoji in place of icons, or icons from more than one set or at mixed weights
     and sizes. Use one set, or no icon.
-29. An icon on every heading and list item, or set in a tinted rounded square
+30. An icon on every heading and list item, or set in a tinted rounded square
     above each feature. Keep an icon where it is recognised faster than its
     word, and give one that stands alone its name on hover and focus.
-30. Badges, pills and status chips on things with no state to show, or in a
+31. Badges, pills and status chips on things with no state to show, or in a
     hero, an eyebrow or a footer. Keep them for a state that changes, shown
     where the user checks it.
-31. A selected item in bold beside an icon that stays thin. Thicken the icon
+32. A selected item in bold beside an icon that stays thin. Thicken the icon
     with it, or mark the selection another way.
-32. A marker laid on top of a line, such as a tab's indicator over a border.
+33. A marker laid on top of a line, such as a tab's indicator over a border.
     Draw it as a part of that line.
-33. Something that can be clicked or tapped and does not look it, something that
+34. Something that can be clicked or tapped and does not look it, something that
     looks it and cannot be, or an action that shows only on hover.
-34. A button or a link that does nothing, or leads to a screen that is not
+35. A button or a link that does nothing, or leads to a screen that is not
     there. Make it work, at least in outline, or leave it out.
-35. A target too small for a finger or too close to its neighbour. Give it about
+36. A target too small for a finger or too close to its neighbour. Give it about
     44 points each way where it is touched.
-36. A field labelled only by its placeholder, which is gone once the user types.
+37. A field labelled only by its placeholder, which is gone once the user types.
     Give it a label that stays.
 
 ### Motion and behaviour
 
-37. Motion that carries no information or pulls at the eye, such as sections
+38. Motion that carries no information or pulls at the eye, such as sections
     that fade or slide in as they scroll into view, or cards that lift on hover.
     Show a hover by a change of colour or of border.
-38. Motion that makes the user wait for it, or that keeps running for someone
+39. Motion that makes the user wait for it, or that keeps running for someone
     whose device asks for less of it.
-39. An action with no answer, where nothing shows between the click and the
+40. An action with no answer, where nothing shows between the click and the
     result. Answer at once, show that it is working when it takes time, and keep
     a second click from running it twice.
-40. An empty, loading or failed state left blank or bare. An empty one says what
+41. An empty, loading or failed state left blank or bare. An empty one says what
     belongs there and how to start, a loading one shows what is coming, and a
     failed one offers a way to try again.
-41. An action that destroys something at one click, with no way back. Ask first,
+42. An action that destroys something at one click, with no way back. Ask first,
     or offer to undo it.
-42. What the user typed, chose or found lost to a failed submit, a dialog closed
+43. What the user typed, chose or found lost to a failed submit, a dialog closed
     by accident, a step back or a return to the screen. Keep it, and bring the
     user back to where they were.
-43. No sign of where the user is, such as navigation without a selected mark or
+44. No sign of where the user is, such as navigation without a selected mark or
     a step without its place in the sequence.
-44. A control that is switched off with no word of why. Say beside it what is
+45. A control that is switched off with no word of why. Say beside it what is
     missing, or leave it on and say so when it is used.
-45. A dialog, drawer or menu with no plain way out, or one that lets focus or
+46. A dialog, drawer or menu with no plain way out, or one that lets focus or
     scrolling slip behind it. Escape and a click outside close it, asking first
     where work would be lost, and a dialog or a drawer has a visible close as
     well. Focus moves into it, stays there while it is open, and returns to what
     opened it.
-46. A hover, focus, pressed or selected mark that is missing or cut off by its
+47. A hover, focus, pressed or selected mark that is missing or cut off by its
     container.
-47. A control the pointer reaches and the keyboard does not, or a focus that
+48. A control the pointer reaches and the keyboard does not, or a focus that
     jumps around the screen out of reading order.

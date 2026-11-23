@@ -37,11 +37,10 @@ reverse, and gives a sketch of the design that is exact enough to build from.
 4. Work the build through before the sketch is given, as its builder would:
    every file it touches, every contract in its exact form, the order of the
    work, and how the result will be checked. This is your own thinking, and none
-   of it is written to a file or shown beyond what the sketch's form holds. The
-   sketch is all of this conversation that the session which builds it gets, so
-   this is complete when a fresh agent could build from the sketch and the
-   codebase alone, without asking a question or taking a decision that is costly
-   to reverse. A decision that is asked and turns up here goes back to the
+   of it is written to a file or shown beyond what the sketch's form holds. It
+   is complete when a fresh agent could build from the sketch and the codebase
+   alone, without asking a question or taking a decision that is costly to
+   reverse. A decision that is asked and turns up here goes back to the
    interview.
 
 5. Give the sketch for the user to agree to. It opens with two to six sentences
@@ -61,20 +60,19 @@ reverse, and gives a sketch of the design that is exact enough to build from.
      first. What the work leaves out is an assumption when the user might expect
      it in. Left out when there is none.
 
-   The sketch ends on this line, with the model and effort the `worktree` skill
-   starts its session on, read from its Defaults:
+   The sketch ends on this line:
 
    ```text
-   Go? Say the word and I'll `forge` it in a new `worktree` on <model> at <effort> effort.
+   Go? Want me to build it with the `forge` skill?
    ```
 
    Every run gives the sketch and waits for the user's word on it, however
    simple the idea. A reply that changes only what is cheap to reverse is the
    word as well, unless it asks you to wait. A change that is costly to reverse
-   goes back to the interview. On the user's word, load the `worktree` skill and
-   give the session it starts the prompt that [Prompt](#prompt) defines. This
-   session builds none of it. When it already runs in a worktree of its own,
-   that worktree stays behind empty, for the user to remove.
+   goes back to the interview. On the user's word, load the `forge` skill and
+   build the sketch, with what the word changed worked in. When the user wants
+   it built elsewhere instead, such as in a new worktree, the sketch goes there
+   in full and word for word.
 
 ## What is asked
 
@@ -182,21 +180,3 @@ form:
   context, and the alternatives they asked for become new options. Where their
   question hangs on no open decision, answer it on its own.
 
-## Prompt
-
-The prompt asks the session to build the sketch with the `forge` skill, and is
-complete when a fresh agent can do that from it and the codebase alone.
-
-- The sketch stands in it in full and word for word, with what the user's word
-  changed worked in.
-- Around it stands what the build needs from this conversation that the sketch
-  does not hold: the user's goals and constraints in their own words, the reason
-  behind each settled question where the line alone does not give it, and the
-  options the user turned down.
-- Files are named by their path from the repository root, so the prompt reads
-  the same from another checkout.
-- Whatever an issue, spec, doc or commit the user pointed to already holds is
-  referenced by path or URL.
-- Uncommitted changes the build needs are named, with the checkout that holds
-  them.
-- Secrets and personal information are redacted.

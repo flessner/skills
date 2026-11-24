@@ -79,12 +79,15 @@ Used unless the user says otherwise.
    than 0, or with an empty answer, failed: it is reported with the end of its
    `.err` file, and the council goes on with the others.
 
-5. After a round, sort the findings you agree with:
+5. After a round, sort the findings:
    - A bug or a plain problem is fixed now.
    - A finding that reaches into the architecture or design is kept for the user
      to approve, and left unedited.
    - A finding against what is settled with the user is pushed back: the settled
      decision stands, and the finding goes to the user as a disagreement.
+   - A finding that does not hold, or whose fix adds more complexity than it
+     removes or builds for a need that is not there, is rejected, with one line
+     on why.
 
    The council ends when every member answered `Satisfied: yes`, when the round
    led to no fix, or with the last round the rounds default allows. Otherwise
@@ -95,7 +98,8 @@ Used unless the user says otherwise.
    reported, not built.
 
 6. Give the user what was fixed, the findings kept for their approval, the
-   disagreements, the recommended next steps, and the scores per round:
+   disagreements, the findings rejected with their reasons, the recommended next
+   steps, and the scores per round:
 
    ```markdown
    | Member   | R1     | R2     |

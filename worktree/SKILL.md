@@ -1,6 +1,6 @@
 ---
 name: worktree
-description: Start a new git worktree with an agent session in it, land a worktree's work on main, or delete a worktree, in herdr. Load when the user asks to start, open or make a new worktree, or to land, merge, delete, remove or destroy one.
+description: Start a new git worktree with an agent session in it, land a worktree's work on main, or delete a worktree, in herdr. Load when the user asks to start, open or make a new worktree, gives work for one as in "worktree <skill or task>", or asks to land, merge, delete, remove or destroy one.
 ---
 
 This skill starts, lands and deletes worktrees in herdr, where each worktree is
@@ -17,10 +17,13 @@ Used unless the user says otherwise.
 ## Steps
 
 1. Pick the action from the user's words:
-   - [New](#new): new, start or open.
+   - [New](#new): new, start or open, or work for the worktree to do, as in
+     `worktree <skill or task>`.
    - [Land](#land): land or merge.
    - [Delete](#delete): delete, remove or destroy.
 
+   The words for land and delete are about the worktree itself, and the same
+   words inside the work, such as a task about merging, are part of the work.
    When the words name none of them or more than one, ask the user which, and
    do nothing else. Outside herdr (`HERDR_ENV` is not `1`), tell the user this
    skill needs herdr, and stop.

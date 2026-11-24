@@ -10,7 +10,6 @@ a workspace of its own.
 
 Used unless the user says otherwise.
 
-- Session: yes
 - Harness: Claude Code
 - Model: Opus 5.5
 - Effort: high
@@ -32,7 +31,7 @@ Used unless the user says otherwise.
 
 1. Settle what the worktree is for: from what the user said, else from what the
    conversation makes plain, else ask. From here on, new runs through without
-   questions. A session starts in the worktree, as [Defaults](#defaults) says,
+   questions. A session starts in the worktree unless the user says otherwise,
    and the work moves there: this session does none of it.
 
 2. Pick the worktree's `<word>`: one lowercase word, singular. It names the area
@@ -94,8 +93,12 @@ Used unless the user says otherwise.
    When the agent ends up `blocked` or the wait times out, read its pane, tell
    the user what it shows, and send nothing twice.
 
-7. Tell the user the workspace and branch, and with a session the harness and
-   model in it.
+7. Tell the user in this form, without the brackets when no session started:
+
+   ```text
+   **Worktree: <workspace>** (<model> at <effort>)\
+   <the work, in one or two sentences>
+   ```
 
 ## Land
 

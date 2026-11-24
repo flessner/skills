@@ -12,7 +12,7 @@ npx skills add flessner/skills -g
   problems of an interface.
 - `forge`: build what is settled, validate it and commit it, ready for review.
 - `handoff`: compile the conversation into a handoff for a fresh agent.
-- `sketch`: settle what is to be built and on what foundation in short rounds of
-  questions, and sketch the design to build from.
+- `sketch`: agree the shape of the work with the user, settle its costly
+  decisions in short rounds of questions, and sketch the design to build from.
 - `worktree`: start a new worktree with an agent session in it, land its work on
   `main`, or delete it, in herdr.

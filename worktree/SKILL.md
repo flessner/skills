@@ -141,24 +141,29 @@ Used unless the user says otherwise.
    `git -C "$parent" merge --ff-only <branch>`. When `main` has moved, go back
    to step 3.
 
-6. Delete the files this session made in the temporary folder. Other sessions'
-   files stay.
+6. Delete the files this session made in the temporary folder, in a call of
+   its own. Other sessions' files stay.
 
 7. Remove the worktree, its workspace with any session in it, and its branch.
-   This session is in it, so the removal runs in a process that outlives it.
+   First read what the removal needs:
 
    ```bash
    folder=$(git rev-parse --show-toplevel)
-   branch=$(git -C "$folder" branch --show-current); gitdir=$(git -C "$folder" rev-parse --path-format=absolute --git-common-dir)
-   ws=$(herdr workspace list | jq -r --arg f "$folder" '.result.workspaces[] | select(.worktree.checkout_path == $f) | .workspace_id')
-   [ -n "$ws" ] || { echo "no herdr workspace for $folder"; exit 1; }
-   remove="cd / && herdr worktree remove --workspace $ws --force >/dev/null && git --git-dir='$gitdir' branch -D $branch"
-   if [ "$folder" = "$(git rev-parse --show-toplevel)" ]; then
-     setsid nohup sh -c "sleep 2; $remove" </dev/null >/dev/null 2>&1 &
-   else
-     sh -c "$remove"
-   fi
+   echo "branch $(git -C "$folder" branch --show-current)"; echo "gitdir $(git -C "$folder" rev-parse --path-format=absolute --git-common-dir)"
+   herdr workspace list | jq -r --arg f "$folder" '.result.workspaces[] | select(.worktree.checkout_path == $f) | "workspace \(.workspace_id)"'
    ```
+
+   When no workspace is printed, tell the user and stop. Then remove it in a
+   call of its own, with those values written in and nothing else in the call,
+   so a safety check can read every word of it. This session is in it, so the
+   removal runs in a process that outlives it:
+
+   ```bash
+   setsid nohup sh -c 'sleep 2; cd / && herdr worktree remove --workspace <workspace> --force >/dev/null && git --git-dir=<gitdir> branch -D <branch>' </dev/null >/dev/null 2>&1 &
+   ```
+
+   When a safety check still blocks it, end the reply with the command for the
+   user to run, as `! <command>` with the values written in.
 
 ## Delete
 
@@ -166,22 +171,27 @@ Used unless the user says otherwise.
    `git worktree list` shows them. The first line is the parent checkout, which
    is never deleted: when it is the one, tell the user and stop.
 
-2. Delete the files this session made in the temporary folder. Other sessions'
-   files stay.
+2. Delete the files this session made in the temporary folder, in a call of
+   its own. Other sessions' files stay.
 
 3. Remove the worktree, its workspace with any session in it, and its branch,
-   with whatever they hold. When this session is in it, the removal runs in a
-   process that outlives it.
+   with whatever they hold. First read what the removal needs:
 
    ```bash
    folder=<worktree folder>
-   branch=$(git -C "$folder" branch --show-current); gitdir=$(git -C "$folder" rev-parse --path-format=absolute --git-common-dir)
-   ws=$(herdr workspace list | jq -r --arg f "$folder" '.result.workspaces[] | select(.worktree.checkout_path == $f) | .workspace_id')
-   [ -n "$ws" ] || { echo "no herdr workspace for $folder"; exit 1; }
-   remove="cd / && herdr worktree remove --workspace $ws --force >/dev/null && git --git-dir='$gitdir' branch -D $branch"
-   if [ "$folder" = "$(git rev-parse --show-toplevel)" ]; then
-     setsid nohup sh -c "sleep 2; $remove" </dev/null >/dev/null 2>&1 &
-   else
-     sh -c "$remove"
-   fi
+   echo "branch $(git -C "$folder" branch --show-current)"; echo "gitdir $(git -C "$folder" rev-parse --path-format=absolute --git-common-dir)"
+   herdr workspace list | jq -r --arg f "$folder" '.result.workspaces[] | select(.worktree.checkout_path == $f) | "workspace \(.workspace_id)"'
    ```
+
+   When no workspace is printed, tell the user and stop. Then remove it in a
+   call of its own, with those values written in and nothing else in the call,
+   so a safety check can read every word of it. When this session is in it, the
+   removal runs in a process that outlives it:
+
+   ```bash
+   setsid nohup sh -c 'sleep 2; cd / && herdr worktree remove --workspace <workspace> --force >/dev/null && git --git-dir=<gitdir> branch -D <branch>' </dev/null >/dev/null 2>&1 &
+   ```
+
+   Otherwise run the quoted part alone, without `sleep 2;`. When a safety check
+   still blocks it, end the reply with the command for the user to run, as
+   `! <command>` with the values written in.

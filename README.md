@@ -13,7 +13,7 @@ npx skills add flessner/skills -g
 - `handoff`: compile the conversation into a handoff for a fresh agent.
 - `implement`: build settled work, prove it works and commit it, ready for
   review.
-- `sketch`: agree the shape of the work with the user, settle its costly
-  decisions in short rounds of questions, and sketch the design to build from.
+- `sketch`: interview the user in short rounds of questions on what the work is
+  and its costly decisions, and sketch the design to build from.
 - `worktree`: start a new worktree with an agent session in it, land its work on
   `main`, or delete it, in herdr.

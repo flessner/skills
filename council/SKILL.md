@@ -17,7 +17,8 @@ Used unless the user says otherwise.
   - Opus 5.5 at high effort
   - Sol 6.2 at high effort
   - Neon 4 at high effort
-- Rounds: 2
+- Rounds: 1 to 3, by the work: 1 for a small, contained change, 2 for most, 3
+  for work that is wide or costly to reverse
 
 ## Steps
 
@@ -25,7 +26,8 @@ Used unless the user says otherwise.
    else what the conversation makes plain, usually a review of the work. When
    neither settles it, ask the user. Before a review it is worth fixing a grave
    issue you already know of, so the council reviews work that runs. Skip that
-   when the issue is what the council is to discuss.
+   when the issue is what the council is to discuss. Settle the number of
+   rounds here, by the rounds default and the work.
 
 2. Make a folder for the round with `mktemp -d` and write the brief to
    `brief.md` in it. The brief is complete when a member can answer from it
@@ -90,8 +92,8 @@ Used unless the user says otherwise.
      on why.
 
    The council ends when every member answered `Satisfied: yes`, when the round
-   led to no fix, or with the last round the rounds default allows. Otherwise
-   run the next round from step 2, in a folder of its own. Every round is a
+   led to no fix, or with the last round settled in step 1. Otherwise run the
+   next round from step 2, in a folder of its own. Every round is a
    fresh session, so each member judges the work as it now stands. Its brief is
    the first one, with the findings kept and rejected so far added to what is
    settled. Keep the scope of the original request; findings beyond it are
@@ -107,7 +109,8 @@ Used unless the user says otherwise.
    | <member> | N.N/10 | N.N/10 |
    ```
 
-   A member that gave no score is entered as `no score`.
+   The table has one column per round that ran. A member that gave no score is
+   entered as `no score`.
 
 ## Harnesses
 

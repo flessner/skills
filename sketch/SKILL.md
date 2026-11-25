@@ -19,7 +19,10 @@ design that is exact enough to build from.
    in its docs and history, and how it is checked and run. Sub-agents can do
    wide reading. Grounding is complete when you can say where the work goes in
    and what it builds on, and nothing you would ask could be answered by
-   looking.
+   looking. Whatever runs here or for a prototype runs headless, in a headless
+   browser, on a virtual display or another way that opens nothing on the
+   user's screen. A window on their desktop is opened only where no headless
+   way exists.
 
 3. Agree the shape of the work with the user, as [Shape](#shape) defines it,
    before any detail is asked. The shape is what the work is for, what it
@@ -56,8 +59,9 @@ design that is exact enough to build from.
 6. Give the sketch for the user to agree to. It opens with two to six sentences
    that give the agreed shape in your own words, what the work is for, what it
    covers and leaves out, and the approach it takes, as few as its size allows,
-   under the heading `Sketch: <the work, in a few words and title case>`, and
-   goes on under these headings:
+   under the level-two heading
+   `## Sketch: <the work, in a few words and title case>`, and goes on under
+   these headings:
    - **Context**: where in the tree the work happens, as [Context](#context)
      defines it.
    - **Contracts**: what other code or data will depend on, as
@@ -75,7 +79,7 @@ design that is exact enough to build from.
    The sketch ends on this line:
 
    ```text
-   Go? Want me to build it with the `forge` skill?
+   Go? Want me to build it with the `implement` skill?
    ```
 
    Every run gives the sketch and waits for the user's word on it, however
@@ -85,7 +89,7 @@ design that is exact enough to build from.
    the word goes back to the shape. A correction the user names is settled, and
    only what it leaves open goes back to the rounds. Any other reply that
    changes only what is cheap to reverse is the word as well, unless it asks you
-   to wait. On the user's word, load the `forge` skill and build the sketch,
+   to wait. On the user's word, load the `implement` skill and build the sketch,
    with what the word changed worked in. When the user wants it built elsewhere
    instead, such as in a new worktree, the sketch goes there in full and word
    for word.

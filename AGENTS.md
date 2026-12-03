@@ -15,3 +15,7 @@ then fight for the smallest model that makes the correct behavior unsurprising.
 - Types are the common standard: `build`, `chore`, `ci`, `docs`, `feat`,
   `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
 - No body beyond a `Co-Authored-By` trailer naming the model that did the work.
+
+## Install
+
+Install local changes with `npx skills add . -g`.

@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 // Serves folders of artifacts under the viewer's toolbar.
 //
-//   node serve.mjs [--host] <folder>...
+//   node serve.mjs [--host] [--port <port>] <folder>...
 //
-// It answers on localhost and on the machine's Tailscale address, and with
-// --host on every address. A folder may not exist yet.
+// It answers on port 20000, or the one given, on localhost and on the
+// machine's Tailscale address. With --host it answers on every address,
+// $ORIGIN, when set, is its one link, and / lists nothing. While the port is
+// in use, it waits for it. A folder may not exist yet.
 // Each folder in them is an artifact, and a name in more than one is the
 // artifact in the first. Its index.html is shown in a sandboxed frame below
 // the toolbar; a folder without one shows its files.
 // Built-in modules only, Node 22.2 or newer (for zlib.crc32).
 
 import { execFileSync } from "node:child_process";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -24,9 +26,20 @@ if (typeof zlib.crc32 !== "function") {
 }
 
 // --host opens the viewer to every device on the network.
-const exposed = process.argv.includes("--host");
-const args = process.argv.slice(2).filter((arg) => arg !== "--host");
-if (!args.length) fail("Usage: node serve.mjs [--host] <folder>...");
+let exposed = false;
+let port = 20000;
+const args = [];
+for (let i = 2; i < process.argv.length; i++) {
+  const arg = process.argv[i];
+  if (arg === "--host") exposed = true;
+  else if (arg === "--port") port = Number(process.argv[++i]);
+  else args.push(arg);
+}
+if (!args.length) fail("Usage: node serve.mjs [--host] [--port <port>] <folder>...");
+if (!Number.isInteger(port) || port < 1 || port > 65535) fail("--port takes a port number from 1 to 65535.");
+// Where the viewer is reached from on the network, when that is set for this
+// machine.
+const origin = process.env.ORIGIN?.replace(/\/+$/, "");
 
 // The folders, in the order given. One that does not exist yet is served
 // from the moment it does.
@@ -38,18 +51,6 @@ const served = dirs.map(shown).join(", ");
 const project = dirs.map(repository).find(Boolean);
 const folder = path.basename(project ?? dirs[0]);
 const repo = project ? `${path.basename(path.dirname(project))}/${folder}` : shown(dirs[0]);
-// Answered at /_/id, so a second run can tell the server for these folders
-// from any other program on the port.
-// --host is part of it: a viewer open to the network is another viewer.
-const key = [...dirs, ...(exposed ? ["--host"] : [])].join("\n");
-const id = createHash("sha256").update(key).digest("hex");
-
-// Ports 20000–20999 sit below where Linux picks ports for outgoing
-// connections (32768) and clear of common dev-tool ports.
-const PORTS = 1000;
-const FIRST_PORT = 20000;
-const HOME_PORT = FIRST_PORT + (zlib.crc32(key) % PORTS);
-
 const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
 const TEXT = "text/plain; charset=utf-8";
 
@@ -374,53 +375,33 @@ start();
 
 // Startup ------------------------------------------------------------------
 
-// Starts on this folder's own port. When that port is taken by the viewer
-// for the same folder, in another session, waits for it instead; when it is
-// taken by anything else, moves on to the next port.
+// While the port is in use, usually by the viewer of another session, tries
+// again every second, and serves from here once it is free.
+let waiting = false;
 async function start() {
-  for (let i = 0; i < PORTS; i++) {
-    const port = FIRST_PORT + ((HOME_PORT - FIRST_PORT + i) % PORTS);
-    try {
-      await listen(port);
-    } catch (error) {
-      if (error.code !== "EADDRINUSE") fail(`Can't listen on port ${port}: ${error.message}`);
-      if (await occupant(port)) return standby(port);
-      continue;
-    }
-    console.log(`Serving ${served} at:\n${links(port)}`);
-    return;
+  try {
+    await listen();
+  } catch (error) {
+    if (error.code !== "EADDRINUSE") fail(`Can't listen on port ${port}: ${error.message}`);
+    if (!waiting) console.log(`Port ${port} is in use. This session waits for it, then serves ${served} at:\n${links()}`);
+    waiting = true;
+    return setTimeout(start, 1000);
   }
-  fail(`Every port from ${FIRST_PORT} to ${FIRST_PORT + PORTS - 1} is in use.`);
-}
-
-function standby(port) {
-  console.log(`Another session is serving ${served} at:\n${links(port)}\nThis session takes over when it ends.`);
-  const retry = async () => {
-    try {
-      await listen(port);
-      console.log("\nThe other session ended, serving from here now.");
-    } catch (error) {
-      if (error.code !== "EADDRINUSE") fail(`Can't listen on port ${port}: ${error.message}`);
-      if (await occupant(port)) setTimeout(retry, 1000);
-      // Another program took the port in between: look for one again.
-      else start();
-    }
-  };
-  setTimeout(retry, 1000);
+  console.log(waiting ? `\nPort ${port} is free, serving from here now.` : `Serving ${served} at:\n${links()}`);
 }
 
 // Listens on every host, or on none: a port that is taken on one of them is
 // given up on the others too.
-async function listen(port) {
+async function listen() {
   try {
-    for (const [i, host] of hosts.entries()) await listenOn(servers[i], port, host);
+    for (const [i, host] of hosts.entries()) await listenOn(servers[i], host);
   } catch (error) {
     for (const server of servers) if (server.listening) await new Promise((done) => server.close(done));
     throw error;
   }
 }
 
-function listenOn(server, port, host) {
+function listenOn(server, host) {
   return new Promise((resolve, reject) => {
     const onError = (error) => {
       server.off("listening", onListening);
@@ -436,19 +417,10 @@ function listenOn(server, port, host) {
   });
 }
 
-// Asks the program on the port whether it is the viewer for this folder.
-async function occupant(port) {
-  try {
-    const response = await fetch(`http://127.0.0.1:${port}/_/id`, { signal: AbortSignal.timeout(1000) });
-    return response.ok && (await response.text()) === id;
-  } catch {
-    return false;
-  }
-}
-
-// The tailnet link comes first: it is the one that also opens on the user's
-// other devices.
-function links(port) {
+// With --host, $ORIGIN is the one link when it is set. Otherwise the tailnet
+// link comes first: it is the one that also opens on the user's other devices.
+function links() {
+  if (exposed && origin) return `- ${origin}/`;
   const network = Object.values(os.networkInterfaces())
     .flat()
     .filter((address) => address.family === "IPv4" && !address.internal && !tailnet?.ips.includes(address.address))
@@ -476,11 +448,11 @@ function tailscale() {
 
 // Routes -------------------------------------------------------------------
 
-// /               the homepage, a wall of the artifacts with previews
+// /               the homepage, a wall of the artifacts with previews, but
+//                 not with --host
 // /{name}         an artifact under the toolbar
 // /{name}/_/{path} the artifact's files
 // /{name}.zip     the artifact as a zip
-// /_/id           the id that tells this server apart from other programs
 function route(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     return send(req, res, 405, { "Content-Type": TEXT, Allow: "GET, HEAD" }, "Method not allowed.");
@@ -495,8 +467,8 @@ function route(req, res) {
   }
   const [first, second, ...rest] = segments;
 
-  if (segments.length === 1 && first === "") return home(req, res);
-  if (first === "_") return own(req, res, segments.slice(1));
+  // Open to the network, the viewer does not list its artifacts.
+  if (segments.length === 1 && first === "") return exposed ? notFound(req, res) : home(req, res);
   if (segments.length === 1) {
     const artifact = locate(first);
     if (artifact) return show(req, res, artifact);
@@ -549,7 +521,7 @@ function show(req, res, artifact) {
   const frame = `<main class="stage"><iframe class="page" src="${artifactUrl(name)}/_/index.html" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write"></iframe></main>`;
   sendPage(req, res, {
     title: name,
-    bar: `<div class="group"><a class="button" href="/" aria-label="All artifacts in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Artifacts in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${artifactUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
+    bar: `<div class="group">${exposed ? "" : `<a class="button" href="/" aria-label="All artifacts in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a>`}<button class="title" type="button" popovertarget="group" title="Artifacts in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${artifactUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
     menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu({ files: !framed })}`,
     main: framed ? frame : fileView(artifact),
   });
@@ -699,12 +671,6 @@ async function* zip(name, files) {
   yield Buffer.concat([directory, end]);
 }
 
-// The id that tells this server apart from other programs.
-function own(req, res, segments) {
-  if (segments.length !== 1 || segments[0] !== "id") return notFound(req, res);
-  send(req, res, 200, { "Content-Type": TEXT, "Cache-Control": "no-store" }, id);
-}
-
 // pipeline closes the file when the client goes away mid-download.
 function stream(req, res, file, headers) {
   res.writeHead(200, headers);
@@ -715,8 +681,8 @@ function stream(req, res, file, headers) {
 // Artifacts and their files ------------------------------------------------
 
 // An artifact is a folder directly in one of the served folders, and a name
-// in more than one is the artifact in the first. Hidden folders and "_", which
-// the toolbar's own routes use, are not artifacts; neither are symlinks. Each
+// in more than one is the artifact in the first. Hidden folders and symlinks are
+// not artifacts. Each
 // is { name, dir, base }: its folder, and the real path of the served folder
 // that holds it.
 function artifacts() {
@@ -742,7 +708,7 @@ function locate(name) {
 }
 
 function isArtifactName(name) {
-  return isSegment(name) && !name.startsWith(".") && name !== "_";
+  return isSegment(name) && !name.startsWith(".");
 }
 
 // A path segment from a URL must be a plain name: not empty, not . or .., and

@@ -5,15 +5,15 @@ description: Write and edit HTML artifacts, shown by a local viewer. Load when t
 
 An artifact is a folder of files with an `index.html`, kept in an artifacts
 folder and shown by a local viewer. This skill writes or edits one and gives the
-user its link. Artifacts are temporary unless the user names another folder for
-them.
+user its link.
 
 ## Defaults
 
 Used unless the user says otherwise.
 
-- Folder: `/tmp/artifacts/`
-- Host: no
+- Folder: `~/.artifacts/`
+- `--host`: false
+- `--port`: 20000
 
 ## Steps
 
@@ -43,16 +43,19 @@ Used unless the user says otherwise.
    node <this skill's folder>/scripts/serve.mjs <folder> <further folders>
    ```
 
-   When the user asks for hosting, add `--host` before the folders, which opens
-   the viewer to the whole network. Without it the viewer answers on Tailscale
-   and localhost. Wait until the viewer prints its addresses. If it exits
-   instead, give the user its message and stop.
+   When the user names a port, add `--port <port>` before the folders. When the
+   user asks for hosting, add `--host`, which opens the viewer to the whole
+   network; without it the viewer answers on Tailscale and localhost. Wait until
+   the viewer prints its addresses. If it exits instead, give the user its
+   message and stop. When the port is in use, usually by the viewer of another
+   session, the viewer waits for it and serves once it is free.
 
-5. Give the user the artifact's link on the first address the viewer printed, as
-   `http://<address>:<port>/<name>`. That is the machine's Tailscale address
-   when it has one, which also opens on the user's other devices, and localhost
-   otherwise. With hosting, give the network addresses it printed as well. `/`
-   lists every artifact, for when the user asks to see them all.
+5. Give the user the artifact's link: the first address the viewer printed,
+   followed by the artifact's folder name. With hosting and `$ORIGIN` set, that
+   is the only address it prints; with hosting otherwise, give the other
+   addresses it printed as well. Without hosting, the address alone lists
+   every artifact, for when the user asks to see them all; with hosting it
+   lists nothing.
 
 ## Design
 

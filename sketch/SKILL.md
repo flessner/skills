@@ -89,7 +89,7 @@ is exact enough to build from.
      the work leaves out without the user's say is an assumption when they might
      expect it in. Left out when there is none.
 
-   The sketch names a page the user agreed to by its path, and gives in
+   The sketch names an artifact the user agreed to by its path, and gives in
    words what it settled.
 
    The sketch ends on this line:
@@ -150,8 +150,8 @@ A fact is looked up. A fact only the user knows is asked when a decision hangs
 on it, as a question without options. Where a question would put a choice to the
 user that hangs on something an experiment can find out, such as how a layout
 looks, how long something takes or whether an approach works, build a throwaway
-prototype first, outside the repository in a scratch copy or folder, or a
-page when the look is the user's to decide. When it shows only one option
+prototype first, outside the repository in a scratch copy or folder, or an
+artifact when the look is the user's to decide. When it shows only one option
 works, that settles it, and the choice is not put to the user. Otherwise what it
 showed stands with your recommendation in the question. A prototype is never
 committed.
@@ -227,9 +227,9 @@ form:
   line is one short sentence that says what the candidate is. The code block
   holds the format alone, and what explains it goes into the context.
 - Where seeing would help more than reading, such as a screen, a layout or a
-  flow, the question carries a text sketch, or a page through the
-  `page` skill when the look is the user's to decide. Options that differ in
-  how they look each carry their own, or are variants in one page.
+  flow, the question carries a text sketch, or an artifact through the
+  `artifact` skill when the look is the user's to decide. Options that differ in
+  how they look each carry their own, or are variants in one artifact.
 - What you assumed surfaces in the sketch, as its assumptions, and nowhere
   before.
 - A question the user left unanswered, or answered too loosely to build on, is

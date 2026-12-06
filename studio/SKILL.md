@@ -154,9 +154,14 @@ Used unless the user says otherwise.
 ## Viewer
 
 The box runs the viewer, which this skill does not start. It serves the works
-in `$STUDIO_DIR`, each next to a terminal attached to its session, and shows a
-work's `.preview/index.html` when it has one, such as a Remotion bundle built
-with `npx remotion bundle src/index.ts --out-dir .preview`:
+in `$STUDIO_DIR`, each next to a terminal attached to its session, and
+downloads each as a zip. A work's page shows one thing, the first of these in
+the work's folder:
+
+- `index.html`: a HyperFrames composition plays with its timeline, and any
+  other page shows as it is.
+- `index.md`, rendered.
+- The newest video or image.
 
 ```bash
 node <this skill's folder>/scripts/serve.mjs --host --port <port> "${STUDIO_DIR:-/tmp/works}"

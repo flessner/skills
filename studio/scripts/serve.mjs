@@ -12,13 +12,14 @@
 // that logs in once within 15 minutes, on $STUDIO_ORIGIN or else localhost,
 // and the cookie lasts 90 days. Both are signed with a secret in
 // ~/.config/studio/secret, so deleting it logs everyone out.
-// A work's page shows its .preview/index.html in a sandboxed frame, or else
-// its media, next to a terminal attached to the herdr agent named like it.
+// A work's page shows one thing, next to a terminal attached to the herdr
+// agent named like it: its index.html, as a HyperFrames composition with its
+// timeline or else as a page, or its index.md, or its newest video or image.
 // Built-in modules only, Node 22.2 or newer (for zlib.crc32). The terminal
-// needs herdr, and script and stty from util-linux.
+// needs herdr, script from util-linux, and stty from coreutils.
 
 import { execFile, execFileSync, spawn } from "node:child_process";
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -65,9 +66,18 @@ const served = shown(dir);
 const folder = path.basename(dir);
 const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
 const TEXT = "text/plain; charset=utf-8";
+// What the viewer adds to the HTML it serves changes with the viewer, so its
+// ETags carry this, and a browser revalidating after an upgrade gets the new.
+const VERSION = createHash("sha256").update(fs.readFileSync(import.meta.filename)).digest("base64url").slice(0, 8);
 // The terminal's code, pinned to these bytes, since it types into the box.
 const CDN = "https://cdn.jsdelivr.net";
 const XTERM_CSS = { href: `${CDN}/npm/@xterm/xterm@5.5.0/css/xterm.css`, integrity: "sha384-8Xk9wy/gzEDUKrXtrmCFa2bBuK3BpjpDuL/p0SeKQX19Khl/M+lHOgD/CyYf7efP" };
+// HyperFrames' player for compositions, which runs in the viewer's own page,
+// and the runtime it drives them with and marked for index.md, which run in
+// the sandbox but are pinned all the same.
+const HF_PLAYER = { src: `${CDN}/npm/@hyperframes/player@0.10.15/dist/hyperframes-player.global.js`, integrity: "sha384-C3MnUDE07/MJmvBDLYcJRpy0MOoB6/NXzjo3GqrvPxZhRgpkV79Dn/gFqCGKhLG5" };
+const HF_RUNTIME = { src: `${CDN}/npm/@hyperframes/core@0.10.15/dist/hyperframe.runtime.iife.js`, integrity: "sha384-0mk4iDnZMxSper3/DLoi0sKp43ydTS7KL45/RjvA5b5HBKy+XntDMPfqaK0YUQnZ" };
+const MARKED = { src: `${CDN}/npm/marked@18.4.0/lib/marked.umd.js`, integrity: "sha384-q0Ed2cIgG59L08dbSZaVh5GSCi24H034ZHkNOQP6BLSNbmwkJR1wgtdzhmCWOcQy" };
 const XTERM_SCRIPTS = [
   { src: `${CDN}/npm/@xterm/xterm@5.5.0/lib/xterm.js`, integrity: "sha384-M169f14mRZOXm3hD/v2Ti0ThIT/RnAQagXA9nlE15yHAtrW19gdePJh/HaTzUOe/" },
   { src: `${CDN}/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js`, integrity: "sha384-iF+jqbuti4XlB64clWgFWYEscb+UnSRv3VgVikGYZu+otNFnSHr7y7NcKfBnGizn" },
@@ -143,10 +153,6 @@ const ICONS = {
   house: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />',
   shapes: '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" /><rect x="3" y="14" width="7" height="7" rx="1" /><circle cx="17.5" cy="17.5" r="3.5" />',
   folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />',
-  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" />',
-  fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',
-  fileCode: '<path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" />',
-  image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />',
 };
 
 // Appended to HTML that the frame loads: links that leave the work open
@@ -164,8 +170,8 @@ const FRAME_SCRIPT = `addEventListener("click", (event) => {
 
 // Put first into HTML that the viewer serves from a work. The frame is
 // sandboxed without its own origin, where reading localStorage or
-// sessionStorage throws, and a Remotion bundle reads them as it starts. So
-// both are kept in memory, for as long as the page is open.
+// sessionStorage throws, and many pages read them as they start. So both are
+// kept in memory, for as long as the page is open.
 const STORAGE_SCRIPT = `(() => {
   const memory = () => {
     const items = new Map();
@@ -342,6 +348,78 @@ if (box && window.Terminal && window.FitAddon) {
   term.focus();
 }`;
 
+// A composition's timeline: a row per track, the highest in front and on top,
+// with a bar per clip, and a nested composition as one clip. HyperFrames'
+// runtime tells its player the clips, and as the player's frame sits in this
+// page, the message comes here too. It runs in a script and a block of its
+// own, so the terminal's troubles and names stay out of its way.
+const TIMELINE_SCRIPT = `const player = document.querySelector("hyperframes-player");
+const timeline = document.querySelector(".timeline");
+if (player && timeline) {
+  let duration = 0;
+  const tracks = document.createElement("div");
+  tracks.className = "tracks";
+  timeline.append(tracks);
+  const playhead = document.createElement("div");
+  playhead.className = "playhead";
+  const finite = (value) => typeof value === "number" && Number.isFinite(value);
+  addEventListener("message", (event) => {
+    const data = event.data;
+    if (event.source !== player.iframeElement?.contentWindow || data?.source !== "hf-preview" || data.type !== "timeline") return;
+    const length = Number(data.durationSeconds);
+    const clips = (Array.isArray(data.clips) ? data.clips.slice(0, 500) : []).filter(
+      (clip) =>
+        clip && finite(clip.start) && finite(clip.duration) && clip.duration > 0 && finite(clip.track) &&
+        (Array.isArray(clip.compositionAncestors) ? clip.compositionAncestors.length : 0) <= 1,
+    );
+    if (!(length > 0) || !clips.length) {
+      timeline.hidden = true;
+      return;
+    }
+    duration = length;
+    const rows = new Map();
+    for (const clip of clips) {
+      if (!rows.has(clip.track)) rows.set(clip.track, []);
+      rows.get(clip.track).push(clip);
+    }
+    tracks.replaceChildren(
+      ...[...rows.keys()].sort((a, b) => b - a).map((track) => {
+        const row = document.createElement("div");
+        row.className = "track";
+        const label = document.createElement("span");
+        label.className = "label";
+        label.textContent = track;
+        const lane = document.createElement("div");
+        lane.className = "lane";
+        for (const clip of rows.get(track)) {
+          const name = String(clip.id ?? clip.label ?? "");
+          const bar = document.createElement("span");
+          bar.className = "clip";
+          bar.style.left = (Math.max(0, clip.start) / duration) * 100 + "%";
+          bar.style.width = (Math.max(0, Math.min(clip.duration, duration - clip.start)) / duration) * 100 + "%";
+          bar.textContent = name;
+          bar.title = name + "  " + clip.start.toFixed(1) + "–" + (clip.start + clip.duration).toFixed(1) + " s";
+          lane.append(bar);
+        }
+        row.append(label, lane);
+        return row;
+      }),
+      playhead,
+    );
+    timeline.hidden = false;
+  });
+  const at = (seconds) => timeline.style.setProperty("--at", duration ? Math.min(1, Math.max(0, seconds / duration)) : 0);
+  player.addEventListener("timeupdate", (event) => at(event.detail.currentTime));
+  timeline.addEventListener("click", (event) => {
+    const lane = timeline.querySelector(".lane");
+    if (!lane || !duration) return;
+    const box = lane.getBoundingClientRect();
+    const seconds = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) * duration;
+    player.seek(seconds, { keepPlaying: true });
+    at(seconds);
+  });
+}`;
+
 const CSS = `:root { color-scheme: light dark;
   --wall: light-dark(#ffffff, #141414); --tint: light-dark(#f5f5f5, #1c1c1c); --text: light-dark(#141414, #f0f0f0);
   --muted: light-dark(#636363, #a8a8a8); --line: light-dark(#c2c2c2, #454545); --hover: light-dark(#e9e9e9, #282828);
@@ -389,7 +467,6 @@ body:has(#group:popover-open) .title svg { transform: rotate(180deg); }
 .menu [aria-current] svg, .menu [aria-checked="true"] svg { visibility: visible; }
 #group { max-width: min(360px, calc(100vw - 16px)); }
 main { flex: 1; min-height: 0; }
-.stage { display: flex; }
 .page { flex: 1; width: 100%; border: 0; background: Canvas; }
 .wall { overflow: auto; padding: 20px; }
 .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 20px 16px; max-width: 1440px; margin: 0 auto;
@@ -397,8 +474,6 @@ main { flex: 1; min-height: 0; }
 .work { position: relative; min-width: 0; }
 .frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); background: var(--wall); }
 .work:has(a:focus-visible) .frame { outline: 2px solid var(--accent); outline-offset: 2px; }
-.frame iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; scale: var(--scale, .2);
-  pointer-events: none; background: Canvas; }
 .frame .shapes { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 .placard { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .placard a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); text-decoration: none; font-weight: 500; }
@@ -415,41 +490,25 @@ main { flex: 1; min-height: 0; }
 :root[data-view="list"] .placard { flex: 1; margin: 0; }
 .wall .empty { max-width: 1440px; margin: 0 auto; color: var(--muted); }
 :root[data-view="list"] .wall .empty { max-width: 880px; }
-.files { overflow: auto; color: var(--text); }
-.files > div { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
-.files h1 { margin: 0 8px 16px; font-size: 20px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
-:root[data-files="list"] .files .tree, :root:not([data-files="list"]) .files .list { display: none; }
-.files ul { margin: 0; padding: 0; list-style: none; }
-.files ul ul { position: relative; padding-left: 22px; }
-.files ul ul::before { content: ""; position: absolute; top: 0; bottom: 6px; left: 15.5px; width: 1px; background: var(--line); }
-.files .row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 32px; padding: 0 8px;
-  border-radius: 4px; color: inherit; text-decoration: none; }
-.files a:hover { background: var(--hover); }
-.files .row svg { color: var(--muted); }
-.files .list .row { grid-template-columns: minmax(0, 1fr) auto; }
-.files .dir { color: var(--muted); }
-.files .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.files .size { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.files .total { display: flex; justify-content: space-between; margin: 6px 0 0; padding: 10px 8px 0; border-top: 1px solid var(--line);
-  font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .frame video, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 44%); }
 .work-pane { display: flex; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--wall); }
-.media { flex: 1; overflow: auto; }
-.media > div { display: grid; gap: 24px; max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
-.media figure { margin: 0; }
-.media video, .media img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto; background: #000; }
-.media audio { display: block; width: 100%; }
-.media figcaption { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 12px; }
-.media figcaption a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
-.media .others { margin: 0; padding: 0; list-style: none; }
-.media .row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 32px; padding: 0 8px;
-  border-radius: 4px; color: inherit; text-decoration: none; }
-.media .row:hover { background: var(--hover); }
-.media .row svg, .media .size { color: var(--muted); }
-.media .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.media .size { font-size: 12px; font-variant-numeric: tabular-nums; }
-.media .empty { color: var(--muted); }
+.media { flex: 1; display: grid; place-items: center; min-height: 0; padding: 24px; }
+.media video, .media img { max-width: 100%; max-height: 100%; background: #000; }
+.work-pane > .empty { margin: auto; color: var(--muted); }
+.composition { flex: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+hyperframes-player { display: block; width: 100%; height: 100%; min-height: 0; background: #000; }
+.timeline { --label: 40px; max-height: 40vh; overflow: auto; padding: 10px 12px 12px 0; border-top: 1px solid var(--line); background: Canvas;
+  cursor: pointer; user-select: none; }
+.tracks { position: relative; display: grid; gap: 4px; }
+.timeline[hidden] { display: none; }
+.track { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); align-items: center; height: 26px; }
+.track .label { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; }
+.lane { position: relative; height: 100%; border-radius: 4px; background: var(--wall); }
+.lane .clip { position: absolute; top: 2px; bottom: 2px; overflow: hidden; padding: 0 6px; border-radius: 3px; background: var(--accent); color: #fff;
+  font-size: 11px; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
+.playhead { position: absolute; top: -4px; bottom: -4px; left: calc(var(--label) + (100% - var(--label)) * var(--at, 0)); width: 2px;
+  margin-left: -1px; background: #e5484d; pointer-events: none; }
 .term { min-width: 0; min-height: 0; padding: 6px 0 0 8px; background: #141414; }
 .term .screen { height: 100%; }
 @media (max-width: 800px) {
@@ -609,8 +668,11 @@ function route(req, res) {
 
   const work = locate(first);
   if (segments.length === 2 && second === "terminal" && work) {
-    // Only the viewer's own page may use the terminal, not a work's frame.
-    if (req.headers["sec-fetch-site"] !== "same-origin") return send(req, res, 403, { "Content-Type": TEXT }, "Forbidden.");
+    // Only the viewer's own page may use the terminal, not a work's frame, and
+    // only by its scripts, not by an element such as a video pointed at it.
+    if (req.headers["sec-fetch-site"] !== "same-origin" || req.headers["sec-fetch-dest"] !== "empty") {
+      return send(req, res, 403, { "Content-Type": TEXT }, "Forbidden.");
+    }
     if (req.method === "HEAD") return send(req, res, 405, { "Content-Type": TEXT, Allow: "GET, POST" }, "Method not allowed.");
     return method === "GET" ? terminal(req, res, work, query) : type(req, res, query);
   }
@@ -683,58 +745,68 @@ function home(req, res) {
 
 function show(req, res, work) {
   const { name } = work;
-  const preview = resolve(work, [".preview", "index.html"]);
   const members = works()
     .map(({ name: other }) => `<a href="${workUrl(other)}"${other === name ? ' aria-current="true"' : ""}><span>${escapeHtml(other)}</span>${icon("check", 14)}</a>`)
     .join("");
-  const left = preview?.stat.isFile()
-    ? `<iframe class="page" src="${workUrl(name)}/~${frameToken(name)}/.preview/index.html" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write; autoplay"></iframe>`
-    : mediaView(work);
+  const { main, scripts = [] } = centre(work);
   sendPage(req, res, {
     title: name,
     head: `<link rel="stylesheet" href="${XTERM_CSS.href}" integrity="${XTERM_CSS.integrity}" crossorigin="anonymous">`,
     bar: `<div class="group"><a class="button" href="/" aria-label="All works in ${escapeHtml(folder)}" title="${escapeHtml(served)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Works in ${escapeHtml(served)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${workUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
     menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu()}`,
-    main: `<main class="studio"><div class="work-pane">${left}</div><section class="term" data-terminal="${workUrl(name)}/terminal" aria-label="Terminal"><div class="screen"></div></section></main>`,
-    scripts: XTERM_SCRIPTS,
+    main: `<main class="studio"><div class="work-pane">${main}</div><section class="term" data-terminal="${workUrl(name)}/terminal" aria-label="Terminal"><div class="screen"></div></section></main>`,
+    scripts: [...XTERM_SCRIPTS, ...scripts],
   });
 }
 
-// A work without a preview shows its media, newest first, so the latest draft
-// is on top, and its other files as links below them.
-function mediaView(work) {
+// The one thing a work's page shows, the first the work has: its index.html,
+// in HyperFrames' player when it is a composition and as a page otherwise,
+// its index.md, rendered, or else its newest video or image, as on its tile. The frame
+// and the player load the work through its signed path.
+function centre(work) {
   const { name } = work;
-  const files = flatten(contents(work)).sort((a, b) => b.mtime - a.mtime);
-  const kind = (file) => typeOf(file.name).split("/")[0];
-  const caption = (file) =>
-    `<figcaption><a href="${fileUrl(name, file.path)}" target="_blank" rel="noopener">${escapeHtml(file.path)}</a><span>${formatSize(file.size)}</span></figcaption>`;
-  const media = files
-    .filter((file) => ["video", "image", "audio"].includes(kind(file)))
-    .map((file) => {
-      const url = fileUrl(name, file.path);
-      const element = {
-        video: `<video src="${url}" controls playsinline preload="metadata"></video>`,
-        image: `<img src="${url}" alt="${escapeHtml(file.name)}" loading="lazy">`,
-        audio: `<audio src="${url}" controls preload="metadata"></audio>`,
-      }[kind(file)];
-      return `<figure>${element}${caption(file)}</figure>`;
-    })
-    .join("");
-  const others = files
-    .filter((file) => !["video", "image", "audio"].includes(kind(file)))
-    .map((file) => `<li><a class="row" href="${fileUrl(name, file.path)}" target="_blank" rel="noopener">${icon(fileIcon(file.name))}<span class="name">${escapeHtml(file.path)}</span><span class="size">${formatSize(file.size)}</span></a></li>`)
-    .join("");
-  const empty = files.length ? "" : `<p class="empty">Nothing here yet.</p>`;
-  return `<div class="media"><div>${media}${others ? `<ul class="others">${others}</ul>` : ""}${empty}</div></div>`;
+  const frame = `${workUrl(name)}/~${frameToken(name)}`;
+  const page = (file) =>
+    `<iframe class="page" src="${frame}/${file}" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write; autoplay"></iframe>`;
+  const index = resolve(work, ["index.html"]);
+  if (index?.stat.isFile()) {
+    if (!isComposition(index.real)) return { main: page("index.html") };
+    return {
+      main: `<div class="composition"><hyperframes-player src="${frame}/index.html" sandbox-origin="opaque" src-carries-runtime controls></hyperframes-player><div class="timeline" hidden></div></div>`,
+      scripts: [HF_PLAYER],
+    };
+  }
+  if (resolve(work, ["index.md"])?.stat.isFile()) return { main: page("index.md") };
+  const media = newest(flatten(contents(work)).filter((file) => /^(video|image)\//.test(typeOf(file.name))));
+  if (!media) return { main: `<p class="empty">Nothing here yet.</p>` };
+  const url = fileUrl(name, media.path);
+  return {
+    main: `<div class="media">${typeOf(media.name).startsWith("video/") ? `<video src="${url}" controls playsinline preload="metadata"></video>` : `<img src="${url}" alt="${escapeHtml(media.name)}">`}</div>`,
+  };
+}
+
+// An element with the attribute, in the first 256 KiB, where a composition
+// declares itself; a mention in text is escaped, so it does not count.
+const COMPOSITION = /<[a-z][^>]*\sdata-composition-id\s*=/i;
+
+function isComposition(file) {
+  const head = Buffer.alloc(256 * 1024);
+  const fd = fs.openSync(file, "r");
+  try {
+    return COMPOSITION.test(head.toString("utf8", 0, fs.readSync(fd, head)));
+  } finally {
+    fs.closeSync(fd);
+  }
 }
 
 // Serves a file of the work as it is, sandboxed like the frame. HTML gets
-// STORAGE_SCRIPT first, and FRAME_SCRIPT when the frame loads it. A folder
-// serves its index.html.
+// STORAGE_SCRIPT first, and FRAME_SCRIPT when the frame loads it, and a
+// composition gets HyperFrames' runtime there too. Markdown the frame loads
+// comes back as a page that renders it. A folder serves its index.html.
 function file(req, res, work, segments) {
-  // The sandboxed frame has an opaque origin, so the preview's own fonts,
-  // module scripts and fetches are cross-origin requests. Every response here
-  // allows them, so a preview can see its own 404s and redirects too.
+  // The sandboxed frame has an opaque origin, so the work's own fonts, module
+  // scripts and fetches are cross-origin requests. Every response here allows
+  // them, so a work can see its own 404s and redirects too.
   res.setHeader("Access-Control-Allow-Origin", "*");
   const isFolder = segments.at(-1) === "";
   if (isFolder) segments = segments.slice(0, -1);
@@ -750,7 +822,8 @@ function file(req, res, work, segments) {
 }
 
 function serveFile(req, res, { real, stat }) {
-  const type = typeOf(real);
+  const markdown = req.headers["sec-fetch-dest"] === "iframe" && /\.(md|markdown)$/i.test(real);
+  const type = markdown ? TYPES.html : typeOf(real);
   const html = type.startsWith("text/html");
   const framed = html && req.headers["sec-fetch-dest"] === "iframe";
   const headers = {
@@ -760,22 +833,43 @@ function serveFile(req, res, { real, stat }) {
     "X-Content-Type-Options": "nosniff",
     // A frame's path holds its token, which a referrer would give away.
     "Referrer-Policy": "no-referrer",
-    ETag: `"${stat.size}-${Math.trunc(stat.mtimeMs)}${html ? (framed ? "-framed" : "-page") : ""}"`,
+    ETag: `"${stat.size}-${Math.trunc(stat.mtimeMs)}${html ? (framed ? "-framed-" : "-page-") + VERSION : ""}"`,
   };
-  if (html) headers.Vary = "Sec-Fetch-Dest";
+  if (html || /\.(md|markdown)$/i.test(real)) headers.Vary = "Sec-Fetch-Dest";
   if (req.headers["if-none-match"] === headers.ETag) {
     res.writeHead(304, headers);
     return res.end();
   }
   if (html) {
-    const page = fs.readFileSync(real, "utf8");
-    const storage = `<script>${STORAGE_SCRIPT}</script>`;
-    const head = /<head[^>]*>/i.exec(page);
-    let body = head ? page.slice(0, head.index + head[0].length) + storage + page.slice(head.index + head[0].length) : storage + page;
+    const page = markdown ? markdownPage(fs.readFileSync(real, "utf8")) : fs.readFileSync(real, "utf8");
+    let first = `<script>${STORAGE_SCRIPT}</script>`;
+    if (framed && !markdown && COMPOSITION.test(page) && !/<script[^>]*\ssrc\s*=[^>]*hyperframe\.runtime/i.test(page)) {
+      first += `<script src="${HF_RUNTIME.src}" integrity="${HF_RUNTIME.integrity}" crossorigin="anonymous"></script>`;
+    }
+    const head = /<head(\s[^>]*)?>/i.exec(page);
+    let body = head ? page.slice(0, head.index + head[0].length) + first + page.slice(head.index + head[0].length) : first + page;
     if (framed) body += `\n<script>${FRAME_SCRIPT}</script>\n`;
     return send(req, res, 200, headers, body);
   }
   stream(req, res, real, stat.size, headers);
+}
+
+// Markdown as a page for the frame. Raw HTML in it renders too, which is
+// harmless in the sandbox.
+function markdownPage(text) {
+  const source = JSON.stringify(text).replace(/</g, "\\u003c");
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root { color-scheme: light dark; } body { margin: 0; background: Canvas; font: 16px/1.6 system-ui, sans-serif; }
+main { max-width: 68ch; margin: 0 auto; padding: 32px 24px 64px; } h1, h2, h3 { line-height: 1.25; } img { max-width: 100%; }
+blockquote { margin: 0; padding-left: 1em; border-left: 3px solid color-mix(in srgb, CanvasText 25%, transparent); }
+pre { overflow: auto; } table { border-collapse: collapse; } td, th { padding: 4px 8px; border: 1px solid color-mix(in srgb, CanvasText 20%, transparent); }</style>
+<script src="${MARKED.src}" integrity="${MARKED.integrity}" crossorigin="anonymous"></script>
+</head><body><main></main>
+<script>const main = document.querySelector("main");
+if (typeof marked === "undefined") main.append(Object.assign(document.createElement("pre"), { textContent: ${source} }));
+else main.innerHTML = marked.parse(${source});</script>
+</body></html>`;
 }
 
 // The work's folder as a zip, built for each request and sent file by file.
@@ -1114,14 +1208,13 @@ function isSegment(segment) {
 }
 
 // Maps segments to a path in the work's folder. Hidden files and folders are
-// not served, as they are not listed, except the work's own .preview.
+// not served, as they are not listed.
 // Symlinks are allowed only if they resolve to somewhere inside the work.
 function resolve(work, segments) {
-  const allowed = (segment, i) => isSegment(segment) && (!segment.startsWith(".") || (i === 0 && segment === ".preview"));
-  if (!segments.every(allowed)) return null;
+  if (!segments.every((segment) => isSegment(segment) && !segment.startsWith("."))) return null;
   try {
     const real = fs.realpathSync(path.join(work.dir, ...segments));
-    if (!within(real, work.base, true)) return null;
+    if (!within(real, work.base)) return null;
     return { real, stat: fs.statSync(real) };
   } catch {
     return null;
@@ -1166,13 +1259,9 @@ function walk(dir, base, prefix = "") {
 }
 
 // Where a symlink leads is held to what its name would be: inside base, and
-// not hidden, with a first .preview allowed where the file route asks.
-function within(real, base, preview = false) {
-  if (!real.startsWith(base + path.sep)) return false;
-  return path
-    .relative(base, real)
-    .split(path.sep)
-    .every((segment, i) => !segment.startsWith(".") || (preview && i === 0 && segment === ".preview"));
+// not hidden.
+function within(real, base) {
+  return real.startsWith(base + path.sep) && path.relative(base, real).split(path.sep).every((segment) => !segment.startsWith("."));
 }
 
 function linksToFile(link, base) {
@@ -1204,14 +1293,6 @@ function typeOf(file) {
   return TYPES[path.extname(file).slice(1).toLowerCase()] ?? "application/octet-stream";
 }
 
-function fileIcon(name) {
-  const type = typeOf(name);
-  if (type.startsWith("image/")) return "image";
-  if (type === TEXT) return "fileText";
-  if (/^text\/|json|xml|javascript/.test(type)) return "fileCode";
-  return "file";
-}
-
 // Markup -------------------------------------------------------------------
 
 function sendPage(req, res, { title, head = "", bar, menus, main, scripts = [] }) {
@@ -1234,6 +1315,9 @@ ${main}
 ${scripts.map(({ src, integrity }) => `<script src="${src}" integrity="${integrity}" crossorigin="anonymous" nonce="${nonce}"></script>`).join("\n")}
 <script nonce="${nonce}">${PAGE_SCRIPT}
 ${TERMINAL_SCRIPT}</script>
+<script nonce="${nonce}">{
+${TIMELINE_SCRIPT}
+}</script>
 </body>
 </html>
 `;
@@ -1290,18 +1374,6 @@ function escapeHtml(text) {
 
 function byName(a, b) {
   return a.localeCompare(b, "en", { numeric: true });
-}
-
-function formatSize(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KB", "MB", "GB"];
-  let value = bytes / 1024;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return `${value.toFixed(1)} ${units[unit]}`;
 }
 
 // Zip stores times as MS-DOS date and time, local time, from 1980 on.

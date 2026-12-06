@@ -1,6 +1,6 @@
 ---
 name: studio
-description: Hand an order to the studio box named in the repository's AGENTS.md, with one herdr session on the box per piece, or get a login link to the box's viewer. Load when the user gives the studio an order for videos, reels, documentaries or similar pieces, as in "make 10 reels", says "studio <work>", or asks for "studio auth" or a link to the studio.
+description: Hand an order from a repository whose AGENTS.md names a studio box to that box, with one herdr session there per piece, or get a login link to the box's viewer. Load when the user, in such a repository, gives the studio an order for videos, reels, documentaries or similar pieces, as in "make 10 reels", says "studio <work>", or asks for "studio auth" or a link to the studio. Not for sessions on the studio box itself, where $STUDIO_DIR is set and the session makes the piece.
 ---
 
 A studio is a box that makes pieces such as reels, videos and documentaries,
@@ -21,7 +21,10 @@ Used unless the user says otherwise.
 ## Steps
 
 1. Pick the action from the user's words: [Auth](#auth) for "studio auth", a
-   login or a link to the studio's viewer, and [Order](#order) otherwise.
+   login or a link to the studio's viewer, and [Order](#order) otherwise. An
+   order in a session where `$STUDIO_DIR` is set (`printenv STUDIO_DIR`) is one
+   on the studio itself, which the session makes itself: there the skill steps
+   aside, with nothing said and no order handed on.
 
 2. Find the studio. Its SSH target is the `studio` key in the frontmatter of the
    repository's `AGENTS.md`, as in `studio: root@studio.example.com`. The

@@ -11,7 +11,7 @@ user its link.
 
 Used unless the user says otherwise.
 
-- Folder: `~/.artifacts/`
+- Folder: `$ARTIFACT_DIR`, else `/tmp/artifacts/`
 - `--host`: false
 - `--port`: 20000
 
@@ -53,9 +53,8 @@ Used unless the user says otherwise.
 
 5. Give the user the artifact's link on one address, followed by the artifact's
    folder name: `$ORIGIN` when it is set, otherwise the machine's Tailscale
-   address, otherwise localhost. The viewer prints them in that order. Without
-   hosting, the address alone lists every artifact, for when the user asks to
-   see them all; with hosting it lists none.
+   address, otherwise localhost. The viewer prints them in that order. The
+   address alone lists every artifact, for when the user asks to see them all.
 
 ## Design
 

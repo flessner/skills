@@ -4,9 +4,9 @@
 //   node serve.mjs [--host] [--port <port>] <folder>...
 //
 // It answers on port 20000, or the one given, on localhost and on the
-// machine's Tailscale address, and with --host on every address, where it
-// lists no artifacts. $ORIGIN, when set, is its first link. While the port is
-// in use, it waits for it. A folder may not exist yet.
+// machine's Tailscale address, and with --host on every address. $ORIGIN,
+// when set, is its first link. While the port is in use, it waits for it. A
+// folder may not exist yet.
 // Each folder in them is an artifact, and a name in more than one is the
 // artifact in the first. Its index.html is shown in a sandboxed frame below
 // the toolbar; a folder without one shows its files.
@@ -35,7 +35,9 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (arg === "--port") port = Number(process.argv[++i]);
   else args.push(arg);
 }
-if (!args.length) fail("Usage: node serve.mjs [--host] [--port <port>] <folder>...");
+// An empty folder, such as an unset variable in quotes, would serve the
+// current directory.
+if (!args.length || args.includes("")) fail("Usage: node serve.mjs [--host] [--port <port>] <folder>...");
 if (!Number.isInteger(port) || port < 1 || port > 65535) fail("--port takes a port number from 1 to 65535.");
 // Where the viewer is reached from, when that is set for this machine.
 const origin = process.env.ORIGIN?.replace(/\/+$/, "");
@@ -447,8 +449,7 @@ function tailscale() {
 
 // Routes -------------------------------------------------------------------
 
-// /               the homepage, a wall of the artifacts with previews, but
-//                 not with --host
+// /               the homepage, a wall of the artifacts with previews
 // /{name}         an artifact under the toolbar
 // /{name}/_/{path} the artifact's files
 // /{name}.zip     the artifact as a zip
@@ -466,8 +467,7 @@ function route(req, res) {
   }
   const [first, second, ...rest] = segments;
 
-  // Open to the network, the viewer does not list its artifacts.
-  if (segments.length === 1 && first === "") return exposed ? notFound(req, res) : home(req, res);
+  if (segments.length === 1 && first === "") return home(req, res);
   if (segments.length === 1) {
     const artifact = locate(first);
     if (artifact) return show(req, res, artifact);
@@ -514,15 +514,14 @@ function show(req, res, artifact) {
   const { name } = artifact;
   const index = resolve(artifact, ["index.html"]);
   const framed = Boolean(index?.stat.isFile());
-  // Open to the network, the viewer does not list its artifacts.
   const members = artifacts()
     .map(({ name: other }) => `<a href="${artifactUrl(other)}"${other === name ? ' aria-current="true"' : ""}><span>${escapeHtml(other)}</span>${icon("check", 14)}</a>`)
     .join("");
   const frame = `<main class="stage"><iframe class="page" src="${artifactUrl(name)}/_/index.html" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write"></iframe></main>`;
   sendPage(req, res, {
     title: name,
-    bar: `<div class="group">${exposed ? `<span class="crumb">${escapeHtml(name)}</span>` : `<a class="button" href="/" aria-label="All artifacts in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Artifacts in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button>`}</div><div class="group end"><a class="button" href="${artifactUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
-    menus: `${exposed ? "" : `<div id="group" class="menu" popover>${members}</div>`}${moreMenu({ files: !framed })}`,
+    bar: `<div class="group"><a class="button" href="/" aria-label="All artifacts in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Artifacts in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${artifactUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
+    menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu({ files: !framed })}`,
     main: framed ? frame : fileView(artifact),
   });
 }

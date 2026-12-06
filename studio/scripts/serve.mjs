@@ -147,6 +147,7 @@ const TYPES = {
 const ICONS = {
   check: '<path d="M20 6 9 17l-5-5" />',
   chevron: '<path d="m6 9 6 6 6-6" />',
+  terminal: '<path d="m7 11 2-2-2-2" /><path d="M11 13h4" /><rect width="18" height="18" x="3" y="3" rx="2" ry="2" />',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" />',
   search: '<circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />',
   more: '<circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" />',
@@ -194,6 +195,7 @@ const HEAD_SCRIPT = `try {
   const theme = localStorage.getItem("studio-theme");
   if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
   if (localStorage.getItem("studio-view") === "list") document.documentElement.dataset.view = "list";
+  if (localStorage.getItem("studio-terminal") === "hidden") document.documentElement.dataset.terminalHidden = "";
 } catch {}`;
 
 const PAGE_SCRIPT = `addEventListener("blur", () => {
@@ -223,6 +225,23 @@ for (const choice of choices) {
       else localStorage.setItem("studio-" + name, value);
     } catch {}
     check();
+  });
+}
+
+// The terminal folds away and back from the bar, and stays as it was left.
+const toggle = document.querySelector("[data-terminal-toggle]");
+if (toggle) {
+  const show = () => toggle.setAttribute("aria-pressed", String(!("terminalHidden" in root.dataset)));
+  show();
+  toggle.addEventListener("click", () => {
+    const hide = !("terminalHidden" in root.dataset);
+    if (hide) root.dataset.terminalHidden = "";
+    else delete root.dataset.terminalHidden;
+    try {
+      if (hide) localStorage.setItem("studio-terminal", "hidden");
+      else localStorage.removeItem("studio-terminal");
+    } catch {}
+    show();
   });
 }
 
@@ -364,6 +383,15 @@ if (player && timeline) {
   const playhead = document.createElement("div");
   playhead.className = "playhead";
   const finite = (value) => typeof value === "number" && Number.isFinite(value);
+  const clock = (seconds) => seconds < 60 ? +seconds.toFixed(1) + "s" : Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+  const kindOf = (clip) => {
+    const tag = String(clip.tagName ?? "").toLowerCase();
+    if (clip.compositionId || clip.kind === "composition") return "composition";
+    if (tag === "video" || clip.kind === "video") return "video";
+    if (tag === "audio" || clip.kind === "audio") return "audio";
+    if (tag === "img" || clip.kind === "image") return "image";
+    return "text";
+  };
   addEventListener("message", (event) => {
     const data = event.data;
     if (event.source !== player.iframeElement?.contentWindow || data?.source !== "hf-preview" || data.type !== "timeline") return;
@@ -378,46 +406,60 @@ if (player && timeline) {
       return;
     }
     duration = length;
+    // A ruler with about six to ten marks, at a step a person would pick.
+    const ruler = document.createElement("div");
+    ruler.className = "ruler";
+    const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((step) => duration / step <= 10) ?? 1200;
+    for (let at = 0; at < duration; at += step) {
+      const mark = document.createElement("span");
+      mark.style.left = (at / duration) * 100 + "%";
+      mark.textContent = clock(at);
+      ruler.append(mark);
+    }
     const rows = new Map();
     for (const clip of clips) {
       if (!rows.has(clip.track)) rows.set(clip.track, []);
       rows.get(clip.track).push(clip);
     }
+    // The track in front on top, as HyperFrames layers them.
     tracks.replaceChildren(
+      ruler,
       ...[...rows.keys()].sort((a, b) => b - a).map((track) => {
         const row = document.createElement("div");
         row.className = "track";
-        const label = document.createElement("span");
-        label.className = "label";
-        label.textContent = track;
-        const lane = document.createElement("div");
-        lane.className = "lane";
         for (const clip of rows.get(track)) {
           const name = String(clip.id ?? clip.label ?? "");
+          const kind = kindOf(clip);
           const bar = document.createElement("span");
-          bar.className = "clip";
+          bar.className = "clip " + kind;
           bar.style.left = (Math.max(0, clip.start) / duration) * 100 + "%";
           bar.style.width = (Math.max(0, Math.min(clip.duration, duration - clip.start)) / duration) * 100 + "%";
           bar.textContent = name;
-          bar.title = name + "  " + clip.start.toFixed(1) + "–" + (clip.start + clip.duration).toFixed(1) + " s";
-          lane.append(bar);
+          bar.title = name + ", " + kind + ", " + clock(clip.start) + " to " + clock(clip.start + clip.duration);
+          row.append(bar);
         }
-        row.append(label, lane);
         return row;
       }),
       playhead,
     );
     timeline.hidden = false;
   });
-  const at = (seconds) => timeline.style.setProperty("--at", duration ? Math.min(1, Math.max(0, seconds / duration)) : 0);
+  const at = (seconds) => tracks.style.setProperty("--at", duration ? Math.min(1, Math.max(0, seconds / duration)) : 0);
   player.addEventListener("timeupdate", (event) => at(event.detail.currentTime));
-  timeline.addEventListener("click", (event) => {
-    const lane = timeline.querySelector(".lane");
-    if (!lane || !duration) return;
-    const box = lane.getBoundingClientRect();
+  // A click seeks, and a drag scrubs.
+  const seek = (event) => {
+    if (!duration) return;
+    const box = tracks.getBoundingClientRect();
     const seconds = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) * duration;
     player.seek(seconds, { keepPlaying: true });
     at(seconds);
+  };
+  tracks.addEventListener("pointerdown", (event) => {
+    tracks.setPointerCapture(event.pointerId);
+    seek(event);
+  });
+  tracks.addEventListener("pointermove", (event) => {
+    if (tracks.hasPointerCapture(event.pointerId)) seek(event);
   });
 }`;
 
@@ -440,6 +482,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .bar .end { flex: none; }
 .button { all: unset; display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px;
   color: var(--muted); cursor: pointer; }
+.button.labelled { gap: 6px; width: auto; padding: 0 8px 0 6px; font-size: 13px; }
+.button[aria-pressed="true"] { color: var(--text); }
 a.button:hover, button.button:hover, body:has(#more:popover-open) [popovertarget="more"] { background: var(--hover); color: var(--text); }
 .here { cursor: default; }
 .crumb { padding: 0 8px; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
@@ -494,24 +538,34 @@ main { flex: 1; min-height: 0; }
 .frame video, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 44%); }
 .work-pane { display: flex; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--wall); }
-.media { flex: 1; display: grid; place-items: center; min-height: 0; padding: 24px; }
-.media video, .media img { max-width: 100%; max-height: 100%; background: #000; }
+.media { flex: 1; display: flex; min-width: 0; min-height: 0; }
+.media video, .media img { flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.media video { background: #000; }
 .work-pane > .empty { margin: auto; color: var(--muted); }
 .composition { flex: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
 hyperframes-player { display: block; width: 100%; height: 100%; min-height: 0; background: #000; }
-.timeline { --label: 40px; max-height: 40vh; overflow: auto; padding: 10px 12px 12px 0; border-top: 1px solid var(--line); background: Canvas;
-  cursor: pointer; user-select: none; }
-.tracks { position: relative; display: grid; gap: 4px; }
+hyperframes-player:not(:defined) > [slot] { display: none; }
+.timeline { max-height: 40vh; overflow: auto; padding: 0 14px 12px; border-top: 1px solid var(--line); background: Canvas; user-select: none; }
 .timeline[hidden] { display: none; }
-.track { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); align-items: center; height: 26px; }
-.track .label { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; }
-.lane { position: relative; height: 100%; border-radius: 4px; background: var(--wall); }
-.lane .clip { position: absolute; top: 2px; bottom: 2px; overflow: hidden; padding: 0 6px; border-radius: 3px; background: var(--accent); color: #fff;
-  font-size: 11px; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
-.playhead { position: absolute; top: -4px; bottom: -4px; left: calc(var(--label) + (100% - var(--label)) * var(--at, 0)); width: 2px;
-  margin-left: -1px; background: #e5484d; pointer-events: none; }
+.tracks { position: relative; display: grid; gap: 3px; cursor: pointer; touch-action: none; }
+.ruler { position: relative; height: 24px; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.ruler span { position: absolute; bottom: 4px; padding-left: 4px; border-left: 1px solid var(--line); line-height: 1; height: 10px; }
+.track { position: relative; height: 24px; border-radius: 4px; background: var(--wall); }
+.track .clip { position: absolute; top: 2px; bottom: 2px; overflow: hidden; padding: 0 7px; border-radius: 3px; color: #fff; font-size: 11px;
+  font-weight: 500; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.clip.video { background: #2f6fde; }
+.clip.audio { background: #1f9d6a; }
+.clip.image { background: #c97a10; }
+.clip.composition { background: #7c5ce0; }
+.clip.text { background: #5b6b7f; }
+.playhead { position: absolute; top: 6px; bottom: -4px; left: calc(100% * var(--at, 0)); width: 2px; margin-left: -1px; background: #e5484d;
+  pointer-events: none; }
+.playhead::before { content: ""; position: absolute; top: -2px; left: -4px; width: 10px; height: 10px; border-radius: 2px 2px 5px 5px; background: #e5484d; }
 .term { min-width: 0; min-height: 0; padding: 6px 0 0 8px; background: #141414; }
 .term .screen { height: 100%; }
+:root[data-terminal-hidden] .term { display: none; }
+:root[data-terminal-hidden] .studio { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+:root[data-terminal-hidden] .work-pane { border: 0; }
 @media (max-width: 800px) {
   .studio { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
   .work-pane { border-right: 0; border-bottom: 1px solid var(--line); }
@@ -760,7 +814,7 @@ function show(req, res, work) {
   sendPage(req, res, {
     title: name,
     head: `<link rel="stylesheet" href="${XTERM_CSS.href}" integrity="${XTERM_CSS.integrity}" crossorigin="anonymous">`,
-    bar: `<div class="group"><a class="button" href="/" aria-label="All works in ${escapeHtml(folder)}" title="${escapeHtml(served)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Works in ${escapeHtml(served)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${workUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
+    bar: `<div class="group"><a class="button" href="/" aria-label="All works in ${escapeHtml(folder)}" title="${escapeHtml(served)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Works in ${escapeHtml(served)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><button class="button labelled" type="button" data-terminal-toggle aria-pressed="true" title="Show or hide the terminal">${icon("terminal")}<span>Terminal</span></button><a class="button labelled" href="${workUrl(name)}.zip" download title="Download the work as a zip">${icon("download")}<span>Download</span></a>${moreButton()}</div>`,
     menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu()}`,
     main: `<main class="studio"><div class="work-pane">${main}</div><section class="term" data-terminal="${workUrl(name)}/terminal?t=${sign(`terminal.${name}`, FRAME_SECONDS)}" aria-label="Terminal"><div class="screen"></div></section></main>`,
     scripts: [...XTERM_SCRIPTS, ...scripts],
@@ -780,7 +834,7 @@ function centre(work) {
   if (index?.stat.isFile()) {
     if (!isComposition(index.real)) return { main: page("index.html") };
     return {
-      main: `<div class="composition"><hyperframes-player src="${frame}/index.html" sandbox-origin="opaque" src-carries-runtime controls></hyperframes-player><div class="timeline" hidden></div></div>`,
+      main: `<div class="composition"><hyperframes-player src="${frame}/index.html" sandbox-origin="opaque" src-carries-runtime controls>${PLAYER_ICONS}</hyperframes-player><div class="timeline" hidden></div></div>`,
       scripts: [HF_PLAYER],
     };
   }
@@ -796,6 +850,11 @@ function centre(work) {
 // An element with the attribute, in the first 256 KiB, where a composition
 // declares itself; a mention in text is escaped, so it does not count.
 const COMPOSITION = /<[a-z][^>]*\sdata-composition-id\s*=/i;
+
+// Play and pause as video players draw them, for HyperFrames' own glyphs.
+const PLAYER_ICONS =
+  '<svg slot="play-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>' +
+  '<svg slot="pause-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect fill="currentColor" stroke="none" x="6" y="4.5" width="4" height="15" rx="1"/><rect fill="currentColor" stroke="none" x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
 
 function isComposition(file) {
   const head = Buffer.alloc(256 * 1024);

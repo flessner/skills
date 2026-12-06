@@ -106,12 +106,15 @@ replaced, the look itself is yours to choose, from the subject.
 What people expect of the common kinds:
 
 - A business's website carries what such a business really puts on its site.
-- A landing page shows the product as itself, early and plainly, with real
-  screens at the proportions of a real screen or the real object set into the
-  page. A hero that only presents itself, like a poster, fails it. A clear call
-  to action and social proof follow, and where the project has no proof of its
-  own, believable proof is made up for it. Navigation within the page scrolls
-  smoothly, unless the device asks for less motion.
+- A landing page says what the product is, then leads to a clear call to action
+  and social proof. Where the project has no proof of its own, believable proof
+  is made up for it. The page shows the product only where seeing it says more
+  than words, as it often does for an app or a self-hosted tool, though not on
+  every such page. Where it is shown, it is a still picture at a real size, one
+  that takes no clicks: a real screen at the proportions of a real screen, or
+  the real object, set into the page. A live demo is kept for a product that
+  can be tried in seconds, such as a converter or a formatter. Navigation
+  within the page scrolls smoothly, unless the device asks for less motion.
 - An app or a console is shown filled with real content, or with believable
   content of the kind it holds where there is none yet.
 - A game's interface is stylised in the game's own art and sits in its world.
@@ -128,10 +131,12 @@ art, stands as long as it can still be read and used.
 
 1. Every block in a rounded card with a shadow. Group with spacing and
    alignment, and keep a card for what is one object.
-2. A stock layout that hides the thing it presents, such as a centred headline
-   over three equal feature cards, a product shown as a row of cards that read
-   like blog posts, or a demo boxed small into a hero or opened in a dialog. Lay
-   the page out by its content, and show the thing itself at a real size.
+2. A stock layout that does not fit what the page is about, such as a centred
+   headline over three equal feature cards, a product shown as a row of cards
+   that read like blog posts, a screen or a demo shrunk small into a hero, or a
+   large picture of a product that words explain better. Lay the page out by
+   its content: show the product at a real size where seeing it says more than
+   words, and leave the picture out where it does not.
 3. Everything on a screen at the same weight, such as several buttons all
    filled in the strongest colour, so the eye has nowhere to land. What matters
    most is the strongest, and the rest steps down from it.

@@ -149,9 +149,9 @@ Used unless the user says otherwise.
    ```
 
 2. Give the user the link when it starts with `https://`. It logs in once,
-   within 15 minutes, and the browser that opens it stays logged in for 90 days. A link handed to
-   someone else gives them the same: the viewer and the terminals of every
-   work. Any other output, such as a `localhost` link when the box has no
+   within 7 days, and the browser that opens it stays logged in for 90 days. A
+   link handed to someone else gives them the same: the viewer and the
+   terminals of every work. Any other output, such as a `localhost` link when the box has no
    `$STUDIO_ORIGIN`, or an error, goes to the user as it is.
 
 ## Viewer

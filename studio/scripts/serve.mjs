@@ -9,8 +9,8 @@
 // first link. While the port is in use, it waits for it. The folder may not
 // exist yet, and each folder in it is a work, named by its id.
 // Every page needs the cookie that a login link sets. --link prints a link
-// that logs in once within 15 minutes, on $STUDIO_ORIGIN or else localhost,
-// and the cookie lasts 90 days. Both are signed with a secret in
+// that logs in once within 7 days, on $STUDIO_ORIGIN or else localhost, and
+// the cookie lasts 90 days. Both are signed with a secret in
 // ~/.config/studio/secret, so deleting it logs everyone out.
 // A work's page shows one thing, next to a terminal attached to the herdr
 // agent named like it: its index.html, as a HyperFrames composition with its
@@ -31,7 +31,7 @@ if (typeof zlib.crc32 !== "function") {
   fail(`The viewer needs Node 22.2 or newer, this is Node ${process.versions.node}.`);
 }
 
-const LINK_SECONDS = 15 * 60;
+const LINK_SECONDS = 7 * 24 * 60 * 60;
 const SESSION_SECONDS = 90 * 24 * 60 * 60;
 const FRAME_SECONDS = 24 * 60 * 60;
 const USAGE = "Usage: node serve.mjs [--host] --port <port> <folder>\n       node serve.mjs --link [--port <port>]";

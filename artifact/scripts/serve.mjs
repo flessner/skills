@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Serves folders of artifacts under the viewer's toolbar.
 //
-//   node serve.mjs [--host] [--port <port>] <folder>...
+//   node serve.mjs [--host] --port <port> <folder>...
 //
-// It answers on port 20000, or the one given, on localhost and on the
-// machine's Tailscale address, and with --host on every address. $ORIGIN,
-// when set, is its first link. While the port is in use, it waits for it. A
+// It answers on the port given, on localhost and on the machine's Tailscale
+// address, and with --host on every address. $ARTIFACT_ORIGIN, when set, is
+// its first link. While the port is in use, it waits for it. A
 // folder may not exist yet.
 // Each folder in them is an artifact, and a name in more than one is the
 // artifact in the first. Its index.html is shown in a sandboxed frame below
@@ -27,7 +27,7 @@ if (typeof zlib.crc32 !== "function") {
 
 // --host opens the viewer to every device on the network.
 let exposed = false;
-let port = 20000;
+let port;
 const args = [];
 for (let i = 2; i < process.argv.length; i++) {
   const arg = process.argv[i];
@@ -37,10 +37,10 @@ for (let i = 2; i < process.argv.length; i++) {
 }
 // An empty folder, such as an unset variable in quotes, would serve the
 // current directory.
-if (!args.length || args.includes("")) fail("Usage: node serve.mjs [--host] [--port <port>] <folder>...");
+if (!args.length || args.includes("") || port === undefined) fail("Usage: node serve.mjs [--host] --port <port> <folder>...");
 if (!Number.isInteger(port) || port < 1 || port > 65535) fail("--port takes a port number from 1 to 65535.");
 // Where the viewer is reached from, when that is set for this machine.
-const origin = process.env.ORIGIN?.replace(/\/+$/, "");
+const origin = process.env.ARTIFACT_ORIGIN?.replace(/\/+$/, "");
 
 // The folders, in the order given. One that does not exist yet is served
 // from the moment it does.
@@ -418,7 +418,7 @@ function listenOn(server, host) {
   });
 }
 
-// In the order to give them in: $ORIGIN, then the tailnet link, which also
+// In the order to give them in: $ARTIFACT_ORIGIN, then the tailnet link, which also
 // opens on the user's other devices, then localhost.
 function links() {
   const network = Object.values(os.networkInterfaces())

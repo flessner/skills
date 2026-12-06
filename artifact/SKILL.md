@@ -41,18 +41,18 @@ Used unless the user says otherwise.
    folder that does not exist yet is served from the moment it does.
 
    ```bash
-   node <this skill's folder>/scripts/serve.mjs <folder> <further folders>
+   node <this skill's folder>/scripts/serve.mjs --port <port> <folder> <further folders>
    ```
 
-   When the user names a port, add `--port <port>` before the folders. When the
-   user asks for hosting, add `--host`, which opens the viewer to the whole
+   The port is the default one unless the user names another. When the user
+   asks for hosting, add `--host`, which opens the viewer to the whole
    network; without it the viewer answers on Tailscale and localhost. Wait until
    the viewer prints its addresses. If it exits instead, give the user its
    message and stop. When the port is in use, usually by the viewer of another
    session, the viewer waits for it and serves once it is free.
 
 5. Give the user the artifact's link on one address, followed by the artifact's
-   folder name: `$ORIGIN` when it is set, otherwise the machine's Tailscale
+   folder name: `$ARTIFACT_ORIGIN` when it is set, otherwise the machine's Tailscale
    address, otherwise localhost. The viewer prints them in that order. The
    address alone lists every artifact, for when the user asks to see them all.
 

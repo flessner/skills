@@ -1,12 +1,14 @@
 ---
 name: studio
-description: Hand an order to the studio box named in the repository's AGENTS.md, with one herdr session on the box per piece. Load when the user gives the studio an order for videos, reels, documentaries or similar pieces, as in "make 10 reels", or says "studio <work>".
+description: Hand an order to the studio box named in the repository's AGENTS.md, with one herdr session on the box per piece, or get a login link to the box's viewer. Load when the user gives the studio an order for videos, reels, documentaries or similar pieces, as in "make 10 reels", says "studio <work>", or asks for "studio auth" or a link to the studio.
 ---
 
 A studio is a box that makes pieces such as reels, videos and documentaries,
 with herdr and the skills for making them on it. This skill hands the box an
 order: it starts one session there per piece, each in a folder of its own. The
-making is the box's, and this session does none of it.
+making is the box's, and this session does none of it. The box shows its works
+in a viewer, next to the sessions making them, and this skill gets the user a
+link that logs them in to it.
 
 ## Defaults
 
@@ -18,8 +20,8 @@ Used unless the user says otherwise.
 
 ## Steps
 
-1. Settle the order: what the user wants made, and how many pieces, one when
-   they give no number. From here on, the skill runs through without questions.
+1. Pick the action from the user's words: [Auth](#auth) for "studio auth", a
+   login or a link to the studio's viewer, and [Order](#order) otherwise.
 
 2. Find the studio. Its SSH target is the `studio` key in the frontmatter of the
    repository's `AGENTS.md`, as in `studio: root@studio.example.com`. The
@@ -32,7 +34,14 @@ Used unless the user says otherwise.
    awk '{ sub(/\r$/, "") } NR == 1 { if ($0 != "---") exit; next } $0 == "---" { if (t != "") print t; exit } /^studio:/ { t = $0; sub(/^studio:[ \t]*/, "", t); gsub(/^["'\'']|["'\''][ \t]*$|[ \t]+$/, "", t) }' "$(git rev-parse --show-toplevel)/AGENTS.md" 2>/dev/null | grep -xE '[A-Za-z0-9_][A-Za-z0-9._@-]*'
    ```
 
-3. Pick an id for each piece: 12 lowercase letters and digits, starting with a
+3. Follow the action's steps below.
+
+## Order
+
+1. Settle the order: what the user wants made, and how many pieces, one when
+   they give no number. From here on, the order runs through without questions.
+
+2. Pick an id for each piece: 12 lowercase letters and digits, starting with a
    letter so it can name an agent. It names the piece's folder, its workspace
    and its agent on the box alike.
 
@@ -40,7 +49,7 @@ Used unless the user says otherwise.
    for i in $(seq <count>); do echo "$(LC_ALL=C tr -dc a-z </dev/urandom | head -c 1)$(LC_ALL=C tr -dc a-z0-9 </dev/urandom | head -c 11)"; done
    ```
 
-4. Start the sessions in one SSH call, with the target and the ids written in.
+3. Start the sessions in one SSH call, with the target and the ids written in.
    Each piece's folder is `<id>` in the box's `$STUDIO_DIR`, else in
    `/tmp/works`. A box that was stopped wakes up with the connection, so `ssh`
    tries to connect for up to a minute, and the call then waits for its herdr
@@ -71,7 +80,7 @@ Used unless the user says otherwise.
    `ready` and none failed with `agent_not_ready`, tell the user what the call
    printed, and stop.
 
-5. A session that failed with `agent_not_ready` stopped at a question on
+4. A session that failed with `agent_not_ready` stopped at a question on
    startup. Read their panes in one call:
 
    ```bash
@@ -89,7 +98,7 @@ Used unless the user says otherwise.
    Any other question, such as a login, is the user's: tell them what it asks.
    Any other failure is reported as it is.
 
-6. Send the prompt to every session that is `idle`, in one call, with their
+5. Send the prompt to every session that is `idle`, in one call, with their
    ids written in, as `<id> <id>` and as `<all ids>`, and their number as
    `<count>`. The prompt is the
    order in the user's words, made into one piece, as "make a reel" for
@@ -114,7 +123,7 @@ Used unless the user says otherwise.
    For a session that does not end up `working`, read its pane, tell the user
    what it shows, and send nothing twice.
 
-7. Tell the user in this form, with the line on failed pieces left out when
+6. Tell the user in this form, with the line on failed pieces left out when
    none failed:
 
    ```text
@@ -125,3 +134,36 @@ Used unless the user says otherwise.
    ```
 
    End with the command that shows the sessions: `herdr --remote <target>`.
+
+## Auth
+
+1. Get a login link from the studio's viewer, with the target written in. The
+   viewer is this skill's, where `npx skills add -g` puts it on the box, and a
+   box that was stopped wakes up with the connection:
+
+   ```bash
+   ssh -o BatchMode=yes -o ConnectTimeout=10 -o ConnectionAttempts=6 <target> 'node ~/.agents/skills/studio/scripts/serve.mjs --link'
+   ```
+
+2. Give the user the link when it starts with `https://`. It logs in once,
+   within 15 minutes, and the browser that opens it stays logged in for 90 days. A link handed to
+   someone else gives them the same: the viewer and the terminals of every
+   work. Any other output, such as a `localhost` link when the box has no
+   `$STUDIO_ORIGIN`, or an error, goes to the user as it is.
+
+## Viewer
+
+The box runs the viewer, which this skill does not start. It serves the works
+in `$STUDIO_DIR`, each next to a terminal attached to its session, and shows a
+work's `.preview/index.html` when it has one, such as a Remotion bundle built
+with `npx remotion bundle src/index.ts --out-dir .preview`:
+
+```bash
+node <this skill's folder>/scripts/serve.mjs --host --port <port> "${STUDIO_DIR:-/tmp/works}"
+```
+
+`$STUDIO_ORIGIN` is the address it is reached at, which login links lead with,
+and SSH sessions on the box need it too. The viewer runs as the user the
+sessions run as, which `--link` signs with. The terminal needs `script` from
+util-linux and `stty` from coreutils. Deleting `~/.config/studio/secret` logs
+everyone out.

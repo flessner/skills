@@ -315,6 +315,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .button { all: unset; display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px;
   color: var(--muted); cursor: pointer; }
 a.button:hover, button.button:hover, body:has(#more:popover-open) [popovertarget="more"] { background: var(--hover); color: var(--text); }
+.button.labelled { gap: 6px; width: auto; padding: 0 8px 0 6px; font-size: 13px; }
 .here { cursor: default; }
 .crumb { padding: 0 8px; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .title { all: unset; display: flex; align-items: center; gap: 6px; min-width: 0; height: 28px; padding: 0 6px 0 8px; border-radius: 6px;
@@ -580,7 +581,7 @@ function show(req, res, artifact) {
       : `<main class="stage"><iframe class="page" src="${fileUrl(name, index)}" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write"></iframe></main>`;
   sendPage(req, res, {
     title: name,
-    bar: `<div class="group"><a class="button" href="/" aria-label="All artifacts in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Artifacts in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${artifactUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
+    bar: `<div class="group"><a class="button" href="/" aria-label="All artifacts in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Artifacts in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button labelled" href="${artifactUrl(name)}.zip" download title="Download the artifact as a zip">${icon("download")}<span>Download</span></a>${moreButton()}</div>`,
     menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu({ files: !index })}`,
     main,
   });

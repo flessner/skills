@@ -295,7 +295,8 @@ if (find) {
 // so they keep their order.
 const TERMINAL_SCRIPT = `const box = document.querySelector("[data-terminal]");
 if (box && window.Terminal && window.FitAddon) {
-  const url = box.dataset.terminal;
+  const stream = box.dataset.terminal;
+  const url = stream.split("?")[0];
   const term = new Terminal({
     cursorBlink: true, fontSize: 13, scrollback: 5000,
     fontFamily: 'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace',
@@ -321,7 +322,7 @@ if (box && window.Terminal && window.FitAddon) {
     send();
   };
   const bytes = (text) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
-  const source = new EventSource(url + "?cols=" + term.cols + "&rows=" + term.rows);
+  const source = new EventSource(stream + "&cols=" + term.cols + "&rows=" + term.rows);
   // Also after the browser reconnects on its own, with the size it first had.
   source.addEventListener("session", (event) => {
     session = event.data;
@@ -660,7 +661,7 @@ function route(req, res) {
   if (segments.length === 1 && first === "login" && method === "GET") return login(req, res, query);
   if (segments.length > 2 && second.startsWith("~") && method === "GET") {
     const work = verify(`frame.${first}`, second.slice(1)) && locate(first);
-    return work ? file(req, res, work, rest) : notFound(req, res);
+    return work ? file(req, res, work, rest, true) : notFound(req, res);
   }
   if (!verify("session", cookie(req))) {
     return send(req, res, 401, { "Content-Type": TEXT, "Cache-Control": "no-cache" }, "Get a login link with `studio auth`.\n");
@@ -670,7 +671,14 @@ function route(req, res) {
   if (segments.length === 2 && second === "terminal" && work) {
     // Only the viewer's own page may use the terminal, not a work's frame, and
     // only by its scripts, not by an element such as a video pointed at it.
-    if (req.headers["sec-fetch-site"] !== "same-origin" || req.headers["sec-fetch-dest"] !== "empty") {
+    // Opening it takes the key that the work's page holds, which a frame can't
+    // read, and typing takes the terminal's own id. Browsers send the
+    // Sec-Fetch headers only over HTTPS and to localhost, and where they do,
+    // they must agree.
+    const site = req.headers["sec-fetch-site"];
+    const dest = req.headers["sec-fetch-dest"];
+    const keyed = method === "POST" || verify(`terminal.${first}`, query.get("t") ?? "");
+    if (!keyed || (site && site !== "same-origin") || (dest && dest !== "empty")) {
       return send(req, res, 403, { "Content-Type": TEXT }, "Forbidden.");
     }
     if (req.method === "HEAD") return send(req, res, 405, { "Content-Type": TEXT, Allow: "GET, POST" }, "Method not allowed.");
@@ -754,7 +762,7 @@ function show(req, res, work) {
     head: `<link rel="stylesheet" href="${XTERM_CSS.href}" integrity="${XTERM_CSS.integrity}" crossorigin="anonymous">`,
     bar: `<div class="group"><a class="button" href="/" aria-label="All works in ${escapeHtml(folder)}" title="${escapeHtml(served)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Works in ${escapeHtml(served)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${workUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
     menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu()}`,
-    main: `<main class="studio"><div class="work-pane">${main}</div><section class="term" data-terminal="${workUrl(name)}/terminal" aria-label="Terminal"><div class="screen"></div></section></main>`,
+    main: `<main class="studio"><div class="work-pane">${main}</div><section class="term" data-terminal="${workUrl(name)}/terminal?t=${sign(`terminal.${name}`, FRAME_SECONDS)}" aria-label="Terminal"><div class="screen"></div></section></main>`,
     scripts: [...XTERM_SCRIPTS, ...scripts],
   });
 }
@@ -800,10 +808,11 @@ function isComposition(file) {
 }
 
 // Serves a file of the work as it is, sandboxed like the frame. HTML gets
-// STORAGE_SCRIPT first, and FRAME_SCRIPT when the frame loads it, and a
-// composition gets HyperFrames' runtime there too. Markdown the frame loads
-// comes back as a page that renders it. A folder serves its index.html.
-function file(req, res, work, segments) {
+// STORAGE_SCRIPT first. Through the frame's path, which only the frame and
+// the player use, HTML gets FRAME_SCRIPT too, a composition HyperFrames'
+// runtime, and markdown comes back as a page that renders it. A folder serves
+// its index.html.
+function file(req, res, work, segments, framed = false) {
   // The sandboxed frame has an opaque origin, so the work's own fonts, module
   // scripts and fetches are cross-origin requests. Every response here allows
   // them, so a work can see its own 404s and redirects too.
@@ -815,17 +824,16 @@ function file(req, res, work, segments) {
   if (target.stat.isDirectory()) {
     if (!isFolder) return redirect(req, res, `${req.url.split("?", 1)[0]}/`);
     const index = resolve(work, [...segments, "index.html"]);
-    return index?.stat.isFile() ? serveFile(req, res, index) : notFound(req, res);
+    return index?.stat.isFile() ? serveFile(req, res, index, framed) : notFound(req, res);
   }
   if (isFolder || !target.stat.isFile()) return notFound(req, res);
-  serveFile(req, res, target);
+  serveFile(req, res, target, framed);
 }
 
-function serveFile(req, res, { real, stat }) {
-  const markdown = req.headers["sec-fetch-dest"] === "iframe" && /\.(md|markdown)$/i.test(real);
+function serveFile(req, res, { real, stat }, framed) {
+  const markdown = framed && /\.(md|markdown)$/i.test(real);
   const type = markdown ? TYPES.html : typeOf(real);
   const html = type.startsWith("text/html");
-  const framed = html && req.headers["sec-fetch-dest"] === "iframe";
   const headers = {
     "Content-Type": type,
     "Content-Security-Policy": `sandbox ${SANDBOX}; frame-ancestors 'self'`,
@@ -835,7 +843,6 @@ function serveFile(req, res, { real, stat }) {
     "Referrer-Policy": "no-referrer",
     ETag: `"${stat.size}-${Math.trunc(stat.mtimeMs)}${html ? (framed ? "-framed-" : "-page-") + VERSION : ""}"`,
   };
-  if (html || /\.(md|markdown)$/i.test(real)) headers.Vary = "Sec-Fetch-Dest";
   if (req.headers["if-none-match"] === headers.ETag) {
     res.writeHead(304, headers);
     return res.end();

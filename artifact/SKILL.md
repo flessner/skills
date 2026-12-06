@@ -1,17 +1,18 @@
 ---
 name: artifact
-description: Write and edit HTML artifacts, shown by a local viewer. Load when the user asks for an artifact, page or mockup, wants something shown instead of described, such as a diagram, comparison or interface, or works in an artifacts folder.
+description: Write and edit HTML artifacts, shown by a local viewer. Load only when the user asks for an artifact, page or mockup, works on an existing artifact, or another skill's steps call for one.
 ---
 
 An artifact is a folder of files with an `index.html`, kept in an artifacts
 folder and shown by a local viewer. This skill writes or edits one and gives the
-user its link.
+user its link. The viewer shows a folder's `index.mp4` first, then its
+`index.html`, then its `index.md`, and otherwise its files.
 
 ## Defaults
 
 Used unless the user says otherwise.
 
-- Folder: `$ARTIFACT_DIR`, else `/tmp/artifacts/`
+- Folder: `/tmp/artifacts/`
 - `--host`: false
 - `--port`: 20000
 
@@ -32,9 +33,8 @@ Used unless the user says otherwise.
 
 3. Write `index.html`, and load any libraries and fonts it uses from a CDN. Its
    other files go next to it, always referenced by relative paths
-   (`fetch("data.json")`, `<img src="chart.png">`). Keep state in memory,
-   because localStorage, sessionStorage, cookies and IndexedDB throw an error.
-   [Design](#design) holds the one default on how it looks.
+   (`fetch("data.json")`, `<img src="chart.png">`). [Design](#design) holds
+   the one default on how it looks.
 
 4. Start the viewer once per session, in the background, on the default folder
    and on any other folder that holds an artifact this session works on. A
@@ -52,9 +52,9 @@ Used unless the user says otherwise.
    session, the viewer waits for it and serves once it is free.
 
 5. Give the user the artifact's link on one address, followed by the artifact's
-   folder name: `$ARTIFACT_ORIGIN` when it is set, otherwise the machine's Tailscale
-   address, otherwise localhost. The viewer prints them in that order. The
-   address alone lists every artifact, for when the user asks to see them all.
+   folder name: the machine's Tailscale address, otherwise localhost. The viewer
+   prints them in that order. The address alone lists every artifact, for when
+   the user asks to see them all.
 
 ## Design
 

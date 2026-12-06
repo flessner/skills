@@ -1,19 +1,22 @@
 #!/usr/bin/env node
 // Serves folders of artifacts under the viewer's toolbar.
 //
-//   node serve.mjs [--host] --port <port> <folder>...
+//   node serve.mjs [--host] [--password <password>] --port <port> <folder>...
 //
 // It answers on the port given, on localhost and on the machine's Tailscale
-// address, and with --host on every address. $ARTIFACT_ORIGIN, when set, is
-// its first link. While the port is in use, it waits for it. A
-// folder may not exist yet.
+// address, and with --host on every address. While the port is in use, it
+// waits for it. A folder may not exist yet.
 // Each folder in them is an artifact, and a name in more than one is the
-// artifact in the first. Its index.html is shown in a sandboxed frame below
-// the toolbar; a folder without one shows its files.
+// artifact in the first. Its page shows the first it has of index.mp4, as a
+// video, and index.html or index.md, in a frame below the toolbar; a folder
+// with none of them shows its files.
+// With --password, every page asks for it once, and the browser that gives it
+// stays logged in for 90 days. The cookie is signed with the password, so
+// changing it logs everyone out.
 // Built-in modules only, Node 22.2 or newer (for zlib.crc32).
 
 import { execFileSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -25,22 +28,32 @@ if (typeof zlib.crc32 !== "function") {
   fail(`The viewer needs Node 22.2 or newer, this is Node ${process.versions.node}.`);
 }
 
+const USAGE = "Usage: node serve.mjs [--host] [--password <password>] --port <port> <folder>...";
+
 // --host opens the viewer to every device on the network.
 let exposed = false;
 let port;
+let password;
 const args = [];
 for (let i = 2; i < process.argv.length; i++) {
   const arg = process.argv[i];
   if (arg === "--host") exposed = true;
   else if (arg === "--port") port = Number(process.argv[++i]);
+  else if (arg === "--password") password = process.argv[++i] ?? "";
+  // A mistyped option would otherwise be served as a folder, and a mistyped
+  // --password without one.
+  else if (arg.startsWith("-")) fail(USAGE);
   else args.push(arg);
 }
 // An empty folder, such as an unset variable in quotes, would serve the
-// current directory.
-if (!args.length || args.includes("") || port === undefined) fail("Usage: node serve.mjs [--host] --port <port> <folder>...");
+// current directory, and an empty password would let anyone in.
+if (!args.length || args.includes("") || port === undefined) fail(USAGE);
 if (!Number.isInteger(port) || port < 1 || port > 65535) fail("--port takes a port number from 1 to 65535.");
-// Where the viewer is reached from, when that is set for this machine.
-const origin = process.env.ARTIFACT_ORIGIN?.replace(/\/+$/, "");
+if (password === "") fail("--password takes a password that is not empty.");
+const SESSION_SECONDS = 90 * 24 * 60 * 60;
+// Browsers share cookies between the ports of a host, so each viewer has its
+// own name for its cookie.
+const COOKIE = `artifact-${port}`;
 
 // The folders, in the order given. One that does not exist yet is served
 // from the moment it does.
@@ -52,7 +65,7 @@ const served = dirs.map(shown).join(", ");
 const project = dirs.map(repository).find(Boolean);
 const folder = path.basename(project ?? dirs[0]);
 const repo = project ? `${path.basename(path.dirname(project))}/${folder}` : shown(dirs[0]);
-const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
+const SANDBOX = "allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
 const TEXT = "text/plain; charset=utf-8";
 
 // Common file types. Markdown and other text formats are shown as plain text.
@@ -130,20 +143,13 @@ const ICONS = {
   fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',
   fileCode: '<path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" />',
   image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
 };
 
-// Appended to HTML that the frame loads: links that leave the artifact open
-// in a new tab instead of inside the frame.
-const FRAME_SCRIPT = `addEventListener("click", (event) => {
-  const link = event.target instanceof Element && event.target.closest("a[href]");
-  if (!link || link.hasAttribute("target")) return;
-  const url = new URL(link.getAttribute("href"), document.baseURI);
-  if (url.protocol === "javascript:") return;
-  const base = location.pathname.split("/", 3).join("/") + "/";
-  if (url.host !== location.host || url.protocol !== location.protocol || !url.pathname.startsWith(base)) {
-    link.setAttribute("target", "_blank");
-  }
-}, true);`;
+// The viewer's own version, which the pages it makes of markdown change with.
+const VERSION = createHash("sha256").update(fs.readFileSync(import.meta.filename)).digest("base64url").slice(0, 8);
+// Renders markdown in the page that a .md file comes back as.
+const MARKED = { src: "https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js", integrity: "sha384-q0Ed2cIgG59L08dbSZaVh5GSCi24H034ZHkNOQP6BLSNbmwkJR1wgtdzhmCWOcQy" };
 
 // Runs before the page paints, so the saved choices apply without a flash.
 const HEAD_SCRIPT = `try {
@@ -156,6 +162,36 @@ const HEAD_SCRIPT = `try {
 const PAGE_SCRIPT = `addEventListener("blur", () => {
   for (const menu of document.querySelectorAll("[popover]")) menu.hidePopover();
 });
+
+// The frame shares this page's origin, so its clicks are seen here: a link
+// that leaves the artifact opens in a new tab instead of inside the frame.
+// A frame gone to another site can't be watched, and a link that is not a web
+// address, such as mailto:, or that downloads, is left as it is. Until the
+// frame has loaded, a link opens inside it.
+const page = document.querySelector("iframe.page");
+const watch = () => {
+  try {
+    const inner = page.contentWindow;
+    inner.addEventListener("click", (event) => {
+      const link = event.target.closest?.("a[href]");
+      if (!link || link.hasAttribute("target") || link.hasAttribute("download")) return;
+      let url;
+      try {
+        url = new URL(link.getAttribute("href"), inner.document.baseURI);
+      } catch {
+        return;
+      }
+      if (!/^https?:$/.test(url.protocol)) return;
+      const base = inner.location.pathname.split("/", 3).join("/") + "/";
+      if (url.host !== inner.location.host || url.protocol !== inner.location.protocol || !url.pathname.startsWith(base)) {
+        link.setAttribute("target", "_blank");
+      }
+    }, true);
+  } catch {}
+};
+page?.addEventListener("load", watch);
+// It may have loaded before this script ran.
+if (page?.contentDocument?.readyState === "complete" && page.contentWindow.location.href !== "about:blank") watch();
 
 // Choices: theme and files in the ⋯ menu, gallery or list on the homepage.
 // Each is saved in this browser; the defaults are saved as nothing.
@@ -308,6 +344,15 @@ body:has(#group:popover-open) .title svg { transform: rotate(180deg); }
 main { flex: 1; min-height: 0; }
 .stage { display: flex; }
 .page { flex: 1; width: 100%; border: 0; background: Canvas; }
+.video { flex: 1; width: 100%; min-width: 0; min-height: 0; background: #000; object-fit: contain; }
+.login { display: grid; place-items: center; padding: 20px; }
+.login form { display: flex; flex-direction: column; gap: 8px; width: min(280px, 100%); }
+.login input { height: 32px; margin: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--wall); color: var(--text);
+  font: inherit; outline: none; appearance: none; }
+.login input:focus { border-color: var(--muted); }
+.login button { all: unset; height: 32px; border-radius: 6px; background: var(--text); color: var(--wall); font-weight: 500; text-align: center; cursor: pointer; }
+.login button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.login p { margin: 0; color: var(--muted); font-size: 12px; }
 .wall { overflow: auto; padding: 20px; }
 .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 20px 16px; max-width: 1440px; margin: 0 auto;
   padding: 0; list-style: none; }
@@ -316,6 +361,7 @@ main { flex: 1; min-height: 0; }
 .work:has(a:focus-visible) .frame { outline: 2px solid var(--accent); outline-offset: 2px; }
 .frame iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; scale: var(--scale, .2);
   pointer-events: none; background: Canvas; }
+.frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; background: #000; }
 .frame .shapes { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 .placard { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .placard a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); text-decoration: none; font-weight: 500; }
@@ -418,15 +464,15 @@ function listenOn(server, host) {
   });
 }
 
-// In the order to give them in: $ARTIFACT_ORIGIN, then the tailnet link, which also
-// opens on the user's other devices, then localhost.
+// In the order to give them in: the tailnet link, which also opens on the
+// user's other devices, then localhost.
 function links() {
   const network = Object.values(os.networkInterfaces())
     .flat()
     .filter((address) => address.family === "IPv4" && !address.internal && !tailnet?.ips.includes(address.address))
     .map((address) => address.address);
   const hosts = [...(tailnet ? [tailnet.name] : []), "localhost", ...(exposed ? network : [])];
-  return [...(origin ? [`${origin}/`] : []), ...hosts.map((host) => `http://${host}:${port}/`)].map((link) => `- ${link}`).join("\n");
+  return hosts.map((host) => `- http://${host}:${port}/`).join("\n");
 }
 
 // This machine's addresses on its tailnet, as Tailscale itself reports them,
@@ -449,15 +495,24 @@ function tailscale() {
 
 // Routes -------------------------------------------------------------------
 
-// /               the homepage, a wall of the artifacts with previews
-// /{name}         an artifact under the toolbar
+// /                the homepage, a wall of the artifacts with previews
+// /{name}          an artifact under the toolbar
 // /{name}/_/{path} the artifact's files
-// /{name}.zip     the artifact as a zip
+// /{name}.zip      the artifact as a zip
+// /login           with --password, the form that asks for it
+// With --password, every route but /login needs the cookie it sets. The
+// frame shares the viewer's origin, so its own requests carry it too.
 function route(req, res) {
+  const target = req.url.split("?", 1)[0];
+  if (password && target === "/login") {
+    if (req.method === "POST") return login(req, res);
+    if (req.method === "GET" || req.method === "HEAD") return loginPage(req, res, "/");
+    return send(req, res, 405, { "Content-Type": TEXT, Allow: "GET, HEAD, POST" }, "Method not allowed.");
+  }
   if (req.method !== "GET" && req.method !== "HEAD") {
     return send(req, res, 405, { "Content-Type": TEXT, Allow: "GET, HEAD" }, "Method not allowed.");
   }
-  const target = req.url.split("?", 1)[0];
+  if (password && !verify(cookie(req))) return loginPage(req, res, req.url, 401);
   if (!target.startsWith("/")) return notFound(req, res);
   let segments;
   try {
@@ -487,12 +542,14 @@ function home(req, res) {
   const works = all
     .map((artifact) => {
       const { name } = artifact;
-      const index = resolve(artifact, ["index.html"]);
+      const index = indexOf(artifact);
       const count = flatten(contents(artifact)).length;
       // Previews only run scripts: no dialogs, popups or downloads on the homepage.
-      const preview = index?.stat.isFile()
-        ? `<iframe src="${artifactUrl(name)}/_/index.html" sandbox="allow-scripts" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`
-        : `<span class="shapes">${icon("shapes", 24)}</span>`;
+      const preview = !index
+        ? `<span class="shapes">${icon("shapes", 24)}</span>`
+        : index === "index.mp4"
+          ? `<video src="${fileUrl(name, index)}#t=0.1" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>`
+          : `<iframe src="${fileUrl(name, index)}" sandbox="allow-same-origin allow-scripts" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`;
       return `<li class="work" data-name="${escapeHtml(name)}"><div class="frame">${preview}</div><div class="placard"><a href="${artifactUrl(name)}">${escapeHtml(name)}</a><span class="meta">${count} ${count === 1 ? "file" : "files"}</span></div></li>`;
     })
     .join("");
@@ -512,18 +569,27 @@ function home(req, res) {
 
 function show(req, res, artifact) {
   const { name } = artifact;
-  const index = resolve(artifact, ["index.html"]);
-  const framed = Boolean(index?.stat.isFile());
+  const index = indexOf(artifact);
   const members = artifacts()
     .map(({ name: other }) => `<a href="${artifactUrl(other)}"${other === name ? ' aria-current="true"' : ""}><span>${escapeHtml(other)}</span>${icon("check", 14)}</a>`)
     .join("");
-  const frame = `<main class="stage"><iframe class="page" src="${artifactUrl(name)}/_/index.html" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write"></iframe></main>`;
+  const main = !index
+    ? fileView(artifact)
+    : index === "index.mp4"
+      ? `<main class="stage"><video class="video" src="${fileUrl(name, index)}" controls playsinline preload="metadata"></video></main>`
+      : `<main class="stage"><iframe class="page" src="${fileUrl(name, index)}" title="${escapeHtml(name)}" sandbox="${SANDBOX}" allow="fullscreen; clipboard-write"></iframe></main>`;
   sendPage(req, res, {
     title: name,
     bar: `<div class="group"><a class="button" href="/" aria-label="All artifacts in ${escapeHtml(folder)}" title="${escapeHtml(repo)}">${icon("house")}</a><button class="title" type="button" popovertarget="group" title="Artifacts in ${escapeHtml(repo)}"><span>${escapeHtml(name)}</span>${icon("chevron", 14)}</button></div><div class="group end"><a class="button" href="${artifactUrl(name)}.zip" download aria-label="Download" title="Download">${icon("download")}</a>${moreButton()}</div>`,
-    menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu({ files: !framed })}`,
-    main: framed ? frame : fileView(artifact),
+    menus: `<div id="group" class="menu" popover>${members}</div>${moreMenu({ files: !index })}`,
+    main,
   });
+}
+
+// What an artifact's page shows: the first file it has of these, or null for
+// its files.
+function indexOf(artifact) {
+  return ["index.mp4", "index.html", "index.md"].find((name) => resolve(artifact, [name])?.stat.isFile()) ?? null;
 }
 
 function fileView(artifact) {
@@ -552,13 +618,10 @@ function fileView(artifact) {
   return `<main class="files"><div><h1>${escapeHtml(name)}</h1><ul class="tree">${tree(nodes)}</ul><ul class="list">${list}</ul><p class="total"><span>${count}</span><span>${formatSize(total)}</span></p></div></main>`;
 }
 
-// Serves a file of the artifact as it is, sandboxed like the frame. HTML that
-// the frame loads gets FRAME_SCRIPT. A folder serves its index.html.
+// Serves a file of the artifact as it is, sandboxed like the frame, except
+// markdown that a browser opens as a page, which comes back as a page that
+// renders it. A folder serves its index.html.
 function file(req, res, artifact, segments) {
-  // The sandboxed frame has an opaque origin, so the artifact's own fonts,
-  // module scripts and fetches are cross-origin requests. Every response here
-  // allows them, so an artifact can see its own 404s and redirects too.
-  res.setHeader("Access-Control-Allow-Origin", "*");
   const isFolder = segments.at(-1) === "";
   if (isFolder) segments = segments.slice(0, -1);
   const target = resolve(artifact, segments);
@@ -573,26 +636,42 @@ function file(req, res, artifact, segments) {
 }
 
 function serveFile(req, res, { real, stat }) {
-  const type = typeOf(real);
-  const html = type.startsWith("text/html");
-  const framed = html && req.headers["sec-fetch-dest"] === "iframe";
+  // A browser opening a page asks for HTML, and a fetch asks for anything, so
+  // an artifact that fetches its own markdown still gets it raw.
+  const markdown = /\.(md|markdown)$/i.test(real);
+  const rendered = markdown && /\btext\/html\b/i.test(req.headers.accept ?? "");
   const headers = {
-    "Content-Type": type,
+    "Content-Type": rendered ? TYPES.html : typeOf(real),
     "Content-Security-Policy": `sandbox ${SANDBOX}`,
-    "Cache-Control": "no-cache",
+    "Cache-Control": "private, no-cache",
     "X-Content-Type-Options": "nosniff",
-    ETag: `"${stat.size}-${Math.trunc(stat.mtimeMs)}${framed ? "-framed" : ""}"`,
+    ETag: `"${stat.size}-${Math.trunc(stat.mtimeMs)}${rendered ? `-page-${VERSION}` : ""}"`,
   };
-  if (html) headers.Vary = "Sec-Fetch-Dest";
+  if (markdown) headers.Vary = "Accept";
   if (req.headers["if-none-match"] === headers.ETag) {
     res.writeHead(304, headers);
     return res.end();
   }
-  if (framed) {
-    const body = Buffer.concat([fs.readFileSync(real), Buffer.from(`\n<script>${FRAME_SCRIPT}</script>\n`)]);
-    return send(req, res, 200, headers, body);
-  }
-  stream(req, res, real, { ...headers, "Content-Length": stat.size });
+  if (rendered) return send(req, res, 200, headers, markdownPage(fs.readFileSync(real, "utf8")));
+  stream(req, res, real, stat.size, headers);
+}
+
+// Markdown as a page. Raw HTML in it renders too, as it would in an
+// artifact's own page.
+function markdownPage(text) {
+  const source = JSON.stringify(text).replace(/</g, "\\u003c");
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root { color-scheme: light dark; } body { margin: 0; background: Canvas; font: 16px/1.6 system-ui, sans-serif; }
+main { max-width: 68ch; margin: 0 auto; padding: 32px 24px 64px; } h1, h2, h3 { line-height: 1.25; } img { max-width: 100%; }
+blockquote { margin: 0; padding-left: 1em; border-left: 3px solid color-mix(in srgb, CanvasText 25%, transparent); }
+pre { overflow: auto; } table { border-collapse: collapse; } td, th { padding: 4px 8px; border: 1px solid color-mix(in srgb, CanvasText 20%, transparent); }</style>
+<script src="${MARKED.src}" integrity="${MARKED.integrity}" crossorigin="anonymous"></script>
+</head><body><main></main>
+<script>const main = document.querySelector("main");
+if (typeof marked === "undefined") main.append(Object.assign(document.createElement("pre"), { textContent: ${source} }));
+else main.innerHTML = marked.parse(${source});</script>
+</body></html>`;
 }
 
 // The artifact's folder as a zip, built for each request and sent file by
@@ -601,7 +680,7 @@ function download(req, res, artifact) {
   const { name } = artifact;
   const files = flatten(contents(artifact)).map((file) => ({ ...file, entry: Buffer.from(`${name}/${file.path}`) }));
   // Without ZIP64, a zip holds at most 65535 entries and 4 GiB.
-  const size = files.reduce((sum, file) => sum + 30 + 46 + 2 * file.entry.length + file.size, 22);
+  const size = files.reduce((sum, file) => sum + 30 + 16 + 46 + 2 * file.entry.length + file.size, 22);
   if (files.length > 0xffff || size > 0xffffffff) {
     return send(req, res, 413, { "Content-Type": TEXT }, "This artifact is too large to zip.");
   }
@@ -610,55 +689,68 @@ function download(req, res, artifact) {
   res.writeHead(200, {
     "Content-Type": "application/zip",
     "Content-Disposition": `attachment; filename="${ascii}.zip"; filename*=UTF-8''${utf8}.zip`,
-    "Cache-Control": "no-cache",
+    "Cache-Control": "private, no-cache",
   });
   if (req.method === "HEAD") return res.end();
   pipeline(Readable.from(zip(name, files)), res, () => {});
 }
 
+// Each file is streamed, as an artifact's videos can be larger than memory,
+// so its checksum and size are only known after it: they follow it in a data
+// descriptor (flag bit 3), and the central directory repeats them.
 async function* zip(name, files) {
   const central = [];
   let offset = 0;
   for (const file of files) {
-    const data = await fs.promises.readFile(file.full);
     const { entry } = file;
-    const crc = zlib.crc32(data);
     const [time, date] = dosTime(file.mtime);
 
     const header = Buffer.alloc(30);
     header.writeUInt32LE(0x04034b50, 0); // local file header
     header.writeUInt16LE(20, 4); // version needed: 2.0
-    header.writeUInt16LE(0x0800, 6); // flags: UTF-8 name
+    header.writeUInt16LE(0x0808, 6); // flags: UTF-8 name, data descriptor
     header.writeUInt16LE(0, 8); // method: stored
     header.writeUInt16LE(time, 10);
     header.writeUInt16LE(date, 12);
-    header.writeUInt32LE(crc, 14);
-    header.writeUInt32LE(data.length, 18); // compressed size
-    header.writeUInt32LE(data.length, 22); // size
+    // Checksum and sizes stay 0 here, as the data descriptor holds them.
     header.writeUInt16LE(entry.length, 26);
     header.writeUInt16LE(0, 28); // extra field length
     yield header;
     yield entry;
-    yield data;
+
+    let crc = 0;
+    let size = 0;
+    for await (const chunk of fs.createReadStream(file.full)) {
+      crc = zlib.crc32(chunk, crc);
+      size += chunk.length;
+      yield chunk;
+    }
+
+    const descriptor = Buffer.alloc(16);
+    descriptor.writeUInt32LE(0x08074b50, 0); // data descriptor
+    descriptor.writeUInt32LE(crc, 4);
+    descriptor.writeUInt32LE(size, 8); // compressed size
+    descriptor.writeUInt32LE(size, 12); // size
+    yield descriptor;
 
     const record = Buffer.alloc(46);
     record.writeUInt32LE(0x02014b50, 0); // central directory header
     record.writeUInt16LE(0x0314, 4); // made by: Unix, 2.0
     record.writeUInt16LE(20, 6);
-    record.writeUInt16LE(0x0800, 8);
+    record.writeUInt16LE(0x0808, 8);
     record.writeUInt16LE(0, 10);
     record.writeUInt16LE(time, 12);
     record.writeUInt16LE(date, 14);
     record.writeUInt32LE(crc, 16);
-    record.writeUInt32LE(data.length, 20);
-    record.writeUInt32LE(data.length, 24);
+    record.writeUInt32LE(size, 20);
+    record.writeUInt32LE(size, 24);
     record.writeUInt16LE(entry.length, 28);
     // Extra field, comment, disk number and internal attributes stay 0.
     record.writeUInt32LE((0o100644 << 16) >>> 0, 38); // external attributes: a regular file, rw-r--r--
     record.writeUInt32LE(offset, 42);
     central.push(record, entry);
 
-    offset += header.length + entry.length + data.length;
+    offset += header.length + entry.length + size + descriptor.length;
   }
   const directory = Buffer.concat(central);
   const end = Buffer.alloc(22);
@@ -670,19 +762,46 @@ async function* zip(name, files) {
   yield Buffer.concat([directory, end]);
 }
 
-// pipeline closes the file when the client goes away mid-download.
-function stream(req, res, file, headers) {
-  res.writeHead(200, headers);
-  if (req.method === "HEAD") return res.end();
-  pipeline(fs.createReadStream(file), res, () => {});
+// Sends the file, or the part of it a Range header asks for, which a video
+// needs to seek and Safari needs to play at all. pipeline closes the file
+
+// Sends the file, or the part of it a Range header asks for, which a video
+// needs to seek and Safari needs to play at all. pipeline closes the file
+// when the client goes away mid-download.
+function stream(req, res, file, size, headers) {
+  headers = { ...headers, "Accept-Ranges": "bytes" };
+  // A range of a file that changed since, by If-Range, or that makes no sense,
+  // gets the whole file.
+  const current = !req.headers["if-range"] || req.headers["if-range"] === headers.ETag;
+  const range = req.method === "GET" && current ? /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "") : null;
+  let start = 0;
+  let end = size - 1;
+  const suffix = range && range[1] === "" && range[2] !== "";
+  const valid = range && (suffix || (range[1] !== "" && (range[2] === "" || Number(range[2]) >= Number(range[1]))));
+  if (valid) {
+    if (suffix) start = Math.max(0, size - Number(range[2]));
+    else {
+      start = Number(range[1]);
+      if (range[2]) end = Math.min(Number(range[2]), size - 1);
+    }
+    if (start >= size || (suffix && Number(range[2]) === 0)) {
+      res.writeHead(416, { ...headers, "Content-Range": `bytes */${size}`, "Content-Length": 0 });
+      return res.end();
+    }
+    res.writeHead(206, { ...headers, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": end - start + 1 });
+  } else {
+    res.writeHead(200, { ...headers, "Content-Length": size });
+  }
+  if (req.method === "HEAD" || size === 0) return res.end();
+  pipeline(fs.createReadStream(file, { start, end }), res, () => {});
 }
 
 // Artifacts and their files ------------------------------------------------
 
-// An artifact is a folder directly in one of the served folders, and a name
-// in more than one is the artifact in the first. Hidden folders and symlinks
-// are not artifacts. Each is { name, dir, base }: its folder, and the real
-// path of the served folder that holds it.
+// An artifact is a folder directly in one of the served folders, newest
+// first, and a name in more than one is the artifact in the first. Hidden
+// folders and symlinks are not artifacts. Each is { name, dir, base, mtime }:
+// its folder, and the real path of the served folder that holds it.
 function artifacts() {
   const found = new Map();
   for (const dir of dirs) {
@@ -695,10 +814,15 @@ function artifacts() {
     }
     for (const entry of entries) {
       if (!entry.isDirectory() || !isArtifactName(entry.name) || found.has(entry.name)) continue;
-      found.set(entry.name, { name: entry.name, dir: path.join(dir, entry.name), base: real });
+      const folder = path.join(dir, entry.name);
+      try {
+        found.set(entry.name, { name: entry.name, dir: folder, base: real, mtime: fs.statSync(folder).mtimeMs });
+      } catch {
+        // Deleted since the folder was read.
+      }
     }
   }
-  return [...found.values()].sort((a, b) => byName(a.name, b.name));
+  return [...found.values()].sort((a, b) => b.mtime - a.mtime || byName(a.name, b.name));
 }
 
 function locate(name) {
@@ -722,7 +846,7 @@ function resolve(artifact, segments) {
   if (!segments.every((segment) => isSegment(segment) && !segment.startsWith("."))) return null;
   try {
     const real = fs.realpathSync(path.join(artifact.dir, ...segments));
-    if (!real.startsWith(artifact.base + path.sep)) return null;
+    if (!within(real, artifact.base)) return null;
     return { real, stat: fs.statSync(real) };
   } catch {
     return null;
@@ -763,10 +887,16 @@ function walk(dir, base, prefix = "") {
   return [...folders, ...files];
 }
 
+// Where a symlink leads is held to what its name would be: inside base, and
+// not hidden.
+function within(real, base) {
+  return real.startsWith(base + path.sep) && path.relative(base, real).split(path.sep).every((segment) => !segment.startsWith("."));
+}
+
 function linksToFile(link, base) {
   try {
     const real = fs.realpathSync(link);
-    return real.startsWith(base + path.sep) && fs.statSync(real).isFile();
+    return within(real, base) && fs.statSync(real).isFile();
   } catch {
     return false;
   }
@@ -796,9 +926,78 @@ function fileIcon(name) {
   return "file";
 }
 
+// Login --------------------------------------------------------------------
+
+// The form, which goes on to next once the password is right. A wrong one is
+// answered after a second, which slows guessing it.
+function loginPage(req, res, next, status = 200, wrong = false) {
+  if (status === 200 && verify(cookie(req))) return redirect(req, res, "/");
+  sendPage(req, res, {
+    title: "Password",
+    status,
+    form: true,
+    bar: `<div class="group"><span class="button here">${icon("lock")}</span><span class="crumb">Password</span></div>`,
+    main: `<main class="login"><form method="post" action="/login"><input type="hidden" name="next" value="${escapeHtml(next)}"><input type="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required autofocus>${wrong ? "<p>That password is wrong.</p>" : ""}<button type="submit">Open</button></form></main>`,
+  });
+}
+
+function login(req, res) {
+  const chunks = [];
+  let length = 0;
+  req.on("data", (chunk) => {
+    length += chunk.length;
+    if (length > 4096) req.destroy();
+    else chunks.push(chunk);
+  });
+  req.on("end", () => {
+    const form = new URLSearchParams(Buffer.concat(chunks).toString());
+    // Only a path on this viewer: not //host or /\host, which browsers take
+    // for another site, and nothing but printable ASCII, as browsers drop tabs
+    // and newlines from a URL and Node refuses them in a header.
+    const next = /^\/(?![/\\])[\x21-\x7e]*$/.test(form.get("next") ?? "") ? form.get("next") : "/";
+    const digest = (text) => createHash("sha256").update(text).digest();
+    if (!timingSafeEqual(digest(form.get("password") ?? ""), digest(password))) {
+      return setTimeout(() => loginPage(req, res, next, 401, true), 1000);
+    }
+    // Lax, as only the viewer's own pages need it, and Secure over HTTPS,
+    // where a browser would otherwise drop it on a plain-HTTP address.
+    const expiry = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
+    const secure = req.socket.encrypted || req.headers["x-forwarded-proto"] === "https";
+    res.writeHead(303, {
+      Location: next,
+      "Set-Cookie": `${COOKIE}=${expiry}.${signature(expiry)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_SECONDS}${secure ? "; Secure" : ""}`,
+      "Cache-Control": "no-store",
+      "Content-Length": 0,
+    });
+    res.end();
+  });
+}
+
+// The cookie is {expiry}.{signature}, the signature an HMAC over its expiry
+// with the password as the key.
+function verify(token) {
+  const [expiry, given] = token.split(".");
+  if (!/^\d+$/.test(expiry ?? "") || Number(expiry) < Date.now() / 1000 || !given) return false;
+  const expected = Buffer.from(signature(expiry));
+  const actual = Buffer.from(given);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+function signature(expiry) {
+  return createHmac("sha256", password).update(`session.${expiry}`).digest("base64url");
+}
+
+function cookie(req) {
+  for (const part of (req.headers.cookie ?? "").split(";")) {
+    const [key, ...value] = part.trim().split("=");
+    if (key === COOKIE) return value.join("=");
+  }
+  return "";
+}
+
 // Markup -------------------------------------------------------------------
 
-function sendPage(req, res, { title, bar, menus, main }) {
+function sendPage(req, res, { title, bar, menus = "", main, status = 200, form = false }) {
   const nonce = randomBytes(16).toString("base64");
   const html = `<!doctype html>
 <html lang="en">
@@ -819,10 +1018,10 @@ ${main}
 </body>
 </html>
 `;
-  send(req, res, 200, {
+  send(req, res, status, {
     "Content-Type": "text/html; charset=utf-8",
-    "Cache-Control": "no-cache",
-    "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; frame-src 'self'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'`,
+    "Cache-Control": "private, no-cache",
+    "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; frame-src 'self'; media-src 'self'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action ${form ? "'self'" : "'none'"}`,
   }, html);
 }
 
@@ -852,7 +1051,7 @@ function send(req, res, status, headers, body) {
 }
 
 function notFound(req, res) {
-  send(req, res, 404, { "Content-Type": TEXT, "Cache-Control": "no-cache" }, "Not found.");
+  send(req, res, 404, { "Content-Type": TEXT, "Cache-Control": "private, no-cache" }, "Not found.");
 }
 
 // Temporary and uncached, since a folder can become a file and back. The
@@ -861,7 +1060,7 @@ function redirect(req, res, location) {
   const query = req.url.indexOf("?");
   res.writeHead(302, {
     Location: location + (query < 0 ? "" : req.url.slice(query)),
-    "Cache-Control": "no-cache",
+    "Cache-Control": "private, no-cache",
     "Content-Length": 0,
   });
   res.end();

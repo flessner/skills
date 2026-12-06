@@ -16,7 +16,6 @@ npx skills add flessner/skills -g
 - `sketch`: interview the user in short rounds of questions on what the work is
   and its costly decisions, and sketch the design to build from.
 - `studio`: hand an order such as "make 10 reels" to the studio box named in
-  the repository's `AGENTS.md`, with one herdr session there per piece, and
-  log in to the box's viewer, which shows each work next to its session.
+  the repository's `AGENTS.md`, with one herdr session there per piece.
 - `worktree`: start a new worktree with an agent session in it, land its work on
   `main`, or delete it, in herdr.

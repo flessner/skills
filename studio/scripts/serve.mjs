@@ -373,13 +373,27 @@ if (box && window.Terminal && window.FitAddon) {
 // runtime tells its player the clips, and as the player's frame sits in this
 // page, the message comes here too. It runs in a script and a block of its
 // own, so the terminal's troubles and names stay out of its way.
-const TIMELINE_SCRIPT = `const player = document.querySelector("hyperframes-player");
+const TIMELINE_SCRIPT = `const player = document.querySelector("hyperframes-player:not([type])");
 const timeline = document.querySelector(".timeline");
 if (player && timeline) {
   let duration = 0;
+  let clips = [];
+  // Pixels a second: not stretched to the pane, zoomed with the buttons, or
+  // with Ctrl or ⌘ and the wheel, around the pointer.
+  let scale = 100;
+  const button = (label, title) => Object.assign(document.createElement("button"), { type: "button", textContent: label, title });
+  const zoomOut = button("−", "Zoom out");
+  const zoomIn = button("+", "Zoom in");
+  const fitAll = button("Fit", "Fit the whole timeline");
+  const bar = document.createElement("div");
+  bar.className = "zoom";
+  bar.append(zoomOut, zoomIn, fitAll);
+  const scroller = document.createElement("div");
+  scroller.className = "scroller";
   const tracks = document.createElement("div");
   tracks.className = "tracks";
-  timeline.append(tracks);
+  scroller.append(tracks);
+  timeline.append(bar, scroller);
   const playhead = document.createElement("div");
   playhead.className = "playhead";
   const finite = (value) => typeof value === "number" && Number.isFinite(value);
@@ -392,24 +406,11 @@ if (player && timeline) {
     if (tag === "img" || clip.kind === "image") return "image";
     return "text";
   };
-  addEventListener("message", (event) => {
-    const data = event.data;
-    if (event.source !== player.iframeElement?.contentWindow || data?.source !== "hf-preview" || data.type !== "timeline") return;
-    const length = Number(data.durationSeconds);
-    const clips = (Array.isArray(data.clips) ? data.clips.slice(0, 500) : []).filter(
-      (clip) =>
-        clip && finite(clip.start) && finite(clip.duration) && clip.duration > 0 && finite(clip.track) &&
-        (Array.isArray(clip.compositionAncestors) ? clip.compositionAncestors.length : 0) <= 1,
-    );
-    if (!(length > 0) || !clips.length) {
-      timeline.hidden = true;
-      return;
-    }
-    duration = length;
-    // A ruler with about six to ten marks, at a step a person would pick.
+  const draw = () => {
+    tracks.style.width = duration * scale + "px";
     const ruler = document.createElement("div");
     ruler.className = "ruler";
-    const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((step) => duration / step <= 10) ?? 1200;
+    const step = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((step) => step * scale >= 64) ?? 1200;
     for (let at = 0; at < duration; at += step) {
       const mark = document.createElement("span");
       mark.style.left = (at / duration) * 100 + "%";
@@ -442,9 +443,47 @@ if (player && timeline) {
       }),
       playhead,
     );
-    timeline.hidden = false;
+  };
+  const zoom = (factor, anchor = scroller.clientWidth / 2) => {
+    if (!duration) return;
+    const seconds = (scroller.scrollLeft + anchor) / scale;
+    scale = Math.min(2000, Math.max(scroller.clientWidth / duration / 4, scale * factor));
+    draw();
+    scroller.scrollLeft = seconds * scale - anchor;
+  };
+  zoomOut.addEventListener("click", () => zoom(1 / 1.5));
+  zoomIn.addEventListener("click", () => zoom(1.5));
+  fitAll.addEventListener("click", () => {
+    if (!duration) return;
+    scale = scroller.clientWidth / duration;
+    draw();
   });
-  const at = (seconds) => tracks.style.setProperty("--at", duration ? Math.min(1, Math.max(0, seconds / duration)) : 0);
+  scroller.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    zoom(Math.exp(-event.deltaY / 300), event.clientX - scroller.getBoundingClientRect().left);
+  }, { passive: false });
+  addEventListener("message", (event) => {
+    const data = event.data;
+    if (event.source !== player.iframeElement?.contentWindow || data?.source !== "hf-preview" || data.type !== "timeline") return;
+    const length = Number(data.durationSeconds);
+    clips = (Array.isArray(data.clips) ? data.clips.slice(0, 500) : []).filter(
+      (clip) =>
+        clip && finite(clip.start) && finite(clip.duration) && clip.duration > 0 && finite(clip.track) &&
+        (Array.isArray(clip.compositionAncestors) ? clip.compositionAncestors.length : 0) <= 1,
+    );
+    duration = length > 0 ? length : 0;
+    timeline.classList.toggle("empty", !duration || !clips.length);
+    draw();
+  });
+  // The playhead follows the player, and the view follows a playhead that
+  // runs out of it.
+  const at = (seconds) => {
+    const share = duration ? Math.min(1, Math.max(0, seconds / duration)) : 0;
+    tracks.style.setProperty("--at", share);
+    const x = share * duration * scale;
+    if (x < scroller.scrollLeft || x > scroller.scrollLeft + scroller.clientWidth - 16) scroller.scrollLeft = x - 40;
+  };
   player.addEventListener("timeupdate", (event) => at(event.detail.currentTime));
   // A click seeks, and a drag scrubs.
   const seek = (event) => {
@@ -538,29 +577,32 @@ main { flex: 1; min-height: 0; }
 .frame video, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 44%); }
 .work-pane { display: flex; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--wall); }
-.media { flex: 1; display: flex; min-width: 0; min-height: 0; }
-.media video, .media img { flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
-.media video { background: #000; }
+.media { flex: 1; display: flex; min-width: 0; min-height: 0; background: #000; }
+.media img, .media hyperframes-player { flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
 .work-pane > .empty { margin: auto; color: var(--muted); }
-.composition { flex: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.composition { flex: 1; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; min-height: 0; }
 hyperframes-player { display: block; width: 100%; height: 100%; min-height: 0; background: #000; }
 hyperframes-player:not(:defined) > [slot] { display: none; }
-.timeline { max-height: 40vh; overflow: auto; padding: 0 14px 12px; border-top: 1px solid var(--line); background: Canvas; user-select: none; }
-.timeline[hidden] { display: none; }
-.tracks { position: relative; display: grid; gap: 3px; cursor: pointer; touch-action: none; }
-.ruler { position: relative; height: 24px; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
-.ruler span { position: absolute; bottom: 4px; padding-left: 4px; border-left: 1px solid var(--line); line-height: 1; height: 10px; }
-.track { position: relative; height: 24px; border-radius: 4px; background: var(--wall); }
-.track .clip { position: absolute; top: 2px; bottom: 2px; overflow: hidden; padding: 0 7px; border-radius: 3px; color: #fff; font-size: 11px;
-  font-weight: 500; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.timeline { display: flex; flex-direction: column; min-width: 0; height: 168px; border-top: 1px solid var(--line); background: Canvas; user-select: none; }
+.timeline.empty .scroller { visibility: hidden; }
+.zoom { flex: none; display: flex; justify-content: flex-end; gap: 1px; padding: 4px 8px 0; }
+.zoom button { all: unset; min-width: 22px; height: 20px; padding: 0 6px; color: var(--muted); font-size: 12px; text-align: center; cursor: pointer; }
+.zoom button:hover { background: var(--hover); color: var(--text); }
+.scroller { flex: 1; min-height: 0; overflow: auto; padding: 0 14px 10px; }
+.tracks { position: relative; display: grid; align-content: start; gap: 2px; min-height: 100%; cursor: pointer; touch-action: none; }
+.ruler { position: relative; height: 22px; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.ruler span { position: absolute; bottom: 4px; height: 10px; padding-left: 4px; border-left: 1px solid var(--line); line-height: 1; white-space: nowrap; }
+.track { position: relative; height: 24px; background: var(--wall); }
+.track .clip { position: absolute; top: 1px; bottom: 1px; overflow: hidden; padding: 0 7px; color: #fff; font-size: 11px; font-weight: 500;
+  line-height: 22px; text-overflow: ellipsis; white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18); }
 .clip.video { background: #2f6fde; }
 .clip.audio { background: #1f9d6a; }
 .clip.image { background: #c97a10; }
 .clip.composition { background: #7c5ce0; }
 .clip.text { background: #5b6b7f; }
-.playhead { position: absolute; top: 6px; bottom: -4px; left: calc(100% * var(--at, 0)); width: 2px; margin-left: -1px; background: #e5484d;
-  pointer-events: none; }
-.playhead::before { content: ""; position: absolute; top: -2px; left: -4px; width: 10px; height: 10px; border-radius: 2px 2px 5px 5px; background: #e5484d; }
+.playhead { position: absolute; top: 8px; bottom: 0; left: calc(100% * var(--at, 0)); width: 1px; background: #e5484d; pointer-events: none; }
+.playhead::before { content: ""; position: absolute; top: -8px; left: -5px; width: 11px; height: 12px; background: #e5484d;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
 .term { min-width: 0; min-height: 0; padding: 6px 0 0 8px; background: #141414; }
 .term .screen { height: 100%; }
 :root[data-terminal-hidden] .term { display: none; }
@@ -594,6 +636,7 @@ const servers = hosts.map(() =>
 );
 
 start();
+loadMarked();
 
 // Ends every terminal before the viewer stops, so no attach is left behind.
 for (const signal of ["SIGINT", "SIGTERM"]) {
@@ -612,6 +655,22 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
 // While the port is in use, usually by the viewer of another session, tries
 // again every second, and serves from here once it is free.
 let waiting = false;
+// marked, fetched once and checked against its pin, goes into each script's
+// page itself, so the frame renders it at once instead of fetching it first.
+// Its one "<!--", in a regular expression, is written so the page's parser
+// can't take it for a comment. Until it is here, or if it never comes, the
+// page loads it from the CDN.
+let markedCode = null;
+
+async function loadMarked() {
+  try {
+    const response = await fetch(MARKED.src);
+    const code = Buffer.from(await response.arrayBuffer());
+    if (!response.ok || `sha384-${createHash("sha384").update(code).digest("base64")}` !== MARKED.integrity) return;
+    markedCode = code.toString("utf8").replaceAll("<!--", "<\\!--").replaceAll("</script", "<\\/script");
+  } catch {}
+}
+
 async function start() {
   try {
     await listen();
@@ -823,7 +882,8 @@ function show(req, res, work) {
 
 // The one thing a work's page shows, the first the work has: its index.html,
 // in HyperFrames' player when it is a composition and as a page otherwise,
-// its index.md, rendered, or else its newest video or image, as on its tile. The frame
+// its index.md, rendered, or else its newest video or image, as on its tile,
+// a video in the same player as a composition. The frame
 // and the player load the work through its signed path.
 function centre(work) {
   const { name } = work;
@@ -834,7 +894,7 @@ function centre(work) {
   if (index?.stat.isFile()) {
     if (!isComposition(index.real)) return { main: page("index.html") };
     return {
-      main: `<div class="composition"><hyperframes-player src="${frame}/index.html" sandbox-origin="opaque" src-carries-runtime controls>${PLAYER_ICONS}</hyperframes-player><div class="timeline" hidden></div></div>`,
+      main: `<div class="composition"><hyperframes-player src="${frame}/index.html" sandbox-origin="opaque" src-carries-runtime controls>${PLAYER_ICONS}</hyperframes-player><div class="timeline"></div></div>`,
       scripts: [HF_PLAYER],
     };
   }
@@ -842,9 +902,11 @@ function centre(work) {
   const media = newest(flatten(contents(work)).filter((file) => /^(video|image)\//.test(typeOf(file.name))));
   if (!media) return { main: `<p class="empty">Nothing here yet.</p>` };
   const url = fileUrl(name, media.path);
-  return {
-    main: `<div class="media">${typeOf(media.name).startsWith("video/") ? `<video src="${url}" controls playsinline preload="metadata"></video>` : `<img src="${url}" alt="${escapeHtml(media.name)}">`}</div>`,
-  };
+  const type = typeOf(media.name);
+  if (type.startsWith("video/")) {
+    return { main: `<div class="media"><hyperframes-player type="${type}" src="${url}" controls>${PLAYER_ICONS}</hyperframes-player></div>`, scripts: [HF_PLAYER] };
+  }
+  return { main: `<div class="media"><img src="${url}" alt="${escapeHtml(media.name)}"></div>` };
 }
 
 // An element with the attribute, in the first 256 KiB, where a composition
@@ -930,7 +992,7 @@ function markdownPage(text) {
 main { max-width: 68ch; margin: 0 auto; padding: 32px 24px 64px; } h1, h2, h3 { line-height: 1.25; } img { max-width: 100%; }
 blockquote { margin: 0; padding-left: 1em; border-left: 3px solid color-mix(in srgb, CanvasText 25%, transparent); }
 pre { overflow: auto; } table { border-collapse: collapse; } td, th { padding: 4px 8px; border: 1px solid color-mix(in srgb, CanvasText 20%, transparent); }</style>
-<script src="${MARKED.src}" integrity="${MARKED.integrity}" crossorigin="anonymous"></script>
+${markedCode ? `<script>${markedCode}</script>` : `<script src="${MARKED.src}" integrity="${MARKED.integrity}" crossorigin="anonymous"></script>`}
 </head><body><main></main>
 <script>const main = document.querySelector("main");
 if (typeof marked === "undefined") main.append(Object.assign(document.createElement("pre"), { textContent: ${source} }));

@@ -12,7 +12,7 @@ worktree <work>                      worktree new, with a name picked from the w
 worktree new <name> [<work>]         a new worktree with a session in it
 worktree list
 workspace <name> [<work>]            workspace new
-workspace new <name|folder> [<work>] a new workspace with a session in it
+workspace new <name> [<work>]        a new workspace with a session in it
 workspace list
 remote [<box>] <command>             a command above, or any other, run on a box
 ```
@@ -71,82 +71,79 @@ The names follow from the name:
 | --------- | --------------------- |
 | Branch    | `worktree-<name>`     |
 | Workspace | `<repository>/<name>` |
-| Agent     | `<repository>-<name>` |
 
-`<repository>` is `$repo` below. An agent's name starts with a letter and stays
-within 32 characters: where the repository's name breaks that, set `repo` to a
-short form that fits.
+`<repository>` is `$repo` below. The agent has no name: it is reached by its
+pane, which the call prints.
 
 1. Commit this session's uncommitted work where it belongs to the work that
    moves and commits cleanly.
 
-2. Create the worktree. With a session, it starts the agent too, and runs in the
-   background, so the agent comes up while its prompt is written; without one,
-   leave out the `herdr agent` lines. With several pieces, each call starts once
-   the one before has printed its `workspace` line. The session runs the
-   harness, model and effort of [Defaults](#defaults), which the command holds.
-   For another harness, `herdr agent start --help` lists the kinds, and its
-   flags go after `--`.
+2. Create the worktree. With a session, it starts the agent too, which comes up
+   in its pane while its prompt is written; without one, leave out the
+   `herdr pane run` line. With several pieces, the calls run one after another.
+   The session runs the harness, model and effort of [Defaults](#defaults),
+   which the command holds. For another harness, its own command and flags take
+   the place of `claude …`.
 
    ```bash
-   name=<name>
+   name="<name>"
    parent=$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)
    repo=$(basename "$parent" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '-')
    git rev-parse --verify --quiet "refs/heads/worktree-$name" >/dev/null && { echo "branch worktree-$name exists"; exit 1; }
-   herdr agent get "$repo-$name" >/dev/null 2>&1 && { echo "agent $repo-$name exists"; exit 1; }
    created=$(herdr worktree create --cwd "$parent" --branch "worktree-$name" --base "$(git rev-parse HEAD)" --label "$repo/$name" --no-focus) || exit 1
-   pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "workspace $repo/$name, folder $(echo "$created" | jq -r .result.root_pane.cwd)"
-   herdr agent start "$repo-$name" --kind claude --pane "$pane" -- --model claude-opus-5-5 --effort high
+   pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "workspace $repo/$name, pane $pane, folder $(echo "$created" | jq -r .result.root_pane.cwd)"
+   herdr pane run "$pane" claude --model claude-opus-5-5 --effort high
    ```
 
-   When the name was picked and its branch or agent exists, pick another; when
-   the user gave it, tell them and stop.
+   When the name was picked and its branch exists, pick another; when the user
+   gave it, tell them and stop.
 
 ## Workspace
 
 `workspace list` runs `herdr workspace list` and tells the user each
 workspace's label, id and folder.
 
-`workspace new` has no defaults. Its arguments:
+`workspace new` takes no name but the user's. Its arguments:
 
-- Name or folder: the one the user gives, and nothing else. A folder names the
-  workspace after itself, and a name opens the workspace in the current folder.
-  A folder is written with `$HOME` rather than `~`, and must exist. With
-  several pieces, each takes `<name>-<n>`, from 1, and they share the folder.
+- Name: the one the user gives, and nothing else, which is the workspace's
+  label as it stands. A label that a workspace already has stops the command. With several pieces, each takes `<name>-<n>`, from 1.
+- Folder: the current one, unless the user's words name another, which is
+  written with `$HOME` rather than `~` and must exist. Several pieces share it.
 - Work: as for [Worktree](#worktree).
-
-The workspace is `<repository>/<name>` and its agent `<repository>-<name>`,
-where `<repository>` is the name of the folder's repository, its parent
-checkout's for a worktree, or of the folder itself outside one, with the agent's
-name kept to the rule [Worktree](#worktree) gives it.
 
 1. Create the workspace, with or without the agent, as [Worktree](#worktree)
    does:
 
    ```bash
-   name=<name>
+   name="<name>"
    folder=$(cd "<folder>" && pwd) || exit 1
-   top=$(git -C "$folder" worktree list --porcelain 2>/dev/null | head -1 | cut -d' ' -f2-)
-   repo=$(basename "${top:-$folder}" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '-')
-   herdr agent get "$repo-$name" >/dev/null 2>&1 && { echo "agent $repo-$name exists"; exit 1; }
-   created=$(herdr workspace create --cwd "$folder" --label "$repo/$name" --no-focus) || exit 1
-   pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "workspace $repo/$name, folder $folder"
-   herdr agent start "$repo-$name" --kind claude --pane "$pane" -- --model claude-opus-5-5 --effort high
+   herdr workspace list | jq -e --arg l "$name" 'any(.result.workspaces[]; .label == $l)' >/dev/null && { echo "workspace $name exists"; exit 1; }
+   created=$(herdr workspace create --cwd "$folder" --label "$name" --no-focus) || exit 1
+   pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "workspace $name, pane $pane, folder $folder"
+   herdr pane run "$pane" claude --model claude-opus-5-5 --effort high
    ```
-
-   When the agent exists, tell the user and stop.
 
 ## Session
 
-Steps 1 and 2 are for each agent whose start succeeded or failed with
-`agent_not_ready`; an agent that is not `idle` after step 1 gets nothing sent.
+Agents have no names: each is reached by its pane, as `<pane>` below. Steps 1
+and 2 are for each pane an agent was started in; an agent that is not `idle`
+after step 1 gets nothing sent.
 
-1. When the start fails with `agent_not_ready`, read the agent's pane with
-   `herdr agent read <agent> --source visible`. A question whether to trust the
+1. Wait for the agent, which herdr finds in its pane within seconds, to be
+   `idle`, or `blocked` at a question. The wait prints the state it ends in.
+
+   ```bash
+   for i in $(seq 30); do case "$(herdr agent get <pane> 2>/dev/null | jq -r .result.agent.agent_status)" in idle|blocked) break ;; esac; sleep 1; done; herdr agent get <pane> 2>/dev/null | jq -rs '.[0].result.agent.agent_status // "not found"'
+   ```
+
+   When it is not `idle`, read the pane with
+   `herdr pane read <pane> --source visible`, which works too where the
+   harness never came up. A question whether to trust the
    folder is yours to accept: choose the trusting option with
-   `herdr agent send-keys <agent> <keys>`, `down` then `enter` where Claude Code
-   selects "No, exit", and wait for `herdr agent get <agent>` to show `idle`.
-   Any other prompt, such as a login, is the user's: tell them what it asks.
+   `herdr agent send-keys <pane> <keys>`, `down` then `enter` where Claude Code
+   selects "No, exit", and wait with
+   `herdr agent wait <pane> --until idle --timeout 60000`. Any other prompt,
+   such as a login, is the user's: tell them what it asks.
 
 2. With work, write the session's prompt and send it. The prompt is the work in
    the user's words with the skills they named for it, or the handoff compiled
@@ -154,11 +151,12 @@ Steps 1 and 2 are for each agent whose start succeeded or failed with
    it alone. A worktree's prompt names its branch and the parent checkout's
    path. With several pieces, the prompt is the work made into one piece, as
    "make a reel" for "make 10 reels", and ends on a note that the session makes
-   one of `<count>` pieces at the same time as the others, which it names.
+   one of `<count>` pieces at the same time as the others, which it names by
+   their workspaces.
    Where the prompt has a line that reads `PROMPT`, pick another word.
 
    ```bash
-   herdr agent prompt <agent> "$(cat <<'PROMPT'
+   herdr agent prompt <pane> "$(cat <<'PROMPT'
    <prompt>
    PROMPT
    )" --wait --until working --until blocked --timeout 30000
@@ -235,18 +233,19 @@ terminal, and the second needs a saved machine.
    5 to 8.
 
 5. Create every worktree or workspace and start its agent in one call, with the
-   target, the agents, their workspaces and their folders written in, the
-   folders under `$HOME` rather than `~`. The call waits for the box's herdr
-   server, makes the workspaces one by one, and starts the agents all at once.
-   Without a session, leave out the `herdr agent` lines. For another harness,
-   `herdr agent start --help` on the box lists the kinds, and its flags go after
-   `--`. Each piece is written in as `<agent>|<workspace>|<folder>`. For a
+   target, the workspaces and their folders written in, the folders under
+   `$HOME` rather than `~`. The call waits for the box's herdr server, makes the
+   workspaces one by one, starts their agents, and then waits for all of them
+   at once. Without a session, leave out the `herdr pane run` and `started+=`
+   lines and the loop that waits.
+   For another harness, its own command and flags take the place of
+   `claude …`. Each piece is written in as `<workspace>|<folder>`. For a
    worktree, the folder is the box's repository, each piece ends with
    `|<branch>`, its branch as [Worktree](#worktree) names it, and the `mkdir`
    and `herdr workspace create` lines become this one:
 
    ```bash
-     created=$(herdr worktree create --cwd "$folder" --branch "$branch" --base "$(git -C "$folder" rev-parse HEAD)" --label "$workspace" --no-focus) || { echo "$agent failed: no worktree"; continue; }
+     created=$(herdr worktree create --cwd "$folder" --branch "$branch" --base "$(git -C "$folder" rev-parse HEAD)" --label "$workspace" --no-focus) || { echo "$workspace failed: no worktree"; continue; }
    ```
 
    ```bash
@@ -254,39 +253,48 @@ terminal, and the second needs a saved machine.
    command -v jq >/dev/null || { echo "jq missing on the box"; exit 1; }
    for i in $(seq 60); do herdr workspace list >/dev/null 2>&1 && break; sleep 1; done
    herdr workspace list >/dev/null 2>&1 || { echo "no herdr server on the box"; exit 1; }
-   for piece in "<agent>|<workspace>|<folder>" "<agent>|<workspace>|<folder>"; do
-     IFS='|' read -r agent workspace folder branch <<<"$piece"
-     herdr agent get "$agent" >/dev/null 2>&1 && { echo "$agent failed: agent exists"; continue; }
-     mkdir -p "$folder" || { echo "$agent failed: no folder"; continue; }
-     created=$(herdr workspace create --cwd "$folder" --label "$workspace" --no-focus) || { echo "$agent failed: no workspace"; continue; }
-     pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "$agent created"
-     ( out=$(herdr agent start "$agent" --kind claude --pane "$pane" -- --model claude-opus-5-5 --effort high 2>&1) && echo "$agent ready" || echo "$agent failed: $out" ) &
+   started=()
+   for piece in "<workspace>|<folder>" "<workspace>|<folder>"; do
+     IFS='|' read -r workspace folder branch <<<"$piece"
+     herdr workspace list | jq -e --arg l "$workspace" 'any(.result.workspaces[]; .label == $l)' >/dev/null && { echo "$workspace failed: workspace exists"; continue; }
+     mkdir -p "$folder" || { echo "$workspace failed: no folder"; continue; }
+     created=$(herdr workspace create --cwd "$folder" --label "$workspace" --no-focus) || { echo "$workspace failed: no workspace"; continue; }
+     pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "$workspace created, pane $pane"
+     herdr pane run "$pane" claude --model claude-opus-5-5 --effort high >/dev/null || { echo "$workspace failed: no agent"; continue; }
+     started+=("$workspace|$pane")
+   done
+   for s in "${started[@]}"; do
+     ( IFS='|' read -r workspace pane <<<"$s"
+       for i in $(seq 30); do case "$(herdr agent get "$pane" 2>/dev/null | jq -r .result.agent.agent_status)" in idle|blocked) break ;; esac; sleep 1; done
+       echo "$workspace $pane $(herdr agent get "$pane" 2>/dev/null | jq -rs '.[0].result.agent.agent_status // "not found"')" ) &
    done
    wait
    EOF
    ```
 
-   Each agent prints `created`, then `ready` or `failed` with the reason. When
-   nothing was created, tell the user what the call printed, and stop.
+   Each piece prints `created` with its pane, then its workspace, its pane and the state its
+   agent came up in, or `failed` with the reason. Agents have no names: each is
+   reached by its pane, as `<pane>` below. When nothing was created, tell the
+   user what the call printed, and stop.
 
-6. An agent that failed with `agent_not_ready` stopped at a question on startup.
-   Read the panes of all of them in one call. For those that ask whether to
-   trust the folder, choose the trusting option as [Session](#session) does,
-   in one call that prints the state each ends in. Any other question, such as
-   a login, is the user's: tell them what it asks. Any other failure is
-   reported as it is.
+6. An agent that is not `idle` stopped at a question on startup, or never came
+   up. Read the panes of all of them in one call. For those that ask whether to trust the folder,
+   choose the trusting option as [Session](#session) does, in one call that
+   prints the state each ends in. Any other question, such as a login, is the
+   user's: tell them what it asks. Any other failure is reported as it is.
 
    ```bash
-   ssh -o BatchMode=yes <target> 'for a in <agent> <agent>; do echo "== $a"; herdr agent read "$a" --source visible; done'
-   ssh -o BatchMode=yes <target> 'for a in <agent> <agent>; do herdr agent send-keys "$a" down >/dev/null && herdr agent send-keys "$a" enter >/dev/null && herdr agent wait "$a" --until idle --timeout 60000 >/dev/null; echo "$a $(herdr agent get "$a" | jq -r .result.agent.agent_status)"; done'
+   ssh -o BatchMode=yes <target> 'for p in <pane> <pane>; do echo "== $p"; herdr pane read "$p" --source visible; done'
+   ssh -o BatchMode=yes <target> 'for p in <pane> <pane>; do herdr agent send-keys "$p" down >/dev/null && herdr agent send-keys "$p" enter >/dev/null && herdr agent wait "$p" --until idle --timeout 60000 >/dev/null; echo "$p $(herdr agent get "$p" 2>/dev/null | jq -rs '\''.[0].result.agent.agent_status // "not found"'\'')"; done'
    ```
 
 7. With work, send the prompt, as [Session](#session) writes it but without its
-   note on the other pieces, to every agent that printed `ready` or ended
-   `idle` in step 6, in one call, with their names written in as
-   `<agent> <agent>` and their number as `<count>`. The call adds that note with
-   several pieces, and prints the state each agent ends in. Where the prompt
-   has a line that reads `PROMPT` or `EOF`, pick other words.
+   note on the other pieces, to every agent that came up `idle` in step 5 or
+   ended `idle` in step 6, in one call, with each written in as
+   `<workspace>|<pane>`, the workspaces of all pieces as `<workspace>, <workspace>`
+   and their number as `<count>`. The call adds that note with several pieces,
+   and prints the state each agent ends in. Where the prompt has a line that
+   reads `PROMPT` or `EOF`, pick other words.
 
    ```bash
    ssh -o BatchMode=yes <target> bash -s <<'EOF'
@@ -294,13 +302,14 @@ terminal, and the second needs a saved machine.
    <prompt>
    PROMPT
    )
-   all="<agent> <agent>"; count=<count>
-   for a in $all; do
+   all="<workspace>, <workspace>"; count=<count>
+   for s in "<workspace>|<pane>" "<workspace>|<pane>"; do
+     IFS='|' read -r workspace pane <<<"$s"
      note=""; [ "$count" -gt 1 ] && note="
 
-   You make one of $count pieces of this work, as the session $a, at the same time as the others: $all."
-     ( herdr agent prompt "$a" "$prompt$note" --wait --until working --until blocked --timeout 30000 >/dev/null
-       echo "$a $(herdr agent get "$a" | jq -r .result.agent.agent_status)" ) &
+   You make one of $count pieces of this work, in the workspace $workspace, at the same time as the others: $all."
+     ( herdr agent prompt "$pane" "$prompt$note" --wait --until working --until blocked --timeout 30000 >/dev/null
+       echo "$workspace $(herdr agent get "$pane" 2>/dev/null | jq -rs '.[0].result.agent.agent_status // "not found"')" ) &
    done
    wait
    EOF
@@ -316,6 +325,6 @@ terminal, and the second needs a saved machine.
    ```text
    **Remote: <count> on <target>** (<model> at <effort>)\
    <the work, in one or two sentences, or "No work sent.">\
-   Working: `<agent>`, `<agent>`\
-   Failed: `<agent>` (<why, in a few words>)
+   Working: `<workspace>`, `<workspace>`\
+   Failed: `<workspace>` (<why, in a few words>)
    ```

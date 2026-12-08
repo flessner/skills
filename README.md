@@ -6,7 +6,7 @@ npx skills add flessner/skills -g
 
 ## Skills
 
-- `artifact`: write and edit HTML artifacts, shown by the viewer.
+- `artifact`: write and edit HTML artifacts, shown by a local viewer.
 - `council`: get a council of other models to review or advise.
 - `design`: design or polish a user interface, and audit it for the common
   problems of an interface.
@@ -19,5 +19,3 @@ npx skills add flessner/skills -g
   review.
 - `sketch`: interview the user in short rounds of questions on what the work is
   and its costly decisions, and sketch the design to build from.
-- `viewer`: start the viewer, which shows a folder of artifacts, videos and
-  other files in the browser.

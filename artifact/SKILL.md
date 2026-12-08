@@ -3,9 +3,18 @@ name: artifact
 description: Write and edit HTML artifacts, shown by a local viewer. Load only when the user asks for an artifact, page or mockup, works on an existing artifact, or another skill's steps call for one.
 ---
 
-An artifact is a folder of files with an `index.html`, kept in
-`/tmp/artifacts/` and shown by the viewer on port 20000. This skill writes or
-edits one and gives the user its link.
+An artifact is a folder of files with an `index.html`, kept in an artifacts
+folder and shown by a local viewer. This skill writes or edits one and gives the
+user its link. The viewer shows a folder's `index.mp4` first, then its
+`index.html`, then its `index.md`, and otherwise its files.
+
+## Defaults
+
+Used unless the user says otherwise.
+
+- Folder: `/tmp/artifacts/`
+- `--host`: false
+- `--port`: 20000
 
 ## Steps
 
@@ -14,9 +23,9 @@ edits one and gives the user its link.
    not say which it means, ask the user whether it goes into that artifact or
    gets a new one.
 
-2. Pick the artifact's folder. A change edits the existing artifact in place. A
-   new artifact gets a new folder inside `/tmp/artifacts/`, named with 12
-   random lowercase letters and digits:
+2. Pick the artifact's folder. A change edits the existing artifact in place, in
+   whichever folder holds it. A new artifact gets a new folder inside the
+   default folder, named with 12 random lowercase letters and digits:
 
    ```bash
    LC_ALL=C tr -dc a-z0-9 </dev/urandom | head -c 12
@@ -27,15 +36,25 @@ edits one and gives the user its link.
    (`fetch("data.json")`, `<img src="chart.png">`). [Design](#design) holds
    the one default on how it looks.
 
-4. Give the user the artifact's link: `http://<machine>:20000/<folder name>`,
-   with the machine's Tailscale name, otherwise `localhost`. The address alone
-   lists every artifact, for when the user asks to see them all. When nothing
-   answers on the port, add that `viewer open` starts the viewer.
+4. Start the viewer once per session, in the background, on the default folder
+   and on any other folder that holds an artifact this session works on. A
+   folder that does not exist yet is served from the moment it does.
 
    ```bash
-   tailscale status --json 2>/dev/null | jq -r 'select(.BackendState == "Running") | .Self.DNSName // empty | rtrimstr(".")'
-   curl -s -o /dev/null --max-time 2 http://localhost:20000/ || echo "no viewer"
+   node <this skill's folder>/scripts/serve.mjs --port <port> <folder> <further folders>
    ```
+
+   The port is the default one unless the user names another. When the user
+   asks for hosting, add `--host`, which opens the viewer to the whole
+   network; without it the viewer answers on Tailscale and localhost. Wait until
+   the viewer prints its addresses. If it exits instead, give the user its
+   message and stop. When the port is in use, usually by the viewer of another
+   session, the viewer waits for it and serves once it is free.
+
+5. Give the user the artifact's link on one address, followed by the artifact's
+   folder name: the machine's Tailscale address, otherwise localhost. The viewer
+   prints them in that order. The address alone lists every artifact, for when
+   the user asks to see them all.
 
 ## Design
 

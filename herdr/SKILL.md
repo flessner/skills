@@ -19,13 +19,14 @@ remote [<box>] <command>             a command above, or any other, run on a box
 
 Every command has arguments, and each is named before anything runs: from the
 user's words, else from what the words plainly imply, as the work implies a
-worktree's name, else on a remote box from its motd. When an argument cannot be
-named, or the words fit no command, tell the user what is missing and stop.
-Nothing is created that the user's words or a box's motd do not name.
+worktree's name, else on a remote box from its description in the
+repository's `REMOTE.md`. When an argument cannot be named, or the words fit no
+command, tell the user what is missing and stop. Nothing is created that the
+user's words or a box's description do not name.
 
 ## Defaults
 
-Used unless the user says otherwise, or a remote box's motd says otherwise.
+Used unless the user says otherwise, or a remote box's description does.
 
 - Harness: Claude Code
 - Model: Opus 5.5
@@ -177,53 +178,54 @@ after step 1 gets nothing sent.
 
 ## Remote
 
-A remote box runs the command through `ssh <target>`, every part of it, and its
-`/etc/motd`, where it has one, says how the box wants to be used. Commands never
-go through `herdr --remote` or `herdr --machine`: the first only attaches a
-terminal, and the second needs a saved machine.
+A remote box runs the command through `ssh <target>`, every part of it, and the
+repository's `REMOTE.md` lists its boxes and says how each wants to be used.
+Commands never go through `herdr --remote` or `herdr --machine`: the first only
+attaches a terminal, and the second needs a saved machine.
 
-1. Name the box. The repository's `AGENTS.md` can list its boxes in its
-   frontmatter, as in `remote:` followed by `  - root@studio.example.com`, and
-   each is named by its host's first label, `studio` here. The lookup prints
-   only the targets that are a plain `user@host`, since a cloned repository's
-   `AGENTS.md` is not to be trusted with a shell.
+1. Name the box. `REMOTE.md`, at the top of the repository, gives each box a
+   section headed by its target, as in `## root@studio.example.com`, and its
+   description below: what the box is for, how a piece on it is named and where
+   it goes, and any harness, model or effort it wants. Each box is named by its
+   host's first label, `studio` here. The lookup prints the file, then only the
+   targets that are a plain `user@host`, since a cloned repository's
+   `REMOTE.md` is not to be trusted with a shell.
 
    ```bash
-   awk '{ sub(/\r$/, "") } NR == 1 { if ($(0) != "---") exit; next } $(0) == "---" { printf "%s", out; exit } /^[ \t]*(#|$)/ { next } /^remote:[ \t]*(#.*)?$/ { r = 1; next } r && /^[ \t]*- / { t = $(0); sub(/^[ \t]*- [ \t]*/, "", t); sub(/[ \t]+#.*$/, "", t); gsub(/^["'\'']|["'\''][ \t]*$|[ \t]+$/, "", t); out = out t "\n"; next } { r = 0 }' "$(git rev-parse --show-toplevel 2>/dev/null)/AGENTS.md" 2>/dev/null | grep -xE '[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*'
+   top=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "not in a repository"; exit 1; }
+   cat "$top/REMOTE.md" 2>/dev/null || echo "no REMOTE.md"; printf '\n== targets\n'
+   tr -d '\r' 2>/dev/null < "$top/REMOTE.md" | sed -n 's/^##[[:blank:]][[:blank:]]*//p' | sed 's/[[:blank:]]*$//' | grep -xE '[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*'
    ```
 
    The word after "remote" names the box: a name from the list, or a target the
    user wrote out, used when it is a plain `user@host`. A name that two listed
    boxes share names neither: tell the user and stop. Otherwise that word is
-   part of the command, and the box is the listed one whose motd clearly
-   advertises the command, as one that says it makes reels advertises "make 10
-   reels". A box without a motd advertises nothing. Every listed box's motd is
-   read in one call, as step 2 reads it, which prints each under its target.
-   When no box or more than one matches, a box cannot be reached, or nothing
-   is listed, tell the user and stop.
+   part of the command, and the box is the only one listed, or the listed one
+   whose description clearly fits the command, as one that makes reels fits
+   "make 10 reels". When no box or more than one matches, or nothing is
+   listed, tell the user and stop.
 
-   ```bash
-   for t in <target> <target>; do ( out=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -o ConnectionAttempts=6 "$t" 'command -v herdr >/dev/null || echo "(no herdr on the box)"; cat /etc/motd 2>/dev/null; true'); s=$?; printf '== %s (ssh %s)\n%s\n' "$t" "$s" "$out" ) & done; wait
-   ```
+2. Name the command and its arguments, with the box's description filling in
+   what the user's words leave open: worktree or workspace, their names, their
+   folders, and [Defaults](#defaults). The user's words override the
+   description. A `worktree new` on the box branches from the repository the
+   user or the description names. On the box, the current folder is the home
+   folder. What neither names stays unnamed, and the skill stops, as in
+   `remote studio workspace new` for a box whose description gives no names. A
+   description's naming gives each piece its own name, in place of
+   `<name>-<n>`, and a random name is drawn by a command, such as
+   `tr -dc a-z0-9 </dev/urandom | head -c 12`, not made up. Commits stay here:
+   this session's work does not reach the box, and a prompt names nothing that
+   exists only here.
 
-2. Read the box. A box that was stopped wakes up with the connection, so `ssh`
+3. Reach the box. A box that was stopped wakes up with the connection, so `ssh`
    tries to connect for up to a minute. When `ssh` exits with 255, the box
    cannot be reached, and when herdr is missing on it, it cannot run these
-   commands: tell the user and stop. A box without a motd prints nothing more.
+   commands: tell the user and stop.
 
    ```bash
-   ssh -o BatchMode=yes -o ConnectTimeout=10 -o ConnectionAttempts=6 <target> 'command -v herdr >/dev/null || echo "(no herdr on the box)"; cat /etc/motd 2>/dev/null; true'
+   ssh -o BatchMode=yes -o ConnectTimeout=10 -o ConnectionAttempts=6 <target> 'command -v herdr >/dev/null || echo "(no herdr on the box)"; true'
    ```
-
-3. Name the command and its arguments, with the motd filling in what the
-   user's words leave open: worktree or workspace, their names, their folders,
-   and [Defaults](#defaults). The user's words override the motd. A
-   `worktree new` on the box branches from the repository the user or the motd
-   names. On the box, the current folder is the home folder. What neither
-   names stays unnamed, and the skill stops, as in
-   `remote studio workspace new` on a box whose motd gives no names. Commits
-   stay here: this session's work does not reach the box, and a prompt names
-   nothing that exists only here.
 
 4. Run the command. A `list` runs as
    `ssh -o BatchMode=yes <target> herdr workspace list`, or

@@ -13,8 +13,7 @@ npx skills add flessner/skills -g
 - `handoff`: compile the conversation into a handoff for a fresh agent.
 - `herdr`: `worktree`, `workspace` and `remote` commands in herdr, such as a new
   worktree or workspace with an agent session in it, here or on a box over SSH
-  listed under `remote:` in the repository's `AGENTS.md`, whose `/etc/motd`
-  says how it is used.
+  that the repository's `REMOTE.md` lists and describes.
 - `implement`: build settled work, prove it works and commit it, ready for
   review.
 - `sketch`: interview the user in short rounds of questions on what the work is

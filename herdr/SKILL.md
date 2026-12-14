@@ -1,90 +1,48 @@
 ---
 name: herdr
-description: Run worktree and workspace commands in herdr, here or on a remote box over SSH, such as a new worktree or workspace with an agent session in it, or a list of them. Load when the user's request starts with "worktree", "workspace" or "remote", as in "worktree <work>", "workspace new <name>", "worktree list" or "remote studio make 10 reels".
+description: Make, list and remove worktrees and workspaces in herdr, each new one with an agent session in it. Load when the user asks for a new worktree or workspace, wants work handed to one, or asks to list or remove (drop) them.
 ---
 
-This skill reads the user's words as a command, the way a small command-line
-tool would, and runs it in herdr, here or on a remote box. The work of a new
-session moves there, and this session does none of it.
+A worktree is a branch of this repository checked out in a folder of its own,
+with a herdr workspace on it. A workspace is a herdr workspace on any folder.
+A new one gets an agent session, which takes the work from here: this session
+does none of it.
 
-```text
-worktree <work>                      worktree new, with a name picked from the work
-worktree new <name> [<work>]         a new worktree with a session in it
-worktree list
-workspace <name> [<work>]            workspace new
-workspace new <name> [<work>]        a new workspace with a session in it
-workspace list
-remote [<box>] <command>             a command above, or any other, run on a box
-```
+Herdr is needed: when `HERDR_ENV` is not `1`, tell the user so, and stop.
 
-Every command has arguments, and each is named before anything runs: from the
-user's words, else from what the words plainly imply, as the work implies a
-worktree's name, else on a remote box from its description in the
-repository's `REMOTE.md`. When an argument cannot be named, or the words fit no
-command, tell the user what is missing and stop. Nothing is created that the
-user's words or a box's description do not name.
+Before anything runs, name what it needs, from the user's words, else from
+what they plainly imply. When something cannot be named, tell the user what is
+missing and stop. Nothing is made or removed that the user did not ask for.
 
 ## Defaults
 
-Used unless the user says otherwise, or a remote box's description does.
+Used unless the user says otherwise.
 
 - Harness: Claude Code
 - Model: Opus 5.5
 - Effort: high
 
-## Steps
+## New worktree
 
-1. Read the command. Its first word is `worktree`, `workspace` or `remote`, and
-   its second, after a box on a remote, is `new` or `list`, with `new` when it
-   is neither. The same words inside the work, such as a task about worktrees,
-   are part of the work. The work is one piece unless it names several, as in
-   "make 10 reels", and each piece gets its own worktree or workspace and
-   session.
-
-2. Name every argument, as the commands above and the sections below give
-   them, or stop. From here on, the command runs through without questions.
-
-3. Here, as opposed to on a remote box, the skill needs herdr: when `HERDR_ENV`
-   is not `1`, tell the user so, and stop.
-
-4. Follow the section below. A new worktree or workspace goes on to
-   [Session](#session), and Remote holds its own.
-
-## Worktree
-
-`worktree list` runs `herdr worktree list --cwd "$PWD"` and tells the user each
-worktree's branch, folder and workspace.
-
-`worktree new` branches from this session's repository, and outside one it
-stops. Its arguments:
+A worktree branches from this session's repository, and outside one there is
+none to make.
 
 - Name: one lowercase word, singular, the one the user gives, else picked from
   the work: the area of the work by its plain, general technical term, the one
-  that still fits when the work moves on. With several pieces, each takes
-  `<name>-<n>`, from 1.
+  that still fits when the work moves on.
 - Work: what the session is to do, from the user's words, else from what the
   conversation makes plain. Without work, the session starts and is sent
   nothing.
 
-The names follow from the name:
-
-| Thing     | Name                  |
-| --------- | --------------------- |
-| Branch    | `worktree-<name>`     |
-| Workspace | `<repository>/<name>` |
-
-`<repository>` is `$repo` below. The agent has no name: it is reached by its
-pane, which the call prints.
+Its branch is `worktree-<name>`, and its workspace `<repository>/<name>`.
 
 1. Commit this session's uncommitted work where it belongs to the work that
    moves and commits cleanly.
 
-2. Create the worktree. With a session, it starts the agent too, which comes up
-   in its pane while its prompt is written; without one, leave out the
-   `herdr pane run` line. With several pieces, the calls run one after another.
-   The session runs the harness, model and effort of [Defaults](#defaults),
-   which the command holds. For another harness, its own command and flags take
-   the place of `claude …`.
+2. Create the worktree and start its agent, which comes up in its pane while
+   its prompt is written. Without a session, leave out the `herdr pane run`
+   line. For another harness, its own command and flags take the place of
+   `claude …`.
 
    ```bash
    name="<name>"
@@ -99,21 +57,17 @@ pane, which the call prints.
    When the name was picked and its branch exists, pick another; when the user
    gave it, tell them and stop.
 
-## Workspace
+3. Go on to [Session](#session).
 
-`workspace list` runs `herdr workspace list` and tells the user each
-workspace's label, id and folder.
-
-`workspace new` takes no name but the user's. Its arguments:
+## New workspace
 
 - Name: the one the user gives, and nothing else, which is the workspace's
-  label as it stands. A label that a workspace already has stops the command. With several pieces, each takes `<name>-<n>`, from 1.
-- Folder: the current one, unless the user's words name another, which is
-  written with `$HOME` rather than `~` and must exist. Several pieces share it.
-- Work: as for [Worktree](#worktree).
+  label as it stands. A label that a workspace already has stops it.
+- Folder: the current one, unless the user names another, which is written
+  with `$HOME` rather than `~` and must exist.
+- Work: as for a new worktree.
 
-1. Create the workspace, with or without the agent, as [Worktree](#worktree)
-   does:
+1. Create the workspace and start its agent, as a new worktree does:
 
    ```bash
    name="<name>"
@@ -124,11 +78,19 @@ workspace's label, id and folder.
    herdr pane run "$pane" claude --model claude-opus-5-5 --effort high
    ```
 
+2. Go on to [Session](#session).
+
+## Several at once
+
+When the work names several pieces, as "write tests for each of the three
+parsers", each gets its own worktree or workspace and session, made one after
+another, named `<name>-<n>` from 1. Each prompt is its own piece, and ends on a
+note that the session works at the same time as the others, which it names by
+their workspaces.
+
 ## Session
 
-Agents have no names: each is reached by its pane, as `<pane>` below. Steps 1
-and 2 are for each pane an agent was started in; an agent that is not `idle`
-after step 1 gets nothing sent.
+The agent has no name: it is reached by its pane, as `<pane>` below.
 
 1. Wait for the agent, which herdr finds in its pane within seconds, to be
    `idle`, or `blocked` at a question. The wait prints the state it ends in.
@@ -139,22 +101,18 @@ after step 1 gets nothing sent.
 
    When it is not `idle`, read the pane with
    `herdr pane read <pane> --source visible`, which works too where the
-   harness never came up. A question whether to trust the
-   folder is yours to accept: choose the trusting option with
+   harness never came up. A question whether to trust the folder is yours to
+   accept: choose the trusting option with
    `herdr agent send-keys <pane> <keys>`, `down` then `enter` where Claude Code
    selects "No, exit", and wait with
    `herdr agent wait <pane> --until idle --timeout 60000`. Any other prompt,
-   such as a login, is the user's: tell them what it asks.
+   such as a login, is the user's: tell them what it asks, and send nothing.
 
 2. With work, write the session's prompt and send it. The prompt is the work in
    the user's words with the skills they named for it, or the handoff compiled
    for it, and the context from this conversation the work needs to start from
    it alone. A worktree's prompt names its branch and the parent checkout's
-   path. With several pieces, the prompt is the work made into one piece, as
-   "make a reel" for "make 10 reels", and ends on a note that the session makes
-   one of `<count>` pieces at the same time as the others, which it names by
-   their workspaces.
-   Where the prompt has a line that reads `PROMPT`, pick another word.
+   path. Where the prompt has a line that reads `PROMPT`, pick another word.
 
    ```bash
    herdr agent prompt <pane> "$(cat <<'PROMPT'
@@ -166,9 +124,8 @@ after step 1 gets nothing sent.
    When the agent ends up `blocked`, or the wait times out or stalls, read its
    pane, tell the user what it shows, and send nothing twice.
 
-3. Tell the user in this form, with `Worktree` or `Workspace` as the kind and
-   the workspaces that came up in the heading, and with the line on failed ones
-   left out when none failed:
+3. Tell the user in this form, with `Worktree` or `Workspace` as the kind, and
+   the line on failed ones left out when none failed:
 
    ```text
    **<kind>: <workspace>, <workspace>** (<model> at <effort>)\
@@ -176,157 +133,45 @@ after step 1 gets nothing sent.
    Failed: `<workspace>` (<why, in a few words>)
    ```
 
-## Remote
+## List
 
-A remote box runs the command through `ssh <target>`, every part of it, and the
-repository's `REMOTE.md` lists its boxes and says how each wants to be used.
-Commands never go through `herdr --remote` or `herdr --machine`: the first only
-attaches a terminal, and the second needs a saved machine.
+Worktrees are this repository's: `herdr worktree list --cwd "$PWD"`, and the
+user is told each one's branch, folder and workspace. Workspaces are all of
+herdr's: `herdr workspace list`, and the user is told each one's label, folder
+and agent status.
 
-1. Name the box. `REMOTE.md`, at the top of the repository, gives each box a
-   section headed by its target, as in `## root@studio.example.com`, and its
-   description below: what the box is for, how a piece on it is named and where
-   it goes, and any harness, model or effort it wants. Each box is named by its
-   host's first label, `studio` here. The lookup prints the file, then only the
-   targets that are a plain `user@host`, since a cloned repository's
-   `REMOTE.md` is not to be trusted with a shell.
+## Remove
 
-   ```bash
-   top=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "not in a repository"; exit 1; }
-   cat "$top/REMOTE.md" 2>/dev/null || echo "no REMOTE.md"; printf '\n== targets\n'
-   tr -d '\r' 2>/dev/null < "$top/REMOTE.md" | sed -n 's/^##[[:blank:]][[:blank:]]*//p' | sed 's/[[:blank:]]*$//' | grep -xE '[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*'
-   ```
+Only what the user names is removed, found by its workspace label in the
+lists above. A workspace whose agent is `working` is left
+alone unless the user says to remove it anyway.
 
-   The word after "remote" names the box: a name from the list, or a target the
-   user wrote out, used when it is a plain `user@host`. A name that two listed
-   boxes share names neither: tell the user and stop. Otherwise that word is
-   part of the command, and the box is the only one listed, or the listed one
-   whose description clearly fits the command, as one that makes reels fits
-   "make 10 reels". When no box or more than one matches, or nothing is
-   listed, tell the user and stop.
+A worktree is removed whole: its folder, its workspace and its branch, merged
+or not, since the branch is the worktree's own. Herdr refuses a worktree with
+uncommitted files: tell the user, and force it only when they say so.
 
-2. Name the command and its arguments, with the box's description filling in
-   what the user's words leave open: worktree or workspace, their names, their
-   folders, and [Defaults](#defaults). The user's words override the
-   description. A `worktree new` on the box branches from the repository the
-   user or the description names. On the box, the current folder is the home
-   folder. What neither names stays unnamed, and the skill stops, as in
-   `remote studio workspace new` for a box whose description gives no names. A
-   description's naming gives each piece its own name, in place of
-   `<name>-<n>`, and a random name is drawn by a command, such as
-   `tr -dc a-z0-9 </dev/urandom | head -c 12`, not made up. Commits stay here:
-   this session's work does not reach the box, and a prompt names nothing that
-   exists only here.
+```bash
+label="<workspace>"
+id=$(herdr workspace list | jq -r --arg l "$label" '.result.workspaces[] | select(.label == $l) | .workspace_id')
+wt=$(herdr worktree list --cwd "$PWD" | jq -c --arg id "$id" '.result.source.repo_root as $repo | .result.worktrees[] | select(.is_linked_worktree and .open_workspace_id == $id) | {branch, repo: $repo}')
+[ -n "$id" ] && [ -n "$wt" ] || { echo "no worktree $label"; exit 1; }
+branch=$(echo "$wt" | jq -r .branch); repo=$(echo "$wt" | jq -r .repo); cd "$repo" || exit 1
+tip=$(git rev-parse --short "$branch"); unmerged=$(git rev-list --count "HEAD..$branch")
+out=$(herdr worktree remove --workspace "$id")
+echo "$out" | jq -e .result >/dev/null || { echo "$out"; exit 1; }
+git branch -D "$branch" >/dev/null && echo "removed $label, branch $branch at $tip with $unmerged unmerged commits"
+```
 
-3. Reach the box. A box that was stopped wakes up with the connection, so `ssh`
-   tries to connect for up to a minute. When `ssh` exits with 255, the box
-   cannot be reached, and when herdr is missing on it, it cannot run these
-   commands: tell the user and stop.
+When the branch had unmerged commits, tell the user its tip, which brings it
+back with `git branch <branch> <tip>` for a couple of weeks.
 
-   ```bash
-   ssh -o BatchMode=yes -o ConnectTimeout=10 -o ConnectionAttempts=6 <target> 'command -v herdr >/dev/null || echo "(no herdr on the box)"; true'
-   ```
+A session removing the worktree it runs in closes with it, before the branch
+is gone. It tells the user first what goes, then runs the lines above as a
+file with `setsid -f bash <file>`, which outlives its pane.
 
-4. Run the command. A `list` runs as
-   `ssh -o BatchMode=yes <target> herdr workspace list`, or
-   `herdr worktree list --cwd <repository>`, and the user is told what it
-   shows, as here. Any other command that is not `new` runs as the user gave
-   it, through the same `ssh`, with its output given back. A `new` takes steps
-   5 to 8.
+A workspace is closed, with the panes and agents in it:
+`herdr workspace close <workspace id>`, its id from `herdr workspace list`. A
+worktree's workspace is removed as a worktree, since closing it alone leaves
+the folder and branch behind.
 
-5. Create every worktree or workspace and start its agent in one call, with the
-   target, the workspaces and their folders written in, the folders under
-   `$HOME` rather than `~`. The call waits for the box's herdr server, makes the
-   workspaces one by one, starts their agents, and then waits for all of them
-   at once. Without a session, leave out the `herdr pane run` and `started+=`
-   lines and the loop that waits.
-   For another harness, its own command and flags take the place of
-   `claude …`. Each piece is written in as `<workspace>|<folder>`. For a
-   worktree, the folder is the box's repository, each piece ends with
-   `|<branch>`, its branch as [Worktree](#worktree) names it, and the `mkdir`
-   and `herdr workspace create` lines become this one:
-
-   ```bash
-     created=$(herdr worktree create --cwd "$folder" --branch "$branch" --base "$(git -C "$folder" rev-parse HEAD)" --label "$workspace" --no-focus) || { echo "$workspace failed: no worktree"; continue; }
-   ```
-
-   ```bash
-   ssh -o BatchMode=yes -o ConnectTimeout=10 -o ConnectionAttempts=6 <target> bash -s <<'EOF'
-   command -v jq >/dev/null || { echo "jq missing on the box"; exit 1; }
-   for i in $(seq 60); do herdr workspace list >/dev/null 2>&1 && break; sleep 1; done
-   herdr workspace list >/dev/null 2>&1 || { echo "no herdr server on the box"; exit 1; }
-   started=()
-   for piece in "<workspace>|<folder>" "<workspace>|<folder>"; do
-     IFS='|' read -r workspace folder branch <<<"$piece"
-     herdr workspace list | jq -e --arg l "$workspace" 'any(.result.workspaces[]; .label == $l)' >/dev/null && { echo "$workspace failed: workspace exists"; continue; }
-     mkdir -p "$folder" || { echo "$workspace failed: no folder"; continue; }
-     created=$(herdr workspace create --cwd "$folder" --label "$workspace" --no-focus) || { echo "$workspace failed: no workspace"; continue; }
-     pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "$workspace created, pane $pane"
-     herdr pane run "$pane" claude --model claude-opus-5-5 --effort high >/dev/null || { echo "$workspace failed: no agent"; continue; }
-     started+=("$workspace|$pane")
-   done
-   for s in "${started[@]}"; do
-     ( IFS='|' read -r workspace pane <<<"$s"
-       for i in $(seq 30); do case "$(herdr agent get "$pane" 2>/dev/null | jq -r .result.agent.agent_status)" in idle|blocked) break ;; esac; sleep 1; done
-       echo "$workspace $pane $(herdr agent get "$pane" 2>/dev/null | jq -rs '.[0].result.agent.agent_status // "not found"')" ) &
-   done
-   wait
-   EOF
-   ```
-
-   Each piece prints `created` with its pane, then its workspace, its pane and the state its
-   agent came up in, or `failed` with the reason. Agents have no names: each is
-   reached by its pane, as `<pane>` below. When nothing was created, tell the
-   user what the call printed, and stop.
-
-6. An agent that is not `idle` stopped at a question on startup, or never came
-   up. Read the panes of all of them in one call. For those that ask whether to trust the folder,
-   choose the trusting option as [Session](#session) does, in one call that
-   prints the state each ends in. Any other question, such as a login, is the
-   user's: tell them what it asks. Any other failure is reported as it is.
-
-   ```bash
-   ssh -o BatchMode=yes <target> 'for p in <pane> <pane>; do echo "== $p"; herdr pane read "$p" --source visible; done'
-   ssh -o BatchMode=yes <target> 'for p in <pane> <pane>; do herdr agent send-keys "$p" down >/dev/null && herdr agent send-keys "$p" enter >/dev/null && herdr agent wait "$p" --until idle --timeout 60000 >/dev/null; echo "$p $(herdr agent get "$p" 2>/dev/null | jq -rs '\''.[0].result.agent.agent_status // "not found"'\'')"; done'
-   ```
-
-7. With work, send the prompt, as [Session](#session) writes it but without its
-   note on the other pieces, to every agent that came up `idle` in step 5 or
-   ended `idle` in step 6, in one call, with each written in as
-   `<workspace>|<pane>`, the workspaces of all pieces as `<workspace>, <workspace>`
-   and their number as `<count>`. The call adds that note with several pieces,
-   and prints the state each agent ends in. Where the prompt has a line that
-   reads `PROMPT` or `EOF`, pick other words.
-
-   ```bash
-   ssh -o BatchMode=yes <target> bash -s <<'EOF'
-   prompt=$(cat <<'PROMPT'
-   <prompt>
-   PROMPT
-   )
-   all="<workspace>, <workspace>"; count=<count>
-   for s in "<workspace>|<pane>" "<workspace>|<pane>"; do
-     IFS='|' read -r workspace pane <<<"$s"
-     note=""; [ "$count" -gt 1 ] && note="
-
-   You make one of $count pieces of this work, in the workspace $workspace, at the same time as the others: $all."
-     ( herdr agent prompt "$pane" "$prompt$note" --wait --until working --until blocked --timeout 30000 >/dev/null
-       echo "$workspace $(herdr agent get "$pane" 2>/dev/null | jq -rs '.[0].result.agent.agent_status // "not found"')" ) &
-   done
-   wait
-   EOF
-   ```
-
-   For an agent that does not end up `working`, read its pane, tell the user
-   what it shows, and send nothing twice.
-
-8. Tell the user in this form, with the line on failed ones left out when none
-   failed, and end with the command that opens the box's herdr for them,
-   `herdr --remote <target>`:
-
-   ```text
-   **Remote: <count> on <target>** (<model> at <effort>)\
-   <the work, in one or two sentences, or "No work sent.">\
-   Working: `<workspace>`, `<workspace>`\
-   Failed: `<workspace>` (<why, in a few words>)
-   ```
+Tell the user what was removed, and what was kept and why.

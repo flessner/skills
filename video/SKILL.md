@@ -5,11 +5,6 @@ description: Make videos with the user. Load when they ask for a video, an edit 
 
 Make videos with the person who asked. Each type below gives its steps.
 
-- Where a step says don't continue, send its message alone and wait. Ask
-  nothing, offer nothing, don't describe a reference. Ask only about what the
-  reply leaves open. Decide what they hand over; follow whatever else they say.
-- No model judges the piece for the person. Nothing from earlier pieces is
-  reused.
 - Take the sharper of two copies.
 - For slow motion, the shot's distinct frames a second times its speed must
   reach the piece's rate.

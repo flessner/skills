@@ -5,10 +5,9 @@ description: Make a short video set to a song, which the person directs at two s
 
 This skill makes a short video with the person who asked for it. They direct it
 at two stops: at Story they settle what the piece is about and how it feels, at
-Form the song and the form. The session researches, gathers and makes the
-piece, and decides only what the stops do not lock. It works from the
-conversation, and nothing of an earlier piece is read or reused. No model
-judges the piece in the person's place.
+Form the song and the form. The session researches, gathers and makes the piece.
+It works from the conversation, and nothing of an earlier piece is read or
+reused. No model judges the piece in the person's place.
 
 ## Defaults
 
@@ -53,13 +52,13 @@ Used unless the request or the settled form says otherwise.
 5. Form: a stop, as [Stops](#stops) gives it.
 6. Make: gather what the settled form still needs, then make it, its own
    elements included, in HyperFrames (`npx -y hyperframes@0.10 docs`, read for
-   how to build, not for what to make), and mix its sound there. Video that is used is first cut to a clip
-   that starts at 0 at a constant rate, and the song to a lossless file that
-   starts at 0; an edge given roughly is set where no word is sung, unless the
-   form wants the cut. Where the form times anything to the beat, beats come
-   from `npx -y hyperframes@0.10 beats <song> --json`, checked against the
-   onsets of `sheet.py song <song> --beats <beats.json>` first, since a tempo
-   can be found half or double.
+   how to build, not for what to make), and mix its sound there. Video that is
+   used is first cut to a clip that starts at 0 at a constant rate, and the song
+   to a lossless file that starts at 0; an edge given roughly is set where no
+   word is sung, unless the form wants the cut. Where the form times anything to
+   the beat, beats come from `npx -y hyperframes@0.10 beats <song> --json`,
+   checked against the onsets of `sheet.py song <song> --beats <beats.json>`
+   first, since a tempo can be found half or double.
 7. Look at the whole render in order against what was settled, then closely:
    consecutive frames around every cut, every fast move and every moment the
    person named (`sheet.py render.mp4 --range`), its sound (`sheet.py song
@@ -81,9 +80,9 @@ Used unless the request or the settled form says otherwise.
 
 A stop is one message, its form with nothing before or after it, and then the
 session waits for the reply. It asks nothing and offers nothing: no questions,
-no options beyond the songs Form lists, no proposal, no plan, no handing a
-choice back, and no prompt for what to reply or send. It names no default and
-does not describe a reference the person gave.
+no options, no proposal, no plan, no handing a choice back, and no prompt for
+what to reply or send. It names no default and does not describe a reference the
+person gave.
 
 Story shows what the research found, in this form:
 
@@ -105,9 +104,9 @@ Story shows what the research found, in this form:
   without ranking or praise, and no thread is named as a theme or an idea for
   the piece. An event whose searches found no footage says so.
 - Form begins `## Form: <the subject's name or names alone>` and shows the
-  gathered material, each with its sheet, and the named song's recordings, or
-  else at least five songs that fit the feel, each with its recording,
-  version, source and sheet, and where its words bear on what the piece is
+  gathered material, each with its sheet, and, unless the song is named, at
+  least five songs that fit the feel, each with its recording, version, source
+  and sheet, and where its words bear on what the piece is
   about, timed and in the session's words.
 - Story locks what the piece is about, beyond naming its subject, and how it
   feels, in the person's own words; it is skipped only when the request states

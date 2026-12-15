@@ -143,16 +143,17 @@ const VERSION = createHash("sha256").update(fs.readFileSync(import.meta.filename
 const MARKED = { src: "https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js", integrity: "sha384-q0Ed2cIgG59L08dbSZaVh5GSCi24H034ZHkNOQP6BLSNbmwkJR1wgtdzhmCWOcQy" };
 // The viewer's typefaces. Without them, such as offline, it falls back to
 // the system's.
-const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">`;
+const FONTS = "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap";
+// Added by a script, so that a page does not wait for them to show.
+const FONTS_SCRIPT = `document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "${FONTS}" }));`;
 
 // Runs before the page paints, so the saved choices apply without a flash.
 const HEAD_SCRIPT = `try {
   const theme = localStorage.getItem("artifact-theme");
   if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
   if (localStorage.getItem("artifact-view") === "list") document.documentElement.dataset.view = "list";
-} catch {}`;
+} catch {}
+${FONTS_SCRIPT}`;
 
 const PAGE_SCRIPT = `addEventListener("blur", () => {
   for (const menu of document.querySelectorAll("[popover]")) menu.hidePopover();
@@ -778,13 +779,14 @@ function home(req, res) {
       main: `<main>${empty("folder", "No artifacts yet", `Each folder in <span class="mono">${escapeHtml(served)}</span> appears here.`)}</main>`,
     });
   }
-  // Previews only run scripts: no dialogs, popups or downloads on the homepage.
+  // Every preview is on the homepage at once, so each shows its page still:
+  // without its scripts, and, by ?preview, without its videos and frames.
   const preview = ({ name, index }) =>
     !index
       ? icon("folder", 24)
       : index === "index.mp4"
         ? `<video src="${fileUrl(name, index)}#t=0.1" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>`
-        : `<iframe src="${fileUrl(name, index)}" sandbox="allow-same-origin allow-scripts" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`;
+        : `<iframe src="${fileUrl(name, index)}?preview" sandbox="allow-same-origin" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`;
   const cards = all
     .map(
       (artifact) =>
@@ -929,7 +931,7 @@ function serveFile(req, res, { real, stat }) {
   const rendered = markdown && /\btext\/html\b/i.test(req.headers.accept ?? "");
   const headers = {
     "Content-Type": rendered ? TYPES.html : typeOf(real),
-    "Content-Security-Policy": `sandbox ${SANDBOX}`,
+    "Content-Security-Policy": `sandbox ${SANDBOX}${req.url.endsWith("?preview") ? "; media-src 'none'; frame-src 'none'" : ""}`,
     "Cache-Control": "private, no-cache",
     "X-Content-Type-Options": "nosniff",
     ETag: `"${stat.size}-${Math.trunc(stat.mtimeMs)}${rendered ? `-page-${VERSION}` : ""}"`,
@@ -959,8 +961,8 @@ const themed = () => {
 };
 themed();
 addEventListener("storage", themed);
+${FONTS_SCRIPT}
 </script>
-${FONTS}
 <style>:root { color-scheme: light dark; --muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0)); --quiet: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
   --border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%)); }
 :root[data-theme="light"] { color-scheme: light; }
@@ -983,7 +985,7 @@ table { display: block; width: max-content; max-width: 100%; overflow-x: auto; b
 th, td { padding: 6px 12px; border-bottom: 1px solid var(--border); } th { font-weight: 500; white-space: nowrap; } th:not([align]) { text-align: left; }
 tr:last-child td { border-bottom: 0; }</style>
 <script src="${MARKED.src}" integrity="${MARKED.integrity}" crossorigin="anonymous"></script>
-</head><body><main></main>
+</head><body><main><noscript><pre>${escapeHtml(text)}</pre></noscript></main>
 <script>const main = document.querySelector("main");
 if (typeof marked === "undefined") main.append(Object.assign(document.createElement("pre"), { textContent: ${source} }));
 else main.innerHTML = marked.parse(${source});</script>
@@ -1269,7 +1271,6 @@ function sendPage(req, res, { title, bar, menus = "", main, status = 200 }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <script nonce="${nonce}">${HEAD_SCRIPT}</script>
-${FONTS}
 <style>
 ${CSS}</style>
 </head>

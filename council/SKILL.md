@@ -15,7 +15,7 @@ Used unless the user says otherwise.
 
 - Members:
   - Opus 5.5 at high effort
-  - Sol 6.2 at high effort
+  - Astra 6.3 at high effort
   - Neon 4 at high effort
 - Rounds: 1 to 3, by the work: 1 for a small, contained change, 2 for most, 3
   for work that is wide or costly to reverse
@@ -134,8 +134,8 @@ claude -p --model <model> --effort <effort> --permission-mode dontAsk --setting-
 
 ### Codex
 
-Runs the GPT models, with `<model>` as the model's id, `gpt-6.2-sol` for Sol
-6.2. Its sandbox is read-only.
+Runs the GPT models, with `<model>` as the model's id, `gpt-6.3-astra` for
+Astra 6.3. Its sandbox is read-only.
 
 ```bash
 codex exec --model <model> -c model_reasoning_effort=<effort> -c approval_policy=never --sandbox read-only --skip-git-repo-check - < <brief file>

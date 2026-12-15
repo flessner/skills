@@ -74,5 +74,6 @@ Footage cut to a song. Never use or study other people's edits.
    **Made from**
    - <source>, <what was taken>
    **Decided alone**
-   - <choice nobody settled, or item handed over>
+   - <choice nobody settled>
+   - <item handed over>
    ```

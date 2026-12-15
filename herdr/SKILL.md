@@ -1,177 +1,125 @@
 ---
 name: herdr
-description: Make, list and remove worktrees and workspaces in herdr, each new one with an agent session in it. Load when the user asks for a new worktree or workspace, wants work handed to one, or asks to list or remove (drop) them.
+description: Manage workspaces and worktrees in herdr.
 ---
 
-A worktree is a branch of this repository checked out in a folder of its own,
-with a herdr workspace on it. A workspace is a herdr workspace on any folder.
-A new one gets an agent session, which takes the work from here: this session
-does none of it.
+A workspace is a herdr workspace on a folder, named after it. A worktree is a
+branch of this repository checked out in a folder of its own, with a workspace
+on it.
 
 Herdr is needed: when `HERDR_ENV` is not `1`, tell the user so, and stop.
 
 Before anything runs, name what it needs, from the user's words, else from
 what they plainly imply. When something cannot be named, tell the user what is
-missing and stop. Nothing is made or removed that the user did not ask for.
+missing and stop. Nothing is made, closed or removed that the user did not ask
+for, and nothing takes the focus unless they ask, with `--focus` in place of
+`--no-focus`. Tell the user what was made, closed or removed, and what was kept
+and why.
 
-## Defaults
+A command's other options are in its `--help`. Where a workspace or folder is
+left out, herdr takes the one focused in its window, which need not be this
+session's, so the commands below always name theirs.
 
-Used unless the user says otherwise.
+## Workspace
 
-- Harness: Claude Code
-- Model: Opus 5.5
-- Effort: high
+### Create
 
-## New worktree
+The folder is the one the user names, written with `$HOME` rather than `~`, and
+must exist. The workspace takes its name.
 
-A worktree branches from this session's repository, and outside one there is
-none to make.
+```bash
+folder=$(cd "<folder>" && pwd) || exit 1
+herdr workspace create --cwd "$folder" --no-focus
+```
 
-- Name: one lowercase word, singular, the one the user gives, else picked from
-  the work: the area of the work by its plain, general technical term, the one
-  that still fits when the work moves on.
-- Work: what the session is to do, from the user's words, else from what the
-  conversation makes plain. Without work, the session starts and is sent
-  nothing.
+### List
 
-Its branch is `worktree-<name>`, and its workspace `<repository>/<name>`.
+`herdr workspace list`, and the user is told each workspace's label, folder and
+agent status. A worktree's folder is its `worktree.checkout_path`, any other's
+the `cwd` of its panes in `herdr pane list`.
 
-1. Commit this session's uncommitted work where it belongs to the work that
-   moves and commits cleanly.
+### Close
 
-2. Create the worktree and start its agent, which comes up in its pane while
-   its prompt is written. Without a session, leave out the `herdr pane run`
-   line. For another harness, its own command and flags take the place of
-   `claude …`.
+`herdr workspace close <workspace id>`, its id found by its label in the list.
+Where two workspaces have the label, ask which, by their folders. Closing ends
+the panes in it and what runs there.
 
-   ```bash
-   name="<name>"
-   parent=$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)
-   repo=$(basename "$parent" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '-')
-   git rev-parse --verify --quiet "refs/heads/worktree-$name" >/dev/null && { echo "branch worktree-$name exists"; exit 1; }
-   created=$(herdr worktree create --cwd "$parent" --branch "worktree-$name" --base "$(git rev-parse HEAD)" --label "$repo/$name" --no-focus) || exit 1
-   pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "workspace $repo/$name, pane $pane, folder $(echo "$created" | jq -r .result.root_pane.cwd)"
-   herdr pane run "$pane" claude --model claude-opus-5-5 --effort high
-   ```
+- A workspace whose agent is `working` is left alone unless the user says to
+  close it anyway.
+- A worktree's workspace, `worktree.is_linked_worktree` in the list, closes
+  like any other and leaves the worktree's folder and branch. When the user
+  means to be rid of the worktree, it is [removed](#remove) instead.
+- Herdr refuses a repository's workspace while its worktrees' workspaces are
+  open, with `workspace_group_close_required`: tell the user which they are and
+  whose agents are `working`, and add `--group`, which closes them all and
+  leaves their folders and branches, only when they say so.
 
-   When the name was picked and its branch exists, pick another; when the user
-   gave it, tell them and stop.
+## Worktree
 
-3. Go on to [Session](#session).
+### Create
 
-## New workspace
+A worktree branches from this session's repository, and outside one, or in one
+without a commit, there is none to make.
 
-- Name: the one the user gives, and nothing else, which is the workspace's
-  label as it stands. A label that a workspace already has stops it.
-- Folder: the current one, unless the user names another, which is written
-  with `$HOME` rather than `~` and must exist.
-- Work: as for a new worktree.
+The name is the user's, else left empty and herdr makes one up. The branch is
+`worktree/<name>`, the workspace `worktree-<name>`, and the folder
+`~/.herdr/worktrees/<repository>/worktree-<name>`. It starts from this
+session's commit, and uncommitted work stays here.
 
-1. Create the workspace and start its agent, as a new worktree does:
+```bash
+name="<name>"
+parent=$(git worktree list --porcelain 2>/dev/null | head -1 | cut -d' ' -f2-)
+base=$(git rev-parse --verify --quiet HEAD 2>/dev/null) && [ -n "$parent" ] || { echo "no repository with a commit here"; exit 1; }
+branch=(); if [ -n "$name" ]; then
+  git rev-parse --verify --quiet "refs/heads/worktree/$name" >/dev/null && { echo "branch worktree/$name exists"; exit 1; }
+  branch=(--branch "worktree/$name")
+fi
+herdr worktree create --cwd "$parent" --base "$base" "${branch[@]}" --no-focus
+```
 
-   ```bash
-   name="<name>"
-   folder=$(cd "<folder>" && pwd) || exit 1
-   herdr workspace list | jq -e --arg l "$name" 'any(.result.workspaces[]; .label == $l)' >/dev/null && { echo "workspace $name exists"; exit 1; }
-   created=$(herdr workspace create --cwd "$folder" --label "$name" --no-focus) || exit 1
-   pane=$(echo "$created" | jq -r .result.root_pane.pane_id); echo "workspace $name, pane $pane, folder $folder"
-   herdr pane run "$pane" claude --model claude-opus-5-5 --effort high
-   ```
+When the branch exists, tell the user and stop.
 
-2. Go on to [Session](#session).
+### List
 
-## Several at once
+`herdr worktree list --cwd "$PWD"`, and the user is told each linked
+worktree's branch, folder and workspace label, the label from
+`herdr workspace list` by its `open_workspace_id`, or that it has no workspace
+open.
 
-When the work names several pieces, as "write tests for each of the three
-parsers", each gets its own worktree or workspace and session, made one after
-another, named `<name>-<n>` from 1. Each prompt is its own piece, and ends on a
-note that the session works at the same time as the others, which it names by
-their workspaces.
+### Remove
 
-## Session
-
-The agent has no name: it is reached by its pane, as `<pane>` below.
-
-1. Wait for the agent, which herdr finds in its pane within seconds, to be
-   `idle`, or `blocked` at a question. The wait prints the state it ends in.
-
-   ```bash
-   for i in $(seq 30); do case "$(herdr agent get <pane> 2>/dev/null | jq -r .result.agent.agent_status)" in idle|blocked) break ;; esac; sleep 1; done; herdr agent get <pane> 2>/dev/null | jq -rs '.[0].result.agent.agent_status // "not found"'
-   ```
-
-   When it is not `idle`, read the pane with
-   `herdr pane read <pane> --source visible`, which works too where the
-   harness never came up. A question whether to trust the folder is yours to
-   accept: choose the trusting option with
-   `herdr agent send-keys <pane> <keys>`, `down` then `enter` where Claude Code
-   selects "No, exit", and wait with
-   `herdr agent wait <pane> --until idle --timeout 60000`. Any other prompt,
-   such as a login, is the user's: tell them what it asks, and send nothing.
-
-2. With work, write the session's prompt and send it. The prompt is the work in
-   the user's words with the skills they named for it, or the handoff compiled
-   for it, and the context from this conversation the work needs to start from
-   it alone. A worktree's prompt names its branch and the parent checkout's
-   path. Where the prompt has a line that reads `PROMPT`, pick another word.
-
-   ```bash
-   herdr agent prompt <pane> "$(cat <<'PROMPT'
-   <prompt>
-   PROMPT
-   )" --wait --until working --until blocked --timeout 30000
-   ```
-
-   When the agent ends up `blocked`, or the wait times out or stalls, read its
-   pane, tell the user what it shows, and send nothing twice.
-
-3. Tell the user in this form, with `Worktree` or `Workspace` as the kind, and
-   the line on failed ones left out when none failed:
-
-   ```text
-   **<kind>: <workspace>, <workspace>** (<model> at <effort>)\
-   <the work, in one or two sentences, or "No work sent.">\
-   Failed: `<workspace>` (<why, in a few words>)
-   ```
-
-## List
-
-Worktrees are this repository's: `herdr worktree list --cwd "$PWD"`, and the
-user is told each one's branch, folder and workspace. Workspaces are all of
-herdr's: `herdr workspace list`, and the user is told each one's label, folder
-and agent status.
-
-## Remove
-
-Only what the user names is removed, found by its workspace label in the
-lists above. A workspace whose agent is `working` is left
-alone unless the user says to remove it anyway.
+Only what the user names is removed, found among this repository's worktrees by
+its workspace label or its branch. Another repository's worktree is removed
+from that repository's folder. A worktree whose agent is `working` is left
+alone unless the user says to remove it anyway, which leaves out the line that
+stops at it.
 
 A worktree is removed whole: its folder, its workspace and its branch, merged
 or not, since the branch is the worktree's own. Herdr refuses a worktree with
-uncommitted files: tell the user, and force it only when they say so.
+uncommitted files: tell the user, and add `--force` only when they say so.
 
 ```bash
-label="<workspace>"
-id=$(herdr workspace list | jq -r --arg l "$label" '.result.workspaces[] | select(.label == $l) | .workspace_id')
-wt=$(herdr worktree list --cwd "$PWD" | jq -c --arg id "$id" '.result.source.repo_root as $repo | .result.worktrees[] | select(.is_linked_worktree and .open_workspace_id == $id) | {branch, repo: $repo}')
-[ -n "$id" ] && [ -n "$wt" ] || { echo "no worktree $label"; exit 1; }
-branch=$(echo "$wt" | jq -r .branch); repo=$(echo "$wt" | jq -r .repo); cd "$repo" || exit 1
-tip=$(git rev-parse --short "$branch"); unmerged=$(git rev-list --count "HEAD..$branch")
-out=$(herdr worktree remove --workspace "$id")
-echo "$out" | jq -e .result >/dev/null || { echo "$out"; exit 1; }
-git branch -D "$branch" >/dev/null && echo "removed $label, branch $branch at $tip with $unmerged unmerged commits"
+key="<workspace label or branch>"
+ws=$(herdr workspace list | jq -c '[.result.workspaces[] | {key: .workspace_id, value: {label, status: .agent_status}}] | from_entries'); [ -n "$ws" ] || exit 1
+wt=$(herdr worktree list --cwd "$PWD" | jq -c --arg k "$key" --argjson w "$ws" '.result.source.repo_root as $repo | [.result.worktrees[] | select(.is_linked_worktree and (.branch == $k or (.open_workspace_id != null and $w[.open_workspace_id].label == $k))) | {id: .open_workspace_id, status: (if .open_workspace_id then $w[.open_workspace_id].status else null end), branch, path, repo: $repo}] | if length == 1 then .[0] else empty end')
+[ -n "$wt" ] || { echo "no single worktree $key"; exit 1; }
+get() { echo "$wt" | jq -r ".$1 // empty"; }
+id=$(get id); branch=$(get branch); repo=$(get repo); cd "$repo" || exit 1
+[ -n "$branch" ] || { echo "$key has no branch"; exit 1; }
+[ "$(get status)" != working ] || [ "$id" = "$HERDR_WORKSPACE_ID" ] || { echo "agent working in $key"; exit 1; }
+tip=$(git rev-parse --short "refs/heads/$branch"); unmerged=$(git rev-list --count "HEAD..refs/heads/$branch")
+if [ -n "$id" ]; then herdr worktree remove --workspace "$id" >/dev/null || exit 1; else git worktree remove "$(get path)" || exit 1; fi
+git branch -D "$branch" >/dev/null && echo "removed $key, branch $branch at $tip with $unmerged unmerged commits"
 ```
 
-When the branch had unmerged commits, tell the user its tip, which brings it
-back with `git branch <branch> <tip>` for a couple of weeks.
+A worktree with no workspace open is removed by git alone, since herdr removes
+a worktree by its workspace and opening one would open the repository's too.
+Git refuses uncommitted files as herdr does, and `--force` goes to whichever
+runs. When the branch had unmerged commits, tell the user its tip, which
+brings it back with `git branch <branch> <tip>` for a couple of weeks.
 
 A session removing the worktree it runs in closes with it, before the branch
-is gone. It tells the user first what goes, then runs the lines above as a
-file with `setsid -f bash <file>`, which outlives its pane.
-
-A workspace is closed, with the panes and agents in it:
-`herdr workspace close <workspace id>`, its id from `herdr workspace list`. A
-worktree's workspace is removed as a worktree, since closing it alone leaves
-the folder and branch behind.
-
-Tell the user what was removed, and what was kept and why.
+is gone, and cannot report after. It first checks that `git status --porcelain`
+is empty, tells the user what goes with the branch's tip and unmerged commits,
+then writes the lines above to a file outside the worktree and runs it with
+`setsid -f bash <file>`, which outlives its pane.

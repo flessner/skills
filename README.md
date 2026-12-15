@@ -11,8 +11,7 @@ npx skills add flessner/skills -g
 - `design`: design or polish a user interface, and audit it for the common
   problems of an interface.
 - `handoff`: compile the conversation into a handoff for a fresh agent.
-- `herdr`: make, list and remove worktrees and workspaces in herdr, each new
-  one with an agent session in it.
+- `herdr`: manage workspaces and worktrees in herdr.
 - `implement`: build settled work, prove it works and commit it, ready for
   review.
 - `sketch`: interview the user in short rounds of questions on what the work is

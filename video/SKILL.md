@@ -61,8 +61,8 @@ piece in the person's place.
 ## Stops
 
 A stop is one message in its form, with nothing before or after it. Then wait
-for the reply. Ask nothing, offer nothing, and don't describe a reference the person
-gave.
+for the reply. Ask nothing, offer nothing, and don't describe a reference
+the person gave.
 
 ```text
 ## Story: <subject>

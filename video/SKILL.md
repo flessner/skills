@@ -73,52 +73,39 @@ Used unless the request or the settled form says otherwise.
 
 ## Stops
 
-A stop is one message, its form with nothing before or after it, and then the
-session waits for the reply. It asks nothing and offers nothing: no questions,
-no options, no proposal, no plan, no handing a choice back, and no prompt for
-what to reply or send. It names no default and does not describe a reference the
-person gave.
-
-Story shows what the research found, in this form:
+A stop is one message in its form, with nothing before or after it. Then wait
+for the reply. Ask nothing, offer nothing, name no default, and don't describe
+a reference the person gave.
 
 ```text
-## Story: <the subject's name or names alone>
+## Story: <subject>
 
-<a vita of at most three sentences>
+<vita, up to three sentences>
 
 **Events**
-- <date> <event>
+- <YYYY-MM-DD> <event>
 
 **Characters**
-- <name>, <what they were to the subject>
+- <name>, <role>
 ```
 
-- Events are what is notable across the whole course of each subject, at most
-  100, in date order. A date is written `YYYY-MM-DD`, or as much of it as is
-  known. Each event is one thing that happened, in one sentence of at most 20
-  words that reads on its own and names its subject. The session adds no
-  judgement of its own; what a source says is quoted and attributed.
-- Characters are at most 12 named people, animals, teams or organisations from
-  the events, in the order they first appear, each with what they were to the
-  subject in at most eight words, without a verb or a date. Not the subjects,
-  crowds, the public or the press.
-- Form begins `## Form: <the subject's name or names alone>` and shows the
-  gathered material, each with its sheet, and, unless the song is named, at
-  least five songs that fit the feel, each with its recording, version, source
-  and sheet, and where its words bear on what the piece is
-  about, timed and in the session's words.
-- Story locks what the piece is about, beyond naming its subject, and how it
-  feels, in the person's own words; it is skipped only when the request states
-  both, never inferred from a song or a reference. Form locks the song, which
-  recording; its stretch, from and to; and the form: what becomes of the
-  picture, whether words are on screen and what they do, and how it moves. It
-  is never skipped.
-- The work goes on past a stop only when every item that stop locks has an
-  answer from the person. After a reply, the session asks only about such an
-  item still open or what it could not follow, and waits again. An item the
-  person hands to the session is decided from this piece's finds and the
-  person's words. What they say beyond the items, such as a
-  critique, is followed.
+- Events: the notable ones across each subject's whole course, up to 100,
+  oldest first. One sentence each, at most 20 words, standing on its own. No
+  judgement of your own; quote sources.
+- Characters: up to 12 names from the events, in order of first appearance.
+  Role in at most eight words.
+- Form begins `## Form: <subject>` and shows the gathered material, each with
+  its sheet, and, unless the song is named, at least five songs that fit the
+  feel, each with its recording, version, source and sheet, and where its words
+  bear on what the piece is about, timed and in the session's words.
+- Story locks what the piece is about and how it feels, in the person's own
+  words. Skip it only when the request states both. Form locks the song and
+  its recording, the stretch, and the form: what becomes of the picture,
+  whether words are on screen and what they do, how it moves. Form is never
+  skipped.
+- Go on only when every item the stop locks is answered. Ask only about what
+  is still open or unclear, then wait again. Decide what the person hands over
+  from the finds and their words, and follow whatever else they say.
 
 ## Craft
 

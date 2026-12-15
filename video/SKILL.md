@@ -29,17 +29,23 @@ Never use other people's edits.
    sub-agent the same brief and the file, to dig where it is thin and delete
    what repeats. Read the whole file. Leave the song, any reference and all
    downloads for later.
-2. Story:
+2. Find up to ten narratives in `./RESEARCH.md` that fit the request, the
+   well-known ones and the ones few people know. Each rests on its own facts and
+   has footage.
 
    ```text
    ## Story: <subject, in a few words>
 
    <what the subject is, in two to three sentences>
+
+   **Narratives**
+   - **<title>**: <what happened, in one sentence>
    ```
 
-   Don't propose a story or a mood. Send exactly this as your final message and
-   end your turn. Don't continue until the user has settled what the piece is
-   about and how it feels. Then say back what you understood.
+   Don't rank them, recommend one or suggest a mood. Send exactly this, with
+   nothing added, as your final message and end your turn. Don't continue until
+   the user has settled what the piece is about and how it feels. Then say back
+   what you understood.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.

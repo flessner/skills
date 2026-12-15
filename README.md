@@ -8,8 +8,6 @@ npx skills add flessner/skills -g
 
 - `artifact`: write and edit HTML artifacts, shown by a local viewer.
 - `council`: get a council of other models to review or advise.
-- `design`: design or polish a user interface, and audit it for the common
-  problems of an interface.
 - `handoff`: compile the conversation into a handoff for a fresh agent.
 - `herdr`: manage workspaces and worktrees in herdr.
 - `implement`: build settled work, prove it works and commit it, ready for

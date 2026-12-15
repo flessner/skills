@@ -32,9 +32,9 @@ Never use other people's edits.
    ```
 
    List up to 100 notable events across each subject's course, oldest first.
-   Write each in one sentence of at most 20 words that stands on its own. Leave
-   out judgement. List up to 12 characters from the events, in order of first
-   appearance, each role in at most eight words.
+   Write each in one sentence that stands on its own. Leave out judgement. List
+   up to 12 characters from the events, in order of first appearance, each with
+   their role.
 
    Don't continue until the user settles what the piece is about and how it
    feels, in their own words. Skip this step only if the request states both.

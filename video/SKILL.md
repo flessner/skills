@@ -11,8 +11,8 @@ Run a tool's `--help` before using it. Run HyperFrames as
 
 ## Edit
 
-A vertical video, 1080x1920 at 30 fps, set to a song. Never use other people's
-edits.
+A vertical video, 1080x1920 at 30 fps unless asked otherwise, set to a song.
+Never use other people's edits.
 
 1. Research each subject from independent sources: its whole course, the people
    around it, how it was received. Note sources and dates. Leave the song, any
@@ -38,9 +38,7 @@ edits.
 
    Don't continue until the user settles what the piece is about and how it
    feels, in their own words. Skip this step only if the request states both.
-   A subject, artist, song or reference states neither.
-3. Gather what Story settled first, and note every source. Material posted in
-   public is fine to use. Take the sharpest copy of each. Get the named song's
+3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.
 4. Mine each file into its own folder (`--out sheets/<file>`). For video, run

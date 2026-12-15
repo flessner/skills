@@ -30,16 +30,16 @@ Never use other people's edits.
    what repeats. Read the whole file. Leave the song, any reference and all
    downloads for later.
 2. Find up to ten narratives in `./RESEARCH.md` that fit the request, the
-   well-known ones and the ones few people know. Each rests on its own facts and
-   has footage.
+   well-known ones and the ones few people know. Each has footage. Tell each by
+   its own facts, so it couldn't be about anyone else.
 
    ```text
-   ## Story: <subject, in a few words>
+   ## Story: <the subject's name, nothing else>
 
    <what the subject is, in two to three sentences>
 
    **Narratives**
-   - **<title>**: <what happened, in one sentence>
+   - **<Title in Title Case>**: <what happened, in one sentence>
    ```
 
    Don't rank them, recommend one or suggest a mood. Send exactly this, with

@@ -14,8 +14,9 @@ npx skills add flessner/skills -g
   review.
 - `sketch`: interview the user in short rounds of questions on what the work is
   and its costly decisions, and sketch the design to build from.
-- `video`: make a short video that the person directs at two stops, Story and
-  Form, starting with edits: footage cut to a song.
+- `video`: make videos with the person who asks for them, who settles what
+  matters before the work goes on; its first type is edits, footage cut to a
+  song.
 
 ## License
 

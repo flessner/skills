@@ -7,14 +7,12 @@ This skill makes a short video with the person who asked for it. They direct it
 at two stops: at Story they settle what the piece is about and how it feels, at
 Form the song and the form. The session researches, gathers and makes the
 piece, and decides only what the stops do not lock. It works from the
-conversation, and nothing of an earlier piece is read or reused. The project's
-`AGENTS.md`, read first, holds its taste. No model judges the piece in the
-person's place.
+conversation, and nothing of an earlier piece is read or reused. No model
+judges the piece in the person's place.
 
 ## Defaults
 
-Used unless the request, the project's `AGENTS.md` or the settled form says
-otherwise.
+Used unless the request or the settled form says otherwise.
 
 - Frame: 1080x1920 at 30 fps
 - Length: the stretch of the song settled at Form
@@ -54,9 +52,8 @@ otherwise.
    about them is timed on the recording itself.
 5. Form: a stop, as [Stops](#stops) gives it.
 6. Make: gather what the settled form still needs, then make it, its own
-   elements included, in the tool that fits the form, HyperFrames among them
-   (`npx -y hyperframes@0.10 docs`, read for how to build, not for what to
-   make), and mix its sound there. Video that is used is first cut to a clip
+   elements included, in HyperFrames (`npx -y hyperframes@0.10 docs`, read for
+   how to build, not for what to make), and mix its sound there. Video that is used is first cut to a clip
    that starts at 0 at a constant rate, and the song to a lossless file that
    starts at 0; an edge given roughly is set where no word is sung, unless the
    form wants the cut. Where the form times anything to the beat, beats come
@@ -100,7 +97,7 @@ Story shows what the research found, in this form:
   - <date> <what happened> (<footage found: link, who posted it, what kind, its length, its quality where listed>)
 
 **Characters**
-- <a person, horse or rival>, <their part>
+- <who or what took part>, <their part>
 ```
 
 - Each thread carries the dated events needed to follow it across its course,
@@ -121,8 +118,8 @@ Story shows what the research found, in this form:
 - The work goes on past a stop only when every item that stop locks has an
   answer from the person. After a reply, the session asks only about such an
   item still open or what it could not follow, and waits again. An item the
-  person hands to the session is decided from this piece's finds, the person's
-  words and the project's taste. What they say beyond the items, such as a
+  person hands to the session is decided from this piece's finds and the
+  person's words. What they say beyond the items, such as a
   critique, is followed.
 
 ## Craft

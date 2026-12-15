@@ -14,16 +14,20 @@ Run a tool's `--help` before using it. Run HyperFrames as
 A vertical video, 1080x1920 at 30 fps unless asked otherwise, set to a song.
 Never use other people's edits.
 
-1. Give a sub-agent the request word for word and have it write `./RESEARCH.md`,
-   with dates and sources. It covers everything that could shape a story or the
-   edit: all the subject did, the people around it, what was said about it at
-   the time, and the footage, photos and audio that exist. It looks for base
-   material, not edits, and keeps searching until nothing new turns up.
+1. Give a sub-agent only this brief, word for word, and none of this
+   conversation:
+
+   > Research <subject> from its origins to today, and the original footage,
+   > photos and audio of it, from first-hand sources. Write it to
+   > `./RESEARCH.md`. Give famous events one line each and dig for what few
+   > people know. One line is one fact, with its date and a source you opened.
+   > Link the media beside the fact it shows, with length and resolution. No
+   > comments, ideas or fan-made videos. Stop when fresh sources add nothing.
 
    Wait for it without searching or choosing a story yourself. Then give a fresh
-   sub-agent the request and the file, to find what is missing and add it.
-   Repeat until one finds nothing to add, then read the whole file. Leave any
-   reference and all downloads for later.
+   sub-agent the same brief and the file, to dig where it is thin and delete
+   what repeats. Read the whole file. Leave the song, any reference and all
+   downloads for later.
 2. Story:
 
    ```text
@@ -32,9 +36,9 @@ Never use other people's edits.
    <what the subject is, in two to three sentences>
    ```
 
-   Send exactly this as your final message and end your turn. Don't continue
-   until the user has settled what the piece is about and how it feels. Then say
-   back what you understood.
+   Don't propose a story or a mood. Send exactly this as your final message and
+   end your turn. Don't continue until the user has settled what the piece is
+   about and how it feels. Then say back what you understood.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.

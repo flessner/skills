@@ -1,6 +1,6 @@
 ---
 name: video
-description: Make a video, edit or fan edit with the user.
+description: Make videos and edits.
 ---
 
 Run `scripts/<tool> --help` before using a tool. Run HyperFrames as

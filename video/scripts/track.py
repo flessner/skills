@@ -3,8 +3,8 @@
 laid in moves with it.
 
   track.py grid   clip.mp4 --quad X,Y X,Y X,Y X,Y        look at a quad before tracking it
-  track.py point  clip.mp4 --at X,Y                     a point: a head, a piece, a horse, a car
-  track.py plane  clip.mp4 --quad X,Y X,Y X,Y X,Y       a surface: turf, a road, a table, a wall
+  track.py point  clip.mp4 --at X,Y                     a point with detail around it
+  track.py plane  clip.mp4 --quad X,Y X,Y X,Y X,Y       a flat surface with texture
   track.py camera clip.mp4                              the background as a whole
   track.py lay    clip.mp4 track.json --image layer.png  lay a picture in along a track, to check it
 
@@ -1258,7 +1258,7 @@ def main():
     g.add_argument("--tiles", type=int, default=1, help="how far the drawn grid reaches beyond the quad, in quads (default 1)")
 
     pl = sub.add_parser("plane", help="follow a surface",
-                        description="Follows a flat surface through the shot and gives, for every frame, the four corners and the CSS matrix3d that lays an element onto it. The surface needs some texture of its own in and around the quad; where it has too little, --features frame follows the whole picture instead, which is right when the camera only turns and zooms from one spot (a broadcast camera on a tower) and wrong when it travels.")
+                        description="Follows a flat surface through the shot and gives, for every frame, the four corners and the CSS matrix3d that lays an element onto it. The surface needs some texture of its own in and around the quad; where it has too little, --features frame follows the whole picture instead, which is right when the camera only turns and zooms from one spot (a camera fixed in one place) and wrong when it travels.")
     common(pl)
     pl.add_argument("--quad", type=parse_xy, nargs="+", required=True, metavar="X,Y", help=quad_help)
     pl.add_argument("--element", type=parse_size, help="WxH of the element that is laid in, in --frame pixels (default: the quad's own size in frame --ref)")
@@ -1283,7 +1283,7 @@ def main():
     ca.add_argument("--snap", type=float, default=16.0, help=argparse.SUPPRESS)
 
     po = sub.add_parser("point", help="follow a point",
-                        description="Follows a point and the patch around it, and gives its place, turn and scale for every frame. Pick a point with detail around it that keeps its look: the knot of a tie, a badge, a rider's cap, a number cloth. For something that turns, such as a head, take the whole of it as one large patch (--patch 240 on a head that fills a third of a 1080 wide frame): a nose or an eye alone changes too much and is lost. When something passes in front of the point the track ends there; start a second one from a --ref after it. In the preview green is checked against the reference frame, teal against an earlier frame.")
+                        description="Follows a point and the patch around it, and gives its place, turn and scale for every frame. Pick a point with detail around it that keeps its look: a small mark, a badge, a pattern. For something that turns, such as a head, take the whole of it as one large patch (--patch about the size of the thing): a nose or an eye alone changes too much and is lost. When something passes in front of the point the track ends there; start a second one from a --ref after it. In the preview green is checked against the reference frame, teal against an earlier frame.")
     common(po)
     po.add_argument("--at", type=parse_xy, required=True, metavar="X,Y", help="the point in frame --ref, in the clip's pixels")
     po.add_argument("--patch", type=float, default=0, help="half the side of the patch around the point, in the clip's pixels (default 4.5%% of the longest edge)")

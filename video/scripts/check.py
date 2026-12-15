@@ -2,8 +2,9 @@
 """Measures a finished render and reports what it found, with times.
 
     check.py render.mp4
-    check.py render.mp4 --length 31.5 --beats beats.json --from 62
-    check.py render.mp4 --size 1920x1080 --fps 25 --json
+    check.py render.mp4 --length <seconds> --beats beats.json --from <from>
+    check.py render.mp4 --size <width>x<height> --fps <fps> --json
+    check.py render.mp4 --observe
 
 Reports, in this order:
 
@@ -15,7 +16,7 @@ Reports, in this order:
   loudness      integrated loudness (LUFS), loudness range, true peak (dBTP)
   cuts          the time of every candidate cut (sheet.py's detector), and with
                 --beats each cut's offset to the nearest beat
-  observations  one line each, with its time: black stretches (and black but
+  observations  only with --observe, one line each, with its time: black stretches (and black but
                 for a small bright area); dark stretches of 1 s or more;
                 stretches of 1 s or more in which nothing moves (each frame
                 like the one before and like the first of the stretch); silent
@@ -26,7 +27,7 @@ Reports, in this order:
 Exits 1 only for these faults, and 0 otherwise:
 
   - the picture or the sound does not decode, or decodes only in part
-  - the size as shown is not --size, or the frame rate is not --fps
+  - the size as shown is not --size, or the frame rate is not --fps, when given
   - the length is outside --length, when --length is given
   - the true peak is above --peak
   - the sound and the picture differ in length by more than a frame
@@ -110,14 +111,16 @@ def sound_edge(seg, sample):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video")
-    ap.add_argument("--size", default="1080x1920", help="the size asked for, WxH as shown, or any (default 1080x1920)")
-    ap.add_argument("--fps", type=float, default=30, help="the frame rate asked for, 0 for any (default 30)")
+    ap.add_argument("--size", default="any", help="the size asked for, WxH as shown, or any (default any)")
+    ap.add_argument("--fps", type=float, default=0, help="the frame rate asked for, 0 for any (default 0)")
     ap.add_argument("--length", help="the length asked for in seconds, MIN-MAX or one number (default any)")
     ap.add_argument("--peak", type=float, default=-1, help="the true peak the sound may reach, dBTP (default -1)")
     ap.add_argument("--beats", help="beat times: hyperframes beats JSON, a JSON list or numbers in a text file")
     ap.add_argument("--from", dest="start", type=float, default=0, help="where the piece starts in the song the beats "
                     "are of, seconds (as sheet.py song --from; default 0)")
     ap.add_argument("--json", action="store_true", help="print the report as JSON")
+    ap.add_argument("--observe", action="store_true", help="also list black, dark, still and silent stretches and "
+                    "very short shots, with their times")
     args = ap.parse_args()
 
     r = run(["ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", args.video])
@@ -230,15 +233,18 @@ def main():
 
 def report(args, facts, loud, cuts, seen, faults):
     if args.json:
-        print(json.dumps({"file": facts, "loudness": loud, "cuts": cuts, "observations": [{"time": round(float(t), 3), "what": w}
-                          for t, w in seen], "faults": faults}, indent=1))
+        out = {"file": facts, "loudness": loud, "cuts": cuts, "faults": faults}
+        if args.observe:
+            out["observations"] = [{"time": round(float(t), 3), "what": w} for t, w in seen]
+        print(json.dumps(out, indent=1))
     else:
         print("file      " + ", ".join(f"{k} {val}" for k, val in facts.items()))
         print("loudness  " + (", ".join(f"{k} {'-inf' if val is None else val}" for k, val in loud.items()) or "no sound"))
         print("cuts      " + (" ".join(f"{c['time']:.2f}" + (f" ({c['to_nearest_beat']:+.3f})" if "to_nearest_beat" in c else "")
                                        for c in cuts) or "none") + ("  (offset to the nearest beat in brackets)" if args.beats else ""))
-        print("observations")
-        print("\n".join(f"  {clock(t)}  {w}" for t, w in seen) or "  none")
+        if args.observe:
+            print("observations")
+            print("\n".join(f"  {clock(t)}  {w}" for t, w in seen) or "  none")
         print("faults")
         print("\n".join(f"  {f}" for f in faults) or "  none")
     sys.exit(1 if faults else 0)

@@ -7,7 +7,7 @@
     sheet.py clip.mp4 --range 7.0 8.0       every frame from 7.0 s to 8.0 s, at full size
     sheet.py clip.mp4 --at 3.2 11.5 29      the frame nearest each time, at full size
     sheet.py clip.mp4 --at 3.2 --grid       with lines every so many pixels, labelled
-    sheet.py song song.mp3 --from 62 --to 92 --beats beats.json --cuts render.mp4
+    sheet.py song song.mp3 --from <from> --to <to> --beats beats.json --cuts render.mp4
 
   overview   sampled frames, the first of every 1/--fps seconds, small, in reading
              order (overview-NN.jpg). What lasts less than a sample step can fall

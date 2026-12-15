@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The time of every sung word in the stretch of a song a piece uses.
 
-    words.py song-full.mp3 --find "Artist Title" --from 96.5 --to 127.8 --out words.json
-    words.py song-full.mp3 --lrc lyrics.lrc --from 96.5 --to 127.8 --out words.json --js
+    words.py song-full.mp3 --find "<artist> <title>" --from <from> --to <to> --out words.json
+    words.py song-full.mp3 --lrc lyrics.lrc --from <from> --to <to> --out words.json --js
 
 Sung lines come with their times from LRCLIB; this places every word inside
 its line. A word starts where the voice starts something: the words of a

@@ -2,7 +2,7 @@
 """matte.py: a clean, steady cut-out of the subject of a shot.
 
   matte.py shot.mp4 --out mat/shot                 the largest subject
-  matte.py shot.mp4 --out mat/shot --keep 540,900  the subject at that point of the first frame
+  matte.py shot.mp4 --out mat/shot --keep X,Y      the subject at that point of the first frame
   matte.py shot.mp4 --ss 2.0 --to 4.5 --keep all   a stretch of a file, everything the model sees
   matte.py still.jpg --out mat/still               a still
 
@@ -37,12 +37,12 @@ closer jumps in size, hair is ragged, motion blur is soft. The exit status is
 frame is empty.
 
 Models (rembg's):
-  u2net            what stands out in the frame: a person, a car, a horse alone   (default)
+  u2net            what stands out in the frame: a single subject     (default)
   u2net_human_seg  people only, without what they hold or sit at
   isnet-anime      drawn characters; three times slower, finer edges
   birefnet-general-lite
-                   the most exact by far, where u2net sees half a subject or none: horses in a
-                   race, a dark subject, a busy frame. Thirty times slower than u2net; with
+                   the most exact by far, where u2net sees half a subject or none: several
+                   moving subjects, a dark subject, a busy frame. Thirty times slower than u2net; with
                    --every 3 a shot of three seconds takes some minutes, a still a few seconds.
   A model the machine lacks is fetched on first use (birefnet 214 MB).
 

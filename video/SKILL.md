@@ -20,11 +20,13 @@ otherwise.
 
 ## Steps
 
-1. Research what the request names: what exists about it and what is available
-   of it, in its own languages, past the first page of results, from
-   independent sources, as plain notes with their source, and their date where
-   they have one. Nothing is gathered yet, and other people's edits are not
-   studied.
+1. Research what the request names, in its own languages, past the first page
+   of results, from independent sources: its whole course, its highs and lows,
+   the threads that run through it, and who and what took part, each with its
+   source and its date where it has one. For each event, search what footage
+   of it is posted in public (`yt-dlp --flat-playlist "ytsearch20:<query>"`):
+   who posted it, what kind, in what quality. Nothing is downloaded yet, and
+   other people's edits are not studied.
 2. Story: a stop, as [Stops](#stops) gives it.
 3. Gather material of any kind the piece could use, noting each source, with
    `yt-dlp` for video and sound posted in public; and the named song's
@@ -62,45 +64,49 @@ otherwise.
    **Made from**
    - <source>, <what was taken from it>
    **Decided alone**
-   - <each choice nobody settled, and each item answered "your call">
+   - <each choice nobody settled, and each item the person handed to the session>
    ```
 
 ## Stops
 
-A stop is one message, and then the session waits for the reply. It asks in
-the message itself, never through a tool for questions.
+A stop is one message, and then the session waits for the reply. It asks
+nothing and offers nothing: no questions, no options, no proposal, no plan, and
+no handing a choice back. It names no default and does not describe a
+reference the person gave.
+
+Story shows what the research found, in this form:
 
 ```text
-## <the request, as the person put it>
+## Story: <the subject>
 
-<what was asked for, in the session's words, one to three sentences>
+<a vita in about three sentences of prose>
 
-**Found**
-- <what exists, plainly> (<source>, <its date or time, where it has one>)
+**Narratives**
+- **<a thread that runs through it>, <years>**
+  - <date> <what happened> (<footage in public: who, what kind, what quality>)
 
-**Questions**
-**Q<n>: <an item still unanswered, or what is unclear>?**
+**Characters**
+- <a person, horse or rival>, <their part>
 ```
 
+- Each event stands under the thread it belongs to most; none is called
+  notable, and no thread is written as an idea for the piece. An event nobody
+  filmed says so.
+- Form begins `## Form: <the subject>` and shows the gathered material, each
+  with its sheet, and, unless the song is named, at least five songs that fit
+  the feel, each with its recording, version, source and sheet, and where its
+  words bear on what the piece is about, timed and in the session's words.
 - Story locks what the piece is about, beyond naming its subject, and how it
-  feels, in the person's own words. It is skipped only when the request answers
-  both. Form locks the song, which recording; its stretch, from and to; and the
-  form: what becomes of the picture, whether words are on screen and what they
-  do, and how it moves. It is never skipped.
-- Finds stand in the order of their sources or dates, never of interest; they
-  are not called notable, and not written as angles or ideas for the piece. At
-  Form a find from video names its sheet. A song find is a song that fits the
-  feel, with its recording, version, source and sheet, and, where it has lyrics
-  that bear on what the piece is about, where and how, timed and in the
-  session's words. No find is picked for the person.
-- Questions are asked only for a locked item still unanswered, or for what is
-  unclear: no options to pick from, no proposal, no plan to accept.
-  **Questions** is left out when nothing is open. After a reply, what is still
-  open is asked again, without the rest of the message.
+  feels, in the person's own words; it is skipped only when the request
+  answers both. Form locks the song, which recording; its stretch, from and
+  to; and the form: what becomes of the picture, whether words are on screen
+  and what they do, and how it moves. It is never skipped.
 - The work goes on only when every locked item has an answer from the person.
-  "Your call" is an answer, and the item is then decided alone, from this
-  piece's finds, the person's words and the project's taste. What they say
-  beyond the items, such as a critique, is followed.
+  After a reply, the session asks only about a locked item still open or what
+  it could not follow, and waits again. An item the person hands to the
+  session is decided from this piece's finds, the person's words and the
+  project's taste. What they say beyond the items, such as a critique, is
+  followed.
 
 ## Craft
 

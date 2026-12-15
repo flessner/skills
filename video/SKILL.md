@@ -8,8 +8,8 @@ List `scripts/` and run a tool's `--help` before using it. Run HyperFrames as
 
 ## Edit
 
-Footage cut to a song. Never use other people's edits, and study only one the
-request gives, after Story.
+Never use other people's edits, and study only one the request gives, after
+Story.
 
 1. Research each subject in its own languages, past the first results, from
    independent sources: its whole course, the people around it, how it was
@@ -30,18 +30,19 @@ request gives, after Story.
    ```
 
    List up to 100 notable events across each subject's course, oldest first.
-   Write each in one sentence of at most 20 words that stands on its own. Give
-   judgement only as a quote, with its source. List up to 12 characters from
-   the events, in order of first appearance, each role in at most eight words.
+   Write each in one sentence of at most 20 words that stands on its own. Leave
+   out judgement. List up to 12 characters from the events, in order of first
+   appearance, each role in at most eight words.
 
    Don't continue until the person settles what the piece is about and how it
    feels, in their own words. Skip this step only if the request states both.
    A subject, artist, song or reference states neither.
 3. Gather what Story settled first, past the first results, in the subject's
    languages, from video sites (`yt-dlp`), broadcasters, archives and social
-   media. Take the sharpest copy of each and note every source. Get the named
-   song's recordings, or songs that fit what Story settled, and check each
-   uploader and length against the release. Don't bypass a refused download.
+   media. Material posted in public is fine to use. Take the sharpest copy of
+   each and note every source. Get the named song's recordings, or songs that
+   fit what Story settled, and check each uploader and length against the
+   release. Don't bypass a refused download.
 4. Mine each file into its own folder (`--out sheets/<file>`). For video, run
    `sheet.py --shots` (`--overview` for long takes) and keep a timed log of
    picture, sound, watermarks and burned-in subtitles. For songs, run `sheet.py
@@ -51,9 +52,9 @@ request gives, after Story.
    recording, version, source and sheet, and where its words touch the piece,
    timed, in your words.
 
-   Don't continue until the person settles the song and recording, the
-   stretch, and the form: the picture, words on screen and their role, the
-   movement.
+   Don't continue until the person settles the song and recording, the stretch,
+   and the whole form: the picture, words on screen and their role, the
+   movement, and every other choice the piece makes.
 6. Make: build and mix the piece in HyperFrames, using `hyperframes docs` for
    how, not for what. Encode clips at a constant frame rate and the song's
    stretch as a lossless file, each starting at 0. If the form sets sung words,
@@ -73,6 +74,5 @@ request gives, after Story.
    **Made from**
    - <source>, <what was taken>
    **Decided alone**
-   - <choice nobody settled>
    - <item handed over>
    ```

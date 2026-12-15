@@ -37,8 +37,8 @@ Never use other people's edits.
    their role.
 
    Don't continue until you and the user share an understanding of what the
-   piece is about and how it feels. Ask with nothing to pick from, and say back
-   what you understood in your own words.
+   piece is about and how it feels. Name which of these is still open, without
+   a recommendation. Once the user answers, say back what you understood.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.

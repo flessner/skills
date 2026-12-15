@@ -20,9 +20,10 @@ Never use other people's edits.
    > Research <subject> from its origins to today, and the original footage,
    > photos and audio of it, from first-hand sources. Write it to
    > `./RESEARCH.md`. Give famous events one line each and dig for what few
-   > people know. One line is one fact, with its date and a source you opened.
-   > Link the media beside the fact it shows, with length and resolution. No
-   > comments, ideas or fan-made videos. Stop when fresh sources add nothing.
+   > people know. One line is one fact or quote, with its date and a source you
+   > opened. Link the media beside the fact it shows, with length and
+   > resolution. No comments, ideas or fan-made videos. Stop when fresh sources
+   > add nothing.
 
    Wait for it without searching or choosing a story yourself. Then give a fresh
    sub-agent the same brief and the file, to dig where it is thin and delete

@@ -36,8 +36,10 @@ Never use other people's edits.
    up to 12 characters from the events, in order of first appearance, each with
    their role.
 
-   Don't continue until the user settles what the piece is about and how it
-   feels, in their own words. Skip this step only if the request states both.
+   Don't continue until you and the user share an understanding of what the
+   piece is about and how it feels. Ask with nothing to pick from, and say back
+   what you understood in your own words. Skip this step only if the request
+   states both.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.

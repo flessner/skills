@@ -25,22 +25,20 @@ Used unless the request or the settled form says otherwise.
    relationships the sources connect, followed back and forward to see how each
    developed; how the press reported it at the time and how the public took it,
    in headlines, interviews, forums and social posts. Each finding goes into a
-   notes file with its source and its date where it has one. For each event,
-   search for footage posted in public, on video sites, broadcasters' and
-   archives' pages and social media, in the subject's languages (on video
-   sites, `yt-dlp --flat-playlist --print "%(channel)s | %(title)s |
-   %(duration_string)s | %(webpage_url)s" "ytsearch20:<query>"`; a page's
-   formats, without downloading, with `yt-dlp -F <url>`). Nothing is downloaded
-   yet, and other people's edits are not studied, except a reference the person
-   gave.
+   notes file with its source and its date where it has one. Nothing is
+   downloaded yet, and other people's edits are not studied, except a
+   reference the person gave.
 2. Story: a stop, as [Stops](#stops) gives it.
-3. Gather material of any kind the piece could use, noting each source, with
-   `yt-dlp` for video and sound posted in public, and any reference the person
-   gave; and the named song's recordings, or else songs that fit the feel,
-   found by searching from this piece's research and the person's words, not
-   recalled. A recording is checked to be the version it is named as: whose
-   upload it is, and its length beside the release's. A site that refuses a
-   download is not worked around.
+3. Gather material of any kind the piece could use, noting each source: searched
+   for on video sites, broadcasters' and archives' pages and social media, in
+   the subject's languages (on video sites, `yt-dlp --flat-playlist --print
+   "%(channel)s | %(title)s | %(duration_string)s | %(webpage_url)s"
+   "ytsearch20:<query>"`; a page's formats with `yt-dlp -F <url>`), downloaded
+   with `yt-dlp`, with any reference the person gave; and the named song's
+   recordings, or else songs that fit the feel, found by searching from this
+   piece's research and the person's words, not recalled. A recording is checked
+   to be the version it is named as: whose upload it is, and its length beside
+   the release's. A site that refuses a download is not worked around.
 4. Mine each file into its own `--out sheets/<file>`. Video: `sheet.py --shots`
    (`--overview` for long takes) and a timed log of what is seen and heard, its
    source facts, watermarks and burned-in subtitles. Songs: `sheet.py song`,
@@ -89,20 +87,26 @@ Story shows what the research found, in this form:
 ```text
 ## Story: <the subject's name or names alone>
 
-<a vita in about three sentences of prose, from its beginning to today, facts only>
+<a vita of at most three sentences>
 
-**Narratives**
-- **<what connects these events, named by what happened>, <years>**
-  - <date> <what happened> (<footage found: link, who posted it, what kind, its length, its quality where listed>)
+**Events**
+- <date> <event>
 
 **Characters**
-- <who or what took part>, <their part>
+- <name>, <what they were to the subject>
 ```
 
-- Each thread carries the dated events needed to follow it across its course,
-  each event once, under the thread it belongs to most. Events are told
-  without ranking or praise, and no thread is named as a theme or an idea for
-  the piece. An event whose searches found no footage says so.
+- Events are what is notable in the subject's course, at most 100, in one
+  list in date order, with no groups, headings or remarks between them. A date
+  is written `YYYY-MM-DD`, or as much of it as is known. An event is one
+  sentence of at most 20 words: who did what, where, and the result as a
+  figure where there is one. It reads correctly with every other line removed,
+  and gives no cause, meaning or feeling; what someone thought or felt appears
+  only in their own quoted words, with the speaker named.
+- Characters are at most 12 people, animals, teams or organisations with a
+  name, each named in at least one event, in the order they first appear.
+  What they were to the subject is at most eight words, without a verb. The
+  subject is not listed, nor a crowd, the public or the press.
 - Form begins `## Form: <the subject's name or names alone>` and shows the
   gathered material, each with its sheet, and, unless the song is named, at
   least five songs that fit the feel, each with its recording, version, source

@@ -18,14 +18,11 @@ Used unless the request or the settled form says otherwise.
 
 ## Steps
 
-1. Research the subject the request names, leaving its song and any reference
+1. Research each subject the request names, leaving the song and any reference
    for later, in its own languages, past the first page of results, from
-   independent sources: its whole course from its beginning to today, not only
-   the recent or the famous; its highs and lows; the people, rivals and
-   relationships the sources connect, followed back and forward to see how each
-   developed; how the press reported it at the time and how the public took it,
-   in headlines, interviews, forums and social posts. Each finding goes into a
-   notes file with its source and its date where it has one. Nothing is
+   independent sources: its whole course from its beginning to today, the people
+   and relationships around it, and how the press and the public took it. Each
+   finding goes into a notes file with its source and date. Nothing is
    downloaded yet, and other people's edits are not studied.
 2. Story: a stop, as [Stops](#stops) gives it.
 3. Gather material of any kind the piece could use, first for what Story
@@ -82,8 +79,7 @@ no options, no proposal, no plan, no handing a choice back, and no prompt for
 what to reply or send. It names no default and does not describe a reference the
 person gave.
 
-Story shows the course of the subject or subjects as the research found it, in
-this form:
+Story shows what the research found, in this form:
 
 ```text
 ## Story: <the subject's name or names alone>
@@ -97,21 +93,15 @@ this form:
 - <name>, <what they were to the subject>
 ```
 
-- Events are what is notable in its own right across the whole course of each
-  subject, whether or not a piece could use it, at most 100 with no target,
-  fewer where there is less, in one list in date order, with no groups, headings
-  or remarks between them. A date is written `YYYY-MM-DD`, or as much of it as
-  is known. An event is one thing that happened, in one sentence of at most 20
-  words: who did what, and where and the result as a figure where they apply. It
-  reads correctly with every other line removed, refers to none of them, and
-  makes clear which subject it means; it gives no cause, meaning or feeling, and
-  what someone thought, felt or wrote appears only in their own quoted words,
-  with the speaker or source named.
-- Characters are at most 12 people, animals, teams or organisations with a name,
-  one to a line, each named in at least one event, in the order they first
-  appear. What they were to the subject or subjects is at most eight words,
-  without a verb or a date. No subject is listed, nor a crowd, the public or the
-  press.
+- Events are what is notable across the whole course of each subject, at most
+  100, in date order. A date is written `YYYY-MM-DD`, or as much of it as is
+  known. Each event is one thing that happened, in one sentence of at most 20
+  words that reads on its own and names its subject. The session adds no
+  judgement of its own; what a source says is quoted and attributed.
+- Characters are at most 12 named people, animals, teams or organisations from
+  the events, in the order they first appear, each with what they were to the
+  subject in at most eight words, without a verb or a date. Not the subjects,
+  crowds, the public or the press.
 - Form begins `## Form: <the subject's name or names alone>` and shows the
   gathered material, each with its sheet, and, unless the song is named, at
   least five songs that fit the feel, each with its recording, version, source

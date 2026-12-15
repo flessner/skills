@@ -38,8 +38,7 @@ Never use other people's edits.
 
    Don't continue until you and the user share an understanding of what the
    piece is about and how it feels. Ask with nothing to pick from, and say back
-   what you understood in your own words. Skip this step only if the request
-   states both.
+   what you understood in your own words.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.

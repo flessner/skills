@@ -1,27 +1,19 @@
 ---
 name: video
-description: Make videos with the user. Load when they ask for a video, an edit or a fan edit.
+description: Make a video, edit or fan edit with the user.
 ---
 
-Make videos with the person who asked. Each type below gives its steps.
-
-- Take the sharper of two copies.
-- For slow motion, the shot's distinct frames a second times its speed must
-  reach the piece's rate.
-- Read pixel positions off `sheet.py <video> --at <time> --grid`.
-- Fade cut sound edges over a few milliseconds unless meant abrupt. Turn a hot
-  mix down; don't limit it.
-- The tools in `scripts/` explain themselves with `--help`. They need ffmpeg,
-  numpy and opencv; `matte.py` also rembg.
+Run `scripts/<tool> --help` before using a tool. Run HyperFrames as
+`npx -y hyperframes@0.10`.
 
 ## Edit
 
-Footage cut to a song.
+Footage cut to a song. Never use or study other people's edits.
 
 1. Research each subject in its own languages, past the first results, from
-   independent sources: its whole course, the people around it, how press and
-   public took it. Note sources and dates. Leave for later: the song, any
-   reference, downloads. Don't study other people's edits.
+   independent sources: its whole course, the people around it, how it was
+   received. Note sources and dates. Leave the song, any reference and all
+   downloads for later.
 2. Story:
 
    ```text
@@ -36,51 +28,44 @@ Footage cut to a song.
    - <name>, <role>
    ```
 
-   Events: the notable ones across each subject's course, up to 100, oldest
-   first. One sentence each, at most 20 words, standing alone. Judgement only
-   quoted, with its source. Characters: up to 12 names from the events, by
-   first appearance. Role in at most eight words.
+   List up to 100 notable events across each subject's course, oldest first.
+   Write each in one sentence of at most 20 words that stands on its own. Give
+   judgement only as a quote, with its source. List up to 12 characters from
+   the events, in order of first appearance, each role in at most eight words.
 
    Don't continue until the person settles what the piece is about and how it
-   feels, in their words. Skip only if the request states both; a subject or a
-   reference states neither.
-3. Gather, Story's settlement first, in the subject's languages: video sites,
-   broadcasters, archives, social media; never other people's edits. Search
-   YouTube with `yt-dlp --flat-playlist --print "%(channel)s | %(title)s |
-   %(duration_string)s | %(webpage_url)s" "ytsearch20:<query>"`, check formats
-   with `yt-dlp -F <url>`, download with `yt-dlp`. Note every source. Get any
-   reference to study, not to cut from. Get the named song's recordings, or
-   search for songs that fit the feel. Check each recording's uploader and
-   length against the release. Don't bypass a refused download.
-4. Mine each file into `sheets/<file>`. Video: `sheet.py <file> --shots --out
-   sheets/<file>` (`--overview` for long takes), and a timed log of what is
-   seen and heard, source facts, watermarks, burned-in subtitles. Songs:
-   `sheet.py song <song> --out sheets/<file>`; if sung, transcribe the whole
-   recording (`npx -y hyperframes@0.10 transcribe`) and place the synced
-   lyrics (`words.py <song> --find "<artist> <title>" --transcript
-   <transcript.json> --out sheets/<file>/words.json`).
-5. Form: `## Form: <subject>`, the gathered material with its sheets, and,
-   unless the song is named, at least five songs that fit the feel, each with
-   recording, version, source, sheet, and where its words touch the piece,
+   feels, in their own words. Skip this step only if the request states both.
+   A subject or a reference states neither.
+3. Gather what Story settled first, in the subject's languages, from video
+   sites (`yt-dlp`), broadcasters, archives and social media. Take the sharpest
+   copy and note every source. Get any reference only to study it. Get the
+   named song's recordings, or songs that fit the feel, and check each
+   uploader and length against the release. Don't bypass a refused download.
+4. Mine each file into its own folder (`--out sheets/<file>`). For video, run
+   `sheet.py --shots` (`--overview` for long takes) and keep a timed log of
+   picture, sound, watermarks and burned-in subtitles. For songs, run
+   `sheet.py song`. If a song is sung, transcribe the whole recording with
+   `hyperframes transcribe`, then place the lyrics with `words.py --find
+   --transcript --out sheets/<file>/words.json`.
+5. Form: show `## Form: <subject>`, the material with its sheets and, unless
+   the song is named, at least five songs that fit the feel. Give each song's
+   recording, version, source and sheet, and where its words touch the piece,
    timed, in your words.
 
    Don't continue until the person settles the song and recording, the
    stretch, and the form: the picture, words on screen and their role, the
    movement.
-6. Make: gather what's missing, then build and mix in HyperFrames (`npx -y
-   hyperframes@0.10 docs`: how, not what). Cut used video to clips starting at
-   0 at a constant rate, and the stretch to a lossless file starting at 0;
-   start and end a rough stretch between sung words. Count word and beat times
-   from the stretch's start (`words.py` with `--from <from> --to <to>
-   --transcript-at 0`; `check.py --from <from>`). If the form follows the
-   beat: `npx -y hyperframes@0.10 beats <whole song> --json`, checked against
-   the onsets in `sheet.py song <song> --from <from> --to <to> --beats
-   <beats.json>`; tempo can come out half or double.
-7. Look: the whole render and its cuts against what was settled (`sheet.py
-   render.mp4`), then every frame of fast moves, named moments and missed cuts
-   (`--range <from> <to>`); its sound against the stretch's (`sheet.py song
-   render.mp4`); `check.py` with `--size`, `--fps`, `--length`, and `--beats`
-   if the form follows the beat. Fix, and look again.
+6. Make: build and mix the piece in HyperFrames, using `hyperframes docs` for
+   how, not for what. Cut clips at a constant rate and the song's stretch as a
+   lossless file, each starting at 0. Count word and beat times from the
+   stretch's start (`words.py --from --to --transcript-at 0`, `check.py
+   --beats --from`). If the form needs beats, run `hyperframes beats --json`
+   on the whole song and check it with `sheet.py song --beats`, since a tempo
+   can come out half or double.
+7. Look: go through the whole render against what was settled (`sheet.py`),
+   anything unclear frame by frame (`--range`), and its sound against the
+   stretch's (`sheet.py song`). Run `check.py --size --fps --length`. Fix, and
+   look again.
 8. Deliver `render.mp4` with:
 
    ```text

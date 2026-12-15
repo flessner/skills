@@ -3,13 +3,16 @@ name: video
 description: Make videos and edits.
 ---
 
+Make the video the user asks for, directed by them from research to the
+finished file. Each section below is one style of video, with its own steps.
+
 List `scripts/` and run a tool's `--help` before using it. Run HyperFrames as
 `npx -y hyperframes@0.10`.
 
 ## Edit
 
-Never use other people's edits, and study only one the request gives, after
-Story.
+A vertical video, 1080x1920 at 30 fps, set to one stretch of a song. Never use
+other people's edits, and study only one the request gives, after Story.
 
 1. Research each subject past the first results, from independent sources: its
    whole course, the people around it, how it was received. Note sources and
@@ -33,7 +36,7 @@ Story.
    out judgement. List up to 12 characters from the events, in order of first
    appearance, each role in at most eight words.
 
-   Don't continue until the person settles what the piece is about and how it
+   Don't continue until the user settles what the piece is about and how it
    feels, in their own words. Skip this step only if the request states both.
    A subject, artist, song or reference states neither.
 3. Gather what Story settled first, past the first results, from video sites

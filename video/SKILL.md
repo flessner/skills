@@ -102,6 +102,8 @@ the message itself, never through a tool for questions.
 
 - A shot to be slowed is cut at its source's rate: its distinct frames a second
   (`sheet.py`) times its speed must reach the piece's rate, or frames repeat.
+- Sharp footage is taken over soft footage, and low-quality footage is kept to
+  a minimum.
 - A cut or a move is judged from consecutive frames, never from one still.
 - Pixel positions for a crop, `matte.py --keep`, `track.py point --at` or
   `track.py plane --quad` are read off `sheet.py --at <time> --grid`.

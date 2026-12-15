@@ -1,52 +1,44 @@
 #!/usr/bin/env python3
-"""matte.py: a clean, steady cut-out of the subject of a shot.
+"""Cuts the subject out of a video or a still.
 
   matte.py shot.mp4 --out mat/shot                 the largest subject
   matte.py shot.mp4 --out mat/shot --keep X,Y      the subject at that point of the first frame
   matte.py shot.mp4 --ss 2.0 --to 4.5 --keep all   a stretch of a file, everything the model sees
   matte.py still.jpg --out mat/still               a still
 
-Give it the shot as it is used in the piece: cut to its length and framed at
-the piece's size. It writes into --out:
+The input is one shot, without cuts. It writes into --out:
 
   alpha.mp4      the matte, white subject on black, same size and rate as the shot
-  cutout.webm    the subject alone, VP9 with alpha (Chromium plays the alpha in a <video>;
-                 ffmpeg needs `-c:v libvpx-vp9` before `-i` to read it)
-  preview.mp4    the shot beside the cut-out over a dimmed copy of it, for inspection
+  cutout.webm    the subject alone, VP9 with alpha (ffmpeg needs `-c:v libvpx-vp9`
+                 before `-i` to read the alpha)
+  preview.mp4    the shot beside the cut-out over a dimmed copy of it
   report.json    the numbers for every frame
   (a still gives alpha.png, cutout.png and preview.jpg)
 
-Frame i is the frame a <video> of the shot shows at --ss + i/fps: the last one
-whose own time is not later, as track.py reads them. An odd width or height is
-scaled to the even size below it in alpha.mp4 and cutout.webm.
+Frame i is the frame at --ss + i/fps: the last one whose own time is not later.
+An odd width or height is scaled to the even size below it in alpha.mp4 and
+cutout.webm.
 
-The numbers are measured on the final matte, after its edge is redrawn. It
-prints, for each of these, the frames (counted from 0) and the times in the
-input file where the number passes its mark, and the highest value there:
+The numbers are measured on the final matte. It prints, for each, the frames
+(counted from 0) and the times in the input where it passes its mark, and the
+highest value there:
 
-  flicker  share of the matte that differs from the last frame's, carried along by the motion (0.11)
+  flicker  share of the matte that differs from the last frame's, after motion (0.11)
   jump     change of the subject's area from the last frame (0.22)
   ragged   length of the outline against a smoothed outline (1.9)
   soft     share of the matte that is half open (0.38)
   empty    next to no subject
-  cut      a candidate cut by sheet.py's test: another shot may begin
+  cut      a candidate cut by sheet.py's test
 
-A number past its mark is a place to look, not a fault: a subject coming
-closer jumps in size, hair is ragged, motion blur is soft. The exit status is
-0 unless the tool failed, the decode stopped short of the stretch, or every
-frame is empty.
+The exit status is 0 unless the tool failed, the decode stopped short of the
+stretch, or every frame is empty.
 
 Models (rembg's):
-  u2net            what stands out in the frame: a single subject     (default)
-  u2net_human_seg  people only, without what they hold or sit at
-  isnet-anime      drawn characters; three times slower, finer edges
-  birefnet-general-lite
-                   the most exact by far, where u2net sees half a subject or none: several
-                   moving subjects, a dark subject, a busy frame. Thirty times slower than u2net; with
-                   --every 3 a shot of three seconds takes some minutes, a still a few seconds.
+  u2net                  the most prominent subject (default)
+  u2net_human_seg        people only
+  isnet-anime            drawn characters; three times slower than u2net
+  birefnet-general-lite  thirty times slower than u2net, and more exact
   A model the machine lacks is fetched on first use (birefnet 214 MB).
-
-The model works on one shot: a file with a cut in it is two shots.
 """
 import argparse
 import json
@@ -437,7 +429,7 @@ def run(tmp):
                          "nearest where it was last)")
     ap.add_argument("--every", type=int, default=1,
                     help="ask the model on every Nth frame only and carry the matte between by the picture's "
-                         "motion: for the slow models (default 1: every frame)")
+                         "motion (default 1: every frame)")
     ap.add_argument("--no-webm", action="store_true", help="skip cutout.webm (the slowest output)")
     ap.add_argument("--steady", type=float, default=1.0,
                     help="strength of the smoothing over time, 0 (off) to 1 (default)")

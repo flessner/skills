@@ -1,40 +1,32 @@
 #!/usr/bin/env python3
-"""Frames of a video as pictures to look at, each with its time on a strip under it.
+"""Frames of a video as sheets of pictures, each frame with its time under it.
 
-    sheet.py clip.mp4                       sampled frames and every candidate cut, into ./sheets
-    sheet.py clip.mp4 --shots               the middle frame of every shot
-    sheet.py clip.mp4 --shots --ss 600 --to 900   only that stretch of a long clip
-    sheet.py clip.mp4 --range 7.0 8.0       every frame from 7.0 s to 8.0 s, at full size
-    sheet.py clip.mp4 --at 3.2 11.5 29      the frame nearest each time, at full size
-    sheet.py clip.mp4 --at 3.2 --grid       with lines every so many pixels, labelled
-    sheet.py song song.mp3 --from <from> --to <to> --beats beats.json --cuts render.mp4
+    sheet.py clip.mp4                        overview and cuts, into ./sheets
+    sheet.py clip.mp4 --shots
+    sheet.py clip.mp4 --shots --ss 600 --to 900
+    sheet.py clip.mp4 --range 7.0 8.0
+    sheet.py clip.mp4 --at 3.2 11.5 29 --grid
+    sheet.py song song.mp3 --from <from> --to <to> --beats beats.json
 
-  overview   sampled frames, the first of every 1/--fps seconds, small, in reading
-             order (overview-NN.jpg). What lasts less than a sample step can fall
-             between two samples.
-  cuts       a row for every candidate cut, the frames before it and after it
+  overview   frames sampled at --fps, small, in reading order (overview-NN.jpg)
+  cuts       a row for every candidate cut, the frames before and after it
              (cuts-NN.jpg)
-  shots      the frame in the middle of every shot between two candidate cuts,
-             by time, labelled with the shot's in and out (shots-NN.jpg), and
-             every shot's in and out in seconds (shots.json)
-  range, at  frames at full size (range-<seconds>.png); with --grid, faint lines
-             labelled with their x (along the top) and y (along the left) in the
-             frame's own pixels
+  shots      the middle frame of every shot between two candidate cuts,
+             labelled with its in and out (shots-NN.jpg), and every shot's in
+             and out in seconds (shots.json)
+  range, at  frames at full size (range-<seconds>.png); with --grid, lines
+             labelled with their x and y in the frame's pixels
   song       the sound of a stretch on one time axis (sheet.py song --help)
 
-A candidate cut is a frame where the picture changes at once: its colours are
-other colours, its shapes do not line up with the frame before, and the jump
-stands out from the changes around it that are not themselves such a change. A
-dissolve or a cut between like pictures can be missed, and a flash or a whip
-can be found; the frames show it.
+A candidate cut is a frame whose colours and shapes both change at once, by
+more than the frames around it change. Gradual changes are missed, and sudden
+changes inside a shot can be found.
 
-Times are each frame's own timestamp from the start of the file, as mm:ss.ff
-(minutes, seconds, hundredths). First prints facts of the source: its size and
-frame rate, and from a 10 s sample in the middle of the stretch looked at, how
-ffmpeg's idet counts its frames (interlaced top or bottom field first,
-progressive, undetermined), the part of the frame above black (cropdetect) and
-the distinct frames a second (mpdecimate). Then prints the files it wrote.
-Needs ffmpeg, ffprobe, numpy and opencv (cv2).
+Times are each frame's timestamp from the start of the file, as mm:ss.ff. It
+first prints the source's size and frame rate, and from 10 s in the middle of
+the stretch, ffmpeg's idet counts, cropdetect's crop and mpdecimate's distinct
+frames a second. Then it prints the files it wrote. Needs ffmpeg, ffprobe,
+numpy and opencv (cv2).
 """
 import argparse
 import itertools

@@ -1,60 +1,44 @@
 #!/usr/bin/env python3
-"""The time of every sung word in the stretch of a song a piece uses.
+"""The time of every sung word in a stretch of a song.
 
-    words.py song-full.mp3 --find "<artist> <title>" --from <from> --to <to> --out words.json
-    words.py song-full.mp3 --lrc lyrics.lrc --from <from> --to <to> --out words.json --js
+    words.py song.mp3 --find "<artist> <title>" --from <from> --to <to> --out words.json
+    words.py song.mp3 --lrc lyrics.lrc --from <from> --to <to> --out words.json --js
 
-Sung lines come with their times from LRCLIB; this places every word inside
-its line. A word starts where the voice starts something: the words of a
-line are spread over it by their syllables and each is moved to the nearest
-onset in the band the voice sings in. Where a word finds no onset it keeps
-its spread place.
+It takes the song's synced lines from LRCLIB or a file, and places every word
+inside its line: the words are spread over the line by their syllables, and
+each is moved to the nearest onset in the band the voice sings in. A word with
+no onset keeps its spread place. A word a transcript heard stands where it was
+heard.
 
-It writes the words to a file and prints numbers only. The words of a song
-stay in files (--js also writes them as a script that sets window.WORDS) and
-are never typed out in a command, a page or a report. Only words inside the
-stretch are written; a line cut by an edge keeps the words inside it, and its
+It writes the words to --out and prints numbers only. Only words inside the
+stretch are written. A line cut by an edge keeps the words inside it, and its
 text is those words.
 
-  song            the recording the lines are timed on, whole
-  --lrc FILE      the synced lines, as LRCLIB gives them ([mm:ss.xx] line,
-                  <mm:ss.xx> word times if any, an [offset:ms] tag if any).
-                  Lines that share one time (a line and its romanisation or
-                  translation) count once: the one a transcript hears best,
-                  else the first, is kept
+  song            the recording, whole
+  --lrc FILE      the synced lines ([mm:ss.xx] line, <mm:ss.xx> word times if
+                  any, an [offset:ms] tag if any). Lines that share one time
+                  count once: the one a transcript hears best, else the first
   --find QUERY    or: look them up on LRCLIB, take the synced entry whose
                   length matches the recording, and save it beside --out
-  --from, --to    the stretch the piece uses, in the song's seconds. Times in
-                  the output count from --from, as the piece's own clock does
-  --shift S       seconds to add to every line time. The lines were timed on
-                  one release of the song, and this recording may be another
-                  cut of it, with an intro more or less (a music video ran
-                  17 s behind its lines in the tests). The default, auto,
-                  measures it from where a transcript heard the song's words;
-                  without one nothing is moved, and the wrong lines can end up
-                  in the stretch. In a script without spaces, such as Japanese,
-                  it is often not measured, and it says so: then give it
+  --from, --to    the stretch, in the song's seconds. Output times count from
+                  --from
+  --shift S       seconds added to every line time, for a recording cut
+                  differently from the one the lines were timed on. The
+                  default, auto, measures it from a transcript, and without
+                  one moves nothing. It says so when it cannot measure it
   --transcript F  word times a speech recogniser heard (the transcript.json of
-                  `npx hyperframes transcribe`). A word it heard stands where
-                  it heard it; the words between are placed by onsets. Several
-                  files may be given, the most trusted first. In a script
-                  without spaces a heard word is matched by its characters
+                  `npx hyperframes transcribe`), the most trusted first. In a
+                  script without spaces a heard word is matched by its
+                  characters
   --transcript-at S
-                  the song's time at which the transcribed file starts: by
-                  default --from, for a transcript made on the stretch's own
-                  file; 0 for one made on the whole song. Every transcript
-                  given shares it
+                  the song's time at which the transcribed file starts
+                  (default --from; 0 for a transcript of the whole song).
+                  Every transcript given shares it
+  --js            also write the words as words.js, a script that sets
+                  window.WORDS
 
-How good it is, measured on twelve songs with hand-marked word onsets
-(3460 words): by onsets alone a word is within 0.1 s of where it is sung
-three times in ten, and half the words are off by more than 0.23 s. With one
-recogniser's transcript six words in ten are within 0.1 s and three in four
-within 0.2 s; with two (Parakeet first, whisper second) eight in ten are
-within 0.2 s. A recogniser hears most of a rap and sometimes nothing of a
-sung line under loud guitars. Each word's "by" in the file names how it was
-placed: line (the lyrics carry word times), heard, onset or spread.
-
-Needs ffmpeg and numpy.
+Each word's "by" in the file names how it was placed: line (the lyrics carry
+word times), heard, onset or spread. Needs ffmpeg and numpy.
 """
 import argparse
 import difflib

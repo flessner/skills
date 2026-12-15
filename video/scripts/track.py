@@ -1,34 +1,28 @@
 #!/usr/bin/env python3
-"""Follow a point, a surface or the camera through a shot, so that something
-laid in moves with it.
+"""Tracks a point, a flat surface or the camera through a clip.
 
-  track.py grid   clip.mp4 --quad X,Y X,Y X,Y X,Y        look at a quad before tracking it
-  track.py point  clip.mp4 --at X,Y                     a point with detail around it
-  track.py plane  clip.mp4 --quad X,Y X,Y X,Y X,Y       a flat surface with texture
+  track.py grid   clip.mp4 --quad X,Y X,Y X,Y X,Y        draw a quad on one frame
+  track.py point  clip.mp4 --at X,Y                     a point
+  track.py plane  clip.mp4 --quad X,Y X,Y X,Y X,Y       a flat surface
   track.py camera clip.mp4                              the background as a whole
-  track.py lay    clip.mp4 track.json --image layer.png  lay a picture in along a track, to check it
+  track.py lay    clip.mp4 track.json --image layer.png  lay a picture in along a track
 
-The clip is the shot as it is used in the piece: already cut, cropped and
-scaled, starting at 0 at a constant frame rate. Frame i of a track is the frame
-HyperFrames renders of the clip at --start + i/fps: the last one whose own time
-is not later. On such a clip that is simply its frame i, as sheet.py counts them.
-A clip that starts later than 0 or has a variable frame rate is still tracked
-that way, and the track says so: `start_time` is when the clip's video starts,
-and each frame's `pts` is the time in the clip of the frame it was tracked on.
+Frame i of a track is the clip's frame at --start + i/fps: the last one whose
+own time is not later. On a clip that starts at 0 with a constant frame rate
+that is its frame i. Otherwise the track says so: `start_time` is when the
+clip's video starts, and each frame's `pts` is the time in the clip of the
+frame it was tracked on.
 
-Every number that goes in is in the clip's own pixels; every number that comes
-out is in --frame pixels (the clip's own size unless given).
+Every number that goes in is in the clip's own pixels, and every number that
+comes out is in --frame pixels (the clip's own size unless given).
 
-Each tracking mode writes a JSON with one entry per frame and prints the frames
-it tracked and those it did not, and why. It exits with 0 when it tracked any
-frame beside the reference frame, with 2 when it tracked none, and with 1 when
-it cannot run. With --preview it
-also writes an mp4 and a sheet of frames with the track drawn in: a grid lying
-in the plane, or a marker on the point. Green is a frame checked against the
-reference frame, teal one checked against an earlier frame, amber one carried
-by motion alone. Look at the preview before anything is built on a track: the
-numbers say whether the track holds, and only the eye whether it holds to the
-right thing.
+Each tracking mode writes a JSON with one entry per frame, and prints the
+frames it tracked and those it did not, and why. It exits with 0 when it
+tracked any frame beside the reference frame, with 2 when it tracked none, and
+with 1 when it cannot run. With --preview it also writes an mp4 and a sheet of
+frames with the track drawn in: a grid in the plane, or a marker on the point.
+Green is a frame checked against the reference frame, teal one checked against
+an earlier frame, amber one carried by motion alone.
 
 Each mode has its own --help. Needs numpy, opencv and the ffmpeg binary.
 """
@@ -1232,33 +1226,33 @@ def main():
                   "alpha.mp4, or a folder of PNGs, one per frame")
 
     def common(p, tracking=True):
-        p.add_argument("clip", help="the shot, as it is used in the piece")
+        p.add_argument("clip", help="the video")
         p.add_argument("-o", "--out", help="where to write (default: next to the clip)")
         p.add_argument("--start", type=float, default=0, help="seconds into the clip where the shot starts (default 0)")
         p.add_argument("--fps", type=float, default=0, help="frame rate the frames are counted at (default: the clip's own); frame i is at --start + i/fps")
         if tracking:
             p.add_argument("--duration", type=float, default=0, help="seconds to track (default: to the clip's end)")
-            p.add_argument("--ref", type=int, default=0, help="the frame, counted from --start, in which the point or quad is given (default 0). Take one where it is large and clear; the track runs both ways from it")
-            p.add_argument("--frame", type=parse_size, help="WxH of the page the clip fills; output is in these pixels (default: the clip's size)")
+            p.add_argument("--ref", type=int, default=0, help="the frame, counted from --start, in which the point or quad is given (default 0). The track runs both ways from it")
+            p.add_argument("--frame", type=parse_size, help="WxH the output is in (default: the clip's size)")
             p.add_argument("--work", type=int, default=960, help="longest edge the tracker works at; 0 for the clip's own size (default 960)")
             p.add_argument("--smooth", type=int, default=5, help="frames of smoothing that takes out the tracker's noise and keeps the camera's shake; 0 for none (default 5)")
             p.add_argument("--patience", type=int, default=4, help="frames that may be missed in a row, such as a flash, before the track counts as broken (default 4)")
-            p.add_argument("--blind", type=int, default=45, help="frames a track may run without finding the reference frame's picture again. It is held to earlier frames meanwhile, which slows a drift but cannot rule it out, so beyond this it ends. Raise it, or 0 for no limit, only with the preview looked at to its end (default 45)")
+            p.add_argument("--blind", type=int, default=45, help="frames a track may run without finding the reference frame's picture again. It is held to earlier frames meanwhile, which slows a drift but cannot rule it out, so beyond this it ends. 0 for no limit (default 45)")
             p.add_argument("--preview", action="store_true", help="also write <out>.preview.mp4 and <out>.sheet.jpg with the track drawn in")
-            p.add_argument("--js", metavar="NAME", help="also write <out>.js, which puts the track into window.tracks[NAME] for a page to use")
+            p.add_argument("--js", metavar="NAME", help="also write <out>.js, which puts the track into window.tracks[NAME]")
             p.add_argument("-v", "--verbose", action="store_true")
 
     quad_help = ("the four corners the element's corners go to, in the clip's pixels: "
                  "top-left top-right bottom-right bottom-left as the element reads")
     g = sub.add_parser("grid", help="draw a quad's plane on one frame, before tracking",
-                       description="Draws the quad, its numbered corners and a grid in its plane on one frame. Use it until the grid lies on the surface and corner 1 is the element's top-left.")
+                       description="Draws the quad, its numbered corners and a grid in its plane on one frame.")
     common(g, tracking=False)
     g.add_argument("--ref", type=int, default=0, help="the frame to draw on, counted from --start")
     g.add_argument("--quad", type=parse_xy, nargs="+", required=True, metavar="X,Y", help=quad_help)
     g.add_argument("--tiles", type=int, default=1, help="how far the drawn grid reaches beyond the quad, in quads (default 1)")
 
     pl = sub.add_parser("plane", help="follow a surface",
-                        description="Follows a flat surface through the shot and gives, for every frame, the four corners and the CSS matrix3d that lays an element onto it. The surface needs some texture of its own in and around the quad; where it has too little, --features frame follows the whole picture instead, which is right when the camera only turns and zooms from one spot (a camera fixed in one place) and wrong when it travels.")
+                        description="Follows a flat surface through the shot and gives, for every frame, the four corners and the CSS matrix3d that lays an element onto it. The surface needs some texture of its own in and around the quad; where it has too little, --features frame follows the whole picture instead, which holds only for a camera that turns and zooms from one spot.")
     common(pl)
     pl.add_argument("--quad", type=parse_xy, nargs="+", required=True, metavar="X,Y", help=quad_help)
     pl.add_argument("--element", type=parse_size, help="WxH of the element that is laid in, in --frame pixels (default: the quad's own size in frame --ref)")
@@ -1283,15 +1277,15 @@ def main():
     ca.add_argument("--snap", type=float, default=16.0, help=argparse.SUPPRESS)
 
     po = sub.add_parser("point", help="follow a point",
-                        description="Follows a point and the patch around it, and gives its place, turn and scale for every frame. Pick a point with detail around it that keeps its look: a small mark, a badge, a pattern. For something that turns, such as a head, take the whole of it as one large patch (--patch about the size of the thing): a nose or an eye alone changes too much and is lost. When something passes in front of the point the track ends there; start a second one from a --ref after it. In the preview green is checked against the reference frame, teal against an earlier frame.")
+                        description="Follows a point and the patch around it, and gives its place, turn and scale for every frame. The track ends where something passes in front of the point.")
     common(po)
     po.add_argument("--at", type=parse_xy, required=True, metavar="X,Y", help="the point in frame --ref, in the clip's pixels")
     po.add_argument("--patch", type=float, default=0, help="half the side of the patch around the point, in the clip's pixels (default 4.5%% of the longest edge)")
     po.add_argument("--key", type=int, default=6, help=argparse.SUPPRESS)
     po.add_argument("--match", type=float, default=0.7, help="how alike a patch must be to the reference's to pull the point back onto it, 0 to 1 (default 0.7)")
 
-    la = sub.add_parser("lay", help="lay a picture into the shot along a track, to check the track",
-                        description="Lays --image into the clip along a track, behind --matte where something passes in front, to see whether the track carries it.")
+    la = sub.add_parser("lay", help="lay a picture into the clip along a track",
+                        description="Lays --image into the clip along a track, behind --matte where something passes in front.")
     la.add_argument("clip", help="the clip that was tracked")
     la.add_argument("track", help="a JSON from plane, camera or point")
     la.add_argument("-o", "--out")

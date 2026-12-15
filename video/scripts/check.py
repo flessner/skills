@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measures a finished render and reports what it found, with times.
+"""Measures a video file and reports what it found, with times.
 
     check.py render.mp4
     check.py render.mp4 --length <seconds> --beats beats.json --from <from>
@@ -116,8 +116,8 @@ def main():
     ap.add_argument("--length", help="the length asked for in seconds, MIN-MAX or one number (default any)")
     ap.add_argument("--peak", type=float, default=-1, help="the true peak the sound may reach, dBTP (default -1)")
     ap.add_argument("--beats", help="beat times: hyperframes beats JSON, a JSON list or numbers in a text file")
-    ap.add_argument("--from", dest="start", type=float, default=0, help="where the piece starts in the song the beats "
-                    "are of, seconds (as sheet.py song --from; default 0)")
+    ap.add_argument("--from", dest="start", type=float, default=0, help="the time in the beats' song where the video "
+                    "starts, seconds (default 0)")
     ap.add_argument("--json", action="store_true", help="print the report as JSON")
     ap.add_argument("--observe", action="store_true", help="also list black, dark, still and silent stretches and "
                     "very short shots, with their times")

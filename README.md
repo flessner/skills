@@ -17,4 +17,4 @@ npx skills add flessner/skills -g
 
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE).

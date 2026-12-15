@@ -20,15 +20,16 @@ Never use other people's edits.
    the time, and the footage, photos and audio that exist. It looks for base
    material, not edits, and keeps searching until nothing new turns up.
 
-   Read the whole file and send the sub-agent back for what is missing. Don't
-   continue until the research is thorough. Leave any reference and all
-   downloads for later.
+   Wait for it without searching or choosing a story yourself. Then give a fresh
+   sub-agent the request and the file, to find what is missing and add it.
+   Repeat until one finds nothing to add, then read the whole file. Leave any
+   reference and all downloads for later.
 2. Story:
 
    ```text
    ## Story: <subject, in a few words>
 
-   <what the request is about, in two to three sentences>
+   <what the subject is, in two to three sentences>
    ```
 
    Send exactly this as your final message and end your turn. Don't continue

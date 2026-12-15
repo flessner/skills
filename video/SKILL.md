@@ -9,13 +9,6 @@ settles the song and the form. You research, gather and make. Work from the
 conversation alone: no earlier piece is read or reused, and no model judges the
 piece in the person's place.
 
-## Defaults
-
-Unless the request or the form says otherwise:
-
-- Frame: 1080x1920, 30 fps
-- Length: the stretch settled at Form
-
 ## Steps
 
 1. Research each subject in the request, in its own languages, past the first
@@ -68,8 +61,8 @@ Unless the request or the form says otherwise:
 ## Stops
 
 A stop is one message in its form, with nothing before or after it. Then wait
-for the reply. Ask nothing, offer nothing, name no default, and don't describe
-a reference the person gave.
+for the reply. Ask nothing, offer nothing, and don't describe a reference the person
+gave.
 
 ```text
 ## Story: <subject>

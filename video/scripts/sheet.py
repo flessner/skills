@@ -300,8 +300,8 @@ def read_beats(path):
 def song(argv):
     ap = argparse.ArgumentParser(prog="sheet.py song", description="""The sound of a stretch as one picture, on one
 time axis in seconds of the file: loudness (RMS of 20 ms steps, dBFS), the energy between 300 and 3400 Hz where a
-voice sings (dBFS), onsets (peaks of spectral flux), the beats when given (all alike; with --bar-at, every fourth
-beat from that downbeat gets a long tick and its bar's number), and cuts when given. Writes song-<from>-<to>.png,
+voice sings (dBFS), onsets (peaks of spectral flux), the beats when given (all alike; with --bar-at, the first
+beat of every bar from that downbeat gets a long tick and its bar's number), and cuts when given. Writes song-<from>-<to>.png,
 and onsets-<from>-<to>.json: every onset's time and its strength, the flux at the onset over that of the strongest
 onset in the stretch.""")
     ap.add_argument("audio", help="a song, or any file with sound")
@@ -309,7 +309,8 @@ onset in the stretch.""")
     ap.add_argument("--to", dest="end", type=float, help="where it ends (default the end)")
     ap.add_argument("--beats", help="beat times in seconds of the file: hyperframes beats JSON or a list of numbers")
     ap.add_argument("--bar-at", type=float, metavar="SECONDS", help="a downbeat, seconds of the file: the beat nearest "
-                    "it starts bar 1, and bars of four beats are marked from it both ways")
+                    "it starts bar 1, and bars of --meter beats are marked from it both ways")
+    ap.add_argument("--meter", type=int, default=4, help="beats to a bar, with --bar-at (default 4)")
     ap.add_argument("--cuts", help="a render, whose candidate cuts are drawn, or a text file of cut times; both in "
                     "seconds of the piece, which starts at --from")
     ap.add_argument("--out", default="sheets", help="the folder the picture goes into (default ./sheets)")
@@ -372,11 +373,11 @@ onset in the stretch.""")
                 row[:] = np.where(row > 100, 150, 64)
                 cv2.putText(img, f"-{db}", (L - 30, y + db * hgt // 60 + 4), font, 0.35, (150, 150, 150), 1, cv2.LINE_AA)
         for k in np.nonzero(inside)[0] if isinstance(v, str) else []:
-            bar = v == "beats" and first is not None and (k - first) % 4 == 0
+            bar = v == "beats" and first is not None and (k - first) % a.meter == 0
             long = v == "ticks" or first is None or bar
             img[y + (0 if long else hgt // 2):y + hgt, X(t[k])] = 235 if long else 140
             if bar:
-                cv2.putText(img, str((k - first) // 4 + 1), (int(X(t[k])) + 3, y + 12), font, 0.38, light, 1, cv2.LINE_AA)
+                cv2.putText(img, str((k - first) // a.meter + 1), (int(X(t[k])) + 3, y + 12), font, 0.38, light, 1, cv2.LINE_AA)
         y += hgt + 8
     os.makedirs(a.out, exist_ok=True)
     name = os.path.join(a.out, f"song-{t0:07.2f}-{t1:07.2f}.png")

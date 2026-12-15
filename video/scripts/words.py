@@ -511,7 +511,7 @@ def main():
                 made.add((n, k))
                 times[i] = t
 
-    out_lines, weak = [], []
+    out_lines, weak, cut_words = [], [], []
     for n, (i, when, nxt, stop, body, words) in enumerate(todo):
         if all(w[2] is not None for w in words):
             placed = [(w[2] - offset + shift, "line") for w in words]
@@ -553,6 +553,9 @@ def main():
             stop_k = placed[k + 1][0] if k + 1 < len(placed) else \
                 max(min(max(stop, tt + 0.2), tt + max(0.25, syl * 0.45), nxt), tt + 0.05)
             a, b = round(max(tt - args.start, 0.0), 3), round(min(stop_k - args.start, span), 3)
+            for edge, at in (("--from", args.start), ("--to", end)):
+                if tt < at < stop_k:
+                    cut_words.append((edge, at, at - tt, stop_k - at, how))
             if b > a:
                 kept.append({"word": word, "start": a, "end": b, "by": how})
         if not kept:
@@ -565,6 +568,9 @@ def main():
         if 2 * spread > len(entry["words"]):
             weak.append((entry["start"], len(entry["words"]), spread))
         out_lines.append(entry)
+    for edge, at, into, left, how in cut_words:            # numbers only: the words stay in the file
+        print(f"{edge} {at:.2f} s falls inside a sung word, {into:.2f} s after it starts and {left:.2f} s before "
+              f"it ends (placed by {how}, so its ends are estimates)")
     for a, b in zip(out_lines, out_lines[1:]):             # a line's last word ends by the time the next line's first starts
         w = a["words"][-1]
         w["end"] = max(min(w["end"], b["words"][0]["start"]), round(w["start"] + 0.001, 3))

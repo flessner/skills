@@ -46,32 +46,3 @@ Story.
    `sheet.py --shots` (`--overview` for long takes) and keep a timed log of
    picture, sound, watermarks and burned-in subtitles. For songs, run `sheet.py
    song`, and transcribe a sung recording whole with `hyperframes transcribe`.
-5. Form: show `## Form: <subject>`, the material with its sheets and, unless
-   the song is named, at least five songs that fit the feel. Give each song's
-   recording, version, source and sheet, and where its words touch the piece,
-   timed, in your words.
-
-   Don't continue until the person settles the song and recording, the stretch,
-   and the whole form: the picture, words on screen and their role, the
-   movement, and every other choice the piece makes.
-6. Make: build and mix the piece in HyperFrames, using `hyperframes docs` for
-   how, not for what. Encode clips at a constant frame rate and the song's
-   stretch as a lossless file, each starting at 0. If the form sets sung words,
-   place them with `words.py --find --transcript --from --to --transcript-at 0`.
-   If the form needs beats, run `hyperframes beats --json` on the whole song and
-   check it with `sheet.py song --beats`, since a tempo can come out half or
-   double. Count all times from the stretch's start.
-7. Look: go through the whole render against what was settled (`sheet.py`),
-   anything unclear frame by frame (`--range`), and its sound against the
-   stretch's (`sheet.py song`). Run `check.py --size --fps --length`. Fix faults
-   and departures from what was settled, and look again.
-8. Deliver `render.mp4` with:
-
-   ```text
-   ## <subject>
-   render.mp4, <length>, <width>x<height>
-   **Made from**
-   - <source>, <what was taken>
-   **Decided alone**
-   - <item handed over>
-   ```

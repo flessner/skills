@@ -30,12 +30,11 @@ long as the stretch of the song settled at Form.
    piece in HyperFrames (`npx -y hyperframes@0.10 docs` for its use), and take
    beats from `npx -y hyperframes@0.10 beats <song> --json` only where the form
    ties cuts to the beat. The other tools are used where the form needs them.
-7. Look at the render: consecutive frames around every cut of the edit and
-   every moment the person named (`sheet.py render.mp4 --range`), each crop at
-   its shot's first, middle and last frame, `sheet.py song <song> --from <from>
-   --to <to> --cuts render.mp4`, and `check.py` with the piece's `--size`,
-   `--fps` and `--length`. Fix its faults and what differs from what was
-   settled, and look again.
+7. Look at the render: consecutive frames around every cut and every moment the
+   person named (`sheet.py render.mp4 --range`), each crop at its shot's first,
+   middle and last frame, `sheet.py song <song> --from <from> --to <to> --cuts
+   render.mp4`, and `check.py` with the piece's `--size`, `--fps` and
+   `--length`. Fix faults and departures from what was settled; look again.
 8. Deliver `render.mp4` in the folder the session works in, with this message:
 
    ```text
@@ -49,8 +48,7 @@ long as the stretch of the song settled at Form.
 
 ## Stops
 
-A stop is one message, then a wait for the reply; it asks in the message, never
-through a tool for questions.
+A stop is one message, then a wait; it asks in the message, never by a tool.
 
 ```text
 ## <the subject, as the person named it>
@@ -71,7 +69,9 @@ through a tool for questions.
   what they do, and how it moves; it is never skipped.
 - Finds stand in order of date or time, not ranked, not called notable, and
   not written as angles or ideas for the piece. At Form a footage find names
-  its sheet, and a song find its recording, source and sheet.
+  its sheet; a song find is a song that fits the feel, with its recording,
+  source and sheet, and where its lyrics bear on the story, timed and in the
+  session's words. No find is picked for the person.
 - Questions are asked only for a locked item still unanswered, or for what is
   unclear: no options, no proposal, no plan. **Questions** is left out when
   nothing is open; after a reply, what is still open is asked again alone.
@@ -92,8 +92,8 @@ through a tool for questions.
   cuts to the beat. `check.py` exits 1 on a fault of the file or of its input;
   its observations are facts about the piece, not faults.
 
-The tools in `scripts/`, each with `--help`, need ffmpeg, numpy and opencv,
-and `matte.py` rembg. `sheet.py` shows frames and a stretch's sound, `check.py`
+The tools in `scripts/`, each with `--help`, need ffmpeg, numpy and opencv, and
+`matte.py` rembg. `sheet.py` shows frames and a stretch's sound, `check.py`
 measures a render, `matte.py` cuts out a subject, `track.py` follows a point, a
 surface or the camera, and `words.py` places the words of timed lyrics, closely
 only with a transcript.

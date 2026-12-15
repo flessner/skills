@@ -32,18 +32,18 @@ Never use other people's edits.
    > of <subject>: life, career, environment, family, interviews and news, also
    > what the file doesn't mention. Never download a video or a song. Run
    > `<path to this skill>/scripts/sheet.py preview <url>` for every video and
-   > look at the sheet. Write to `./FOOTAGE.md`, one line each: the link, what it
-   > shows, length, resolution, its sheet, and any text, logo or border over the
-   > picture. No fan-made videos. Correct what proves wrong in `./RESEARCH.md`.
-   > Stop when fresh searches add nothing.
+   > look at the sheet. Add each find to the file in one line: the link, what it
+   > shows, length, resolution, and any text, logo or border over the picture. No
+   > fan-made videos. Correct what proves wrong in the file. Stop when fresh
+   > searches add nothing.
 
-   Wait for it, then read both files whole. Leave the song, any reference and all
+   Wait for it, then read the whole file. Leave the song, any reference and all
    downloads for later.
-3. Find up to ten narratives that fit the request, the well-known ones and the
-   ones few people know. A narrative is anything the footage can carry, not only
-   an event. Look at the sheets of its clips before you list it. Tell each by its
-   own facts, so it couldn't be about anyone else. Its title says what it is
-   about, never how it should feel.
+3. Find up to ten narratives in `./RESEARCH.md` that fit the request, the
+   well-known ones and the ones few people know. A narrative is anything the
+   footage in it can carry, not only an event. Tell each by its own facts, so it
+   couldn't be about anyone else. Its title says what it is about, never how it
+   should feel.
 
    ```text
    ## Story: <the subject's name, nothing else>

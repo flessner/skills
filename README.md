@@ -14,3 +14,7 @@ npx skills add flessner/skills -g
   review.
 - `sketch`: interview the user in short rounds of questions on what the work is
   and its costly decisions, and sketch the design to build from.
+
+## License
+
+[MIT](LICENSE)

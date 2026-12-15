@@ -83,7 +83,7 @@ the message itself, never through a tool for questions.
 ```
 
 - Story locks what the piece is about, beyond naming its subject, and how it
-  feels, at least a genre or a vibe. It is skipped only when the request answers
+  feels, in the person's own words. It is skipped only when the request answers
   both. Form locks the song, which recording; its stretch, from and to; and the
   form: what becomes of the picture, whether words are on screen and what they
   do, and how it moves. It is never skipped.
@@ -107,8 +107,7 @@ the message itself, never through a tool for questions.
 - Where smooth slow motion is wanted, the shot is cut at its source's rate: its
   distinct frames a second (`sheet.py`) times its speed must reach the piece's
   rate, or frames repeat.
-- Sharp footage is taken over soft footage, and low-quality footage is kept to
-  a minimum.
+- Of two copies of the same material, the sharper is taken.
 - A cut or a move is judged from consecutive frames, never from one still.
 - Pixel positions for a crop or for a tool are read off `sheet.py --at <time>
   --grid`.

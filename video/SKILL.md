@@ -40,9 +40,9 @@ Never use other people's edits.
 2. Then give a fresh sub-agent only this brief, in the same way:
 
    > Read every file in `./research/` whole. Find up to ten narratives about
-   > <subject> in them. Start each from one line that shows something to
-   > picture, and join it with what truly belongs to it in any of the files,
-   > however far apart and whatever kind of footage it is. Two or three are
+   > <subject> in them, each one a stranger would stop to look at and retell. No
+   > two share an idea. Look for connections across all the files and every kind
+   > of footage, but use one only if it changes what we see. Two or three are
    > widely known, the rest are what few people know. Use nothing from memory,
    > and only what has footage in the files. Write them to
    > `./research/narratives.md`, each with a title of a few words that names

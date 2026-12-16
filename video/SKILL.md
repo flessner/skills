@@ -23,7 +23,8 @@ Never use other people's edits.
 
    - `life`: life, family and environment
    - `career`: career, events and statistics
-   - `news`: news, headlines, interviews and quotes
+   - `news`: the latest news and what it announces, headlines, interviews and
+     quotes
    - `media`: links to footage, photos and audio of all of it, each with what it
      shows, and its length and resolution where the page gives them
 

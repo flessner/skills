@@ -216,7 +216,8 @@ def label(img, text):
     w = img.shape[1]
     scale = max(0.4, w / 640)
     thick = max(1, int(round(scale * 1.4)))
-    (_, th), base = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, thick)
+    # measured on every character a label uses: the height differs from one text to another
+    (_, th), base = cv2.getTextSize("0123456789:. to", cv2.FONT_HERSHEY_SIMPLEX, scale, thick)
     pad = max(3, th // 2)
     strip = np.full((th + base + 2 * pad, w, 3), 24, np.uint8)
     cv2.putText(strip, text, (pad, pad + th), cv2.FONT_HERSHEY_SIMPLEX, scale, (235, 235, 235), thick, cv2.LINE_AA)

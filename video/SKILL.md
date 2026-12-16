@@ -45,23 +45,31 @@ Never use other people's edits.
 2. Then give a fresh sub-agent only this brief, in the same way:
 
    > Read every file in `./research/` whole and write `./research/story.md`
-   > about <subject>, in three parts:
+   > about <subject>, for someone who doesn't know it, in four parts:
    >
    > - First, without a title, the facts and figures that matter most, in its
-   >   own life and in other works: only what fits a quick view, in lines of a
-   >   few words. What belongs together shares a line. Name the greatest
-   >   achievements, not only how many.
-   > - **Known**: up to five narratives that anyone who knows the subject would
-   >   expect.
-   > - **Little Known**: up to five narratives that few people know.
+   >   own life and in other works, in at most fifteen lines of a few words.
+   >   What belongs together shares a line. Name the greatest achievements, not
+   >   only how many.
+   > - **Narratives**: up to ten. Open with the stories anyone who knows the
+   >   subject would tell first, each whole, from its beginning to its end, even
+   >   when it shares events with another. Then go on to what few people know.
+   > - **Quotes**: up to five lines said by, to or about the subject that people
+   >   still repeat or that say it best, word for word, in English too if they
+   >   aren't, with who said them and when.
+   > - **Images**: up to five pictures the subject is recognised by or that stay
+   >   with people, each in a few words.
    >
-   > Each is a single scene or a longer stretch an edit could be about, told in
-   > one or two short, plain sentences, at most forty words, without a title.
-   > Where it only matters because of what led to it, tell that too. No two
-   > share an idea. Look for connections across all the files, but use one only
-   > if it makes a better story. Footage doesn't matter yet. Use nothing from
-   > memory. Say what happened, never how it should feel. Under each, put the
-   > lines it rests on, indented and starting with `from:`. No em dashes.
+   > Each narrative is a single scene or a longer stretch an edit could be
+   > about, told in one or two short, plain sentences, at most forty words,
+   > without a title. Where what came before is part of it, tell that too. Say
+   > who someone is when they first appear. No two share an idea. If the files
+   > hold a progression, something tried, missed and tried again until its end,
+   > tell it step by step as one story of its own, before any story that uses a
+   > part of it. Footage doesn't matter yet. Use nothing from memory. Say what
+   > happened, never how it should feel. Under each narrative, quote and image,
+   > put the lines it rests on, indented and starting with `from:`. No em
+   > dashes.
 
    Check every line against the files and correct only wrong facts. Send all of
    them word for word, without the `from:` lines:
@@ -71,25 +79,32 @@ Never use other people's edits.
 
    - <fact or figure>
 
-   **Known**
+   **Narratives**
    - <narrative>
 
-   **Little Known**
-   - <narrative>
+   **Quotes**
+   - <quote, who said it and when>
 
-   <one short question that asks the user for what the request leaves open of
-   `story`, `mood` and `genre`, each named as code>
+   **Images**
+   - <image>
+
+   <one short question that asks for what the request leaves open of `story`,
+   `mood` and `genre`, each named as code, and says that anything from the list
+   is a start>
    ```
 
-   The genre is the music's, and a named song settles it. Which song it is
-   comes later, so don't ask. Don't rank them, recommend one or suggest a mood,
-   genre or song. Send exactly this, colons included, with no links and nothing
-   added, as your final message and end your turn. Don't continue until the user
-   has settled what the piece is about and how it feels, at least by genre. Then
-   say back what you understood.
+   Send exactly this, colons included, with no links, no word about this skill
+   and nothing added, as your final message and end your turn.
 
-   If the request already settles this, don't send or ask it. Say back what
-   you understood and go on.
+   The user picks the angle. They may answer with anything from the list, even
+   one line. Say back the angle you understand from it, and ask for whatever is
+   still open, until they have settled story, mood and genre. Never rank,
+   recommend or offer a choice of any of them, here or in the message. The genre
+   is the music's, and a named song settles it, but never the story or the mood.
+   Which song it is comes later, so don't ask.
+
+   Leave the message out only if the request itself names the story and the
+   mood, and a genre or a song. Then say back what you understood and go on.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.

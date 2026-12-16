@@ -15,7 +15,7 @@ Run a tool's `--help` before using it. Run HyperFrames as
 A vertical video, 1080x1920 at 30 fps unless asked otherwise, set to a song.
 Never use other people's edits.
 
-1. Start at least six sub-agents at once:
+1. Start at least seven sub-agents at once:
 
    - `video`: links to footage, each with what it shows, and its length and
      resolution if given
@@ -25,6 +25,7 @@ Never use other people's edits.
      resolution if given
    - `news`: the latest news and what it announces, headlines, interviews and
      quotes
+   - `works`: its life in other works and in popular culture
    - two or more that divide up the rest, each named after something only this
      subject has. The more general the request, the more.
 
@@ -43,35 +44,54 @@ Never use other people's edits.
    the song, any reference and all downloads for later.
 2. Then give a fresh sub-agent only this brief, in the same way:
 
-   > Read every file in `./research/` whole. Find up to ten narratives about
-   > <subject> in them, each one a stranger would stop to look at and retell. No
-   > two share an idea. Look for connections across all the files and every kind
-   > of footage, but use one only if it changes what we see. Two or three are
-   > widely known, the rest are what few people know. Use nothing from memory,
-   > and only what has footage in the files. Write them to
-   > `./research/narratives.md`, each with a title of a few words that names
-   > what is seen, never how it should feel, one sentence that tells only that,
-   > and the lines it rests on. No em dashes.
+   > Read every file in `./research/` whole and write `./research/story.md`
+   > about <subject>, in three parts:
+   >
+   > - **Trivia**: only the facts and figures that matter most, for a quick
+   >   view, in lines of a few words. What belongs together shares a line. Name
+   >   the greatest achievements, not only how many.
+   > - **Moments**: up to five single scenes an edit could be about, with
+   >   nothing from before or after. A scene that only matters because of what
+   >   led to it is a narrative.
+   > - **Narratives**: up to five longer stretches an edit could be about, each
+   >   one story from its beginning to its end. Start with what led to the
+   >   best-known moments. Look for connections across all the files, but use
+   >   one only if it makes a better story.
+   >
+   > Write each moment and narrative in one or two short, plain sentences
+   > without a title. Moments and narratives open with what anyone who knows the
+   > subject would miss if it were absent and go on to what few people know. No
+   > two share an idea. Footage doesn't matter yet. Use nothing from memory. Say
+   > what happened, never how it should feel. Under each moment and narrative,
+   > put the lines it rests on, indented and starting with `from:`. No em
+   > dashes.
 
-   Check each against its lines and correct only wrong facts. Send all of them
-   word for word:
+   Check every line against the files and correct only wrong facts. Send all of
+   them word for word, without the `from:` lines:
 
    ```text
    ## Story: <the subject's name, nothing else>
 
-   <two to three sentences on the subject alone>
+   **Trivia**
+   - <line>
+
+   **Moments**
+   - <moment>
 
    **Narratives**
-   - **<Title in Title Case>**: <what it is about, in one sentence>
+   - <narrative>
 
-   <one sentence asking the user to settle what is still open of story, mood and
-   song>
+   <one short question that asks the user for what the request leaves open of
+   `story`, `mood` and `song`, each named as code>
    ```
 
    Don't rank them, recommend one or suggest a mood or song. Send exactly this,
    colons included, with no links and nothing added, as your final message and
    end your turn. Don't continue until the user has settled what the piece is
    about and how it feels. Then say back what you understood.
+
+   If the request already settles both, don't send or ask this. Say back what
+   you understood and go on.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.

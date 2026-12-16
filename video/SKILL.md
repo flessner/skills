@@ -17,8 +17,12 @@ Never use other people's edits.
 
 1. Start at least six sub-agents at once:
 
-   - `video`, `audio` and `images`, one each: links to all of it, each with what
-     is seen or heard, and its length and resolution where given
+   - `video`: links to footage, each with what it shows, and its length and
+     resolution if given
+   - `audio`: links to recorded sound, each with what is heard, and its length if
+     given
+   - `images`: links to photos and stills, each with what it shows, and its
+     resolution if given
    - `news`: the latest news and what it announces, headlines, interviews and
      quotes
    - two or more that divide up the rest, each named after something only this

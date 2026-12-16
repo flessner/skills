@@ -15,8 +15,9 @@ Run a tool's `--help` before using it. Run HyperFrames as
 A vertical video, 1080x1920 at 30 fps unless asked otherwise, set to a song.
 Never use other people's edits.
 
-1. Start four sub-agents at once, one for each part. Give each only this brief,
-   word for word, and none of this conversation:
+1. Start a sub-agent for each of these parts, and for any other area that matters
+   to the subject, all at once. Give each only the brief below, word for word,
+   and none of this conversation:
 
    - `life`: life, family and environment
    - `career`: career, events and statistics
@@ -32,8 +33,9 @@ Never use other people's edits.
    > No fan-made videos, downloads, comments or ideas. Don't bypass a refusal.
    > Work alone, without sub-agents.
 
-   Wait for all four without searching or choosing a story yourself, then read
-   their files whole. Leave the song, any reference and all downloads for later.
+   Wait for all of them without searching or choosing a story yourself, then
+   read their files whole. Leave the song, any reference and all downloads for
+   later.
 2. Find up to ten narratives in the research that fit the request, the
    well-known ones and the ones few people know. A narrative is anything the
    footage in it can carry, not only an event. Tell each by its own facts, so it

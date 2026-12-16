@@ -23,19 +23,18 @@ Never use other people's edits.
    - `news`: news, headlines, interviews and quotes
    - `media`: footage, photos and audio of all of it
 
-   > Research <subject> from its origins to today, only this part: <part>. Search
-   > broadly for what is out there, the famous and what few people know. Write
-   > about 50 plain lines to `./<name>.md`, then stop. One line is one fact or
-   > quote, with its date and a source you opened. For media, one line is one
-   > link, with what it shows, and its length and resolution where the page gives
-   > them. No headings, introduction, notes or em dashes. No fan-made videos,
-   > downloads, comments or ideas. Don't bypass a refusal. Work alone, without
-   > sub-agents.
+   > Research <subject> from its origins to today, only this part: <part>.
+   > Search broadly for what is out there, the famous and what few people know.
+   > Write about 50 plain lines to `./research/<name>.md`, then stop. One line
+   > is one fact or quote, with its date and a source you opened. For media,
+   > one line is one link, with what it shows, and its length and resolution
+   > where the page gives them. No headings, introduction, notes or em dashes.
+   > No fan-made videos, downloads, comments or ideas. Don't bypass a refusal.
+   > Work alone, without sub-agents.
 
-   Wait for all four without searching or choosing a story yourself. Join their
-   files into `./RESEARCH.md`, one heading each, and read it whole. Leave the
-   song, any reference and all downloads for later.
-2. Find up to ten narratives in `./RESEARCH.md` that fit the request, the
+   Wait for all four without searching or choosing a story yourself, then read
+   their files whole. Leave the song, any reference and all downloads for later.
+2. Find up to ten narratives in the research that fit the request, the
    well-known ones and the ones few people know. A narrative is anything the
    footage in it can carry, not only an event. Tell each by its own facts, so it
    couldn't be about anyone else. Its title names something to be seen, never how

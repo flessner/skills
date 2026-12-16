@@ -22,8 +22,8 @@ Never use other people's edits.
    > first-hand sources. Write it to `./RESEARCH.md`. Give famous events one line
    > each and dig for what few people know. One line is one fact or quote, with
    > its date and a source you opened. Facts and sources only: no footage,
-   > photos, audio, comments or ideas. Delete what repeats. Stop when fresh
-   > sources add nothing.
+   > photos, audio, comments or ideas. Delete what repeats. Work alone, without
+   > sub-agents. Stop when fresh sources add nothing.
 
    Wait for it without searching or choosing a story yourself.
 2. Then give a fresh sub-agent only this brief, in the same way:
@@ -34,8 +34,8 @@ Never use other people's edits.
    > `<path to this skill>/scripts/sheet.py preview <url>` for every video and
    > look at the sheet. Add each find to the file in one line: the link, what it
    > shows, length, resolution, and any text, logo or border over the picture. No
-   > fan-made videos. Correct what proves wrong in the file. Stop when fresh
-   > searches add nothing.
+   > fan-made videos. Correct what proves wrong in the file. Work alone, without
+   > sub-agents. Stop when fresh searches add nothing.
 
    Wait for it, then read the whole file. Leave the song, any reference and all
    downloads for later.

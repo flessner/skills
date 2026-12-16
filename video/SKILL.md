@@ -5,6 +5,7 @@ description: Make videos and edits.
 
 Make the video the user asks for, directed by them from research to the
 finished file. Each section below is one style of video, with its own steps.
+Never write an em dash.
 
 Run a tool's `--help` before using it. Run HyperFrames as
 `npx -y hyperframes@0.10`.
@@ -19,11 +20,12 @@ Never use other people's edits.
 
    > Research <subject> from its origins to today, as broad and deep as you can:
    > life, career, events, statistics, interviews, news and headlines. Use
-   > first-hand sources. Write it to `./RESEARCH.md`. Give famous events one line
-   > each and dig for what few people know. One line is one fact or quote, with
-   > its date and a source you opened. Facts and sources only: no footage,
-   > photos, audio, comments or ideas. Delete what repeats. Work alone, without
-   > sub-agents. Stop when fresh sources add nothing.
+   > first-hand sources. Write it to `./RESEARCH.md` as plain lines under a few
+   > short headings, without an introduction, notes or em dashes. Give famous
+   > events one line each and dig for what few people know. One line is one fact
+   > or quote, with its date and a source you opened. Facts and sources only: no
+   > footage, photos, audio, comments or ideas. Delete what repeats. Work alone,
+   > without sub-agents. Stop when fresh sources add nothing.
 
    Wait for it without searching or choosing a story yourself.
 2. Then give a fresh sub-agent only this brief, in the same way:
@@ -32,10 +34,11 @@ Never use other people's edits.
    > of <subject>: life, career, environment, family, interviews and news, also
    > what the file doesn't mention. Never download a video or a song. Run
    > `<path to this skill>/scripts/sheet.py preview <url>` for every video and
-   > look at the sheet. Add each find to the file in one line: the link, what it
-   > shows, length, resolution, and any text, logo or border over the picture. No
-   > fan-made videos. Don't bypass a refusal. Correct what proves wrong in the
-   > file. Work alone, without sub-agents. Stop when fresh searches add nothing.
+   > look at the sheet. Add each find to the file as one plain line: the link,
+   > what it shows, length, resolution, and any text, logo or border over the
+   > picture. Add no introduction, notes or em dashes. No fan-made videos. Don't
+   > bypass a refusal. Correct what proves wrong in the file. Work alone, without
+   > sub-agents. Stop when fresh searches add nothing.
 
    Wait for it, then read the whole file. Leave the song, any reference and all
    downloads for later.

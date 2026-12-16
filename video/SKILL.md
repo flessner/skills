@@ -15,18 +15,17 @@ Run a tool's `--help` before using it. Run HyperFrames as
 A vertical video, 1080x1920 at 30 fps unless asked otherwise, set to a song.
 Never use other people's edits.
 
-1. Start at least five sub-agents at once: one for each part below, and one or
-   more for what belongs to this subject alone, its field and its life in other
-   works. The more general the request, the more areas it needs. Give each only
-   the brief below, word for word, with <subject> as the request means it, and
-   none of this conversation:
+1. Start at least six sub-agents at once:
 
-   - `life`: life, family and environment
-   - `career`: career, events and statistics
+   - `video`, `audio` and `images`, one each: links to all of it, each with what
+     is seen or heard, and its length and resolution where given
    - `news`: the latest news and what it announces, headlines, interviews and
      quotes
-   - `media`: links to footage, photos and audio of all of it, each with what it
-     shows, and its length and resolution where the page gives them
+   - two or more that divide up the rest, each named after something only this
+     subject has. The more general the request, the more.
+
+   Give each only the brief below, word for word, with <subject> as the request
+   means it, and none of this conversation:
 
    > Research <subject> from its origins to today, only this part: <part>.
    > Search broadly for what is out there, the famous and what few people know.
@@ -60,12 +59,15 @@ Never use other people's edits.
 
    **Narratives**
    - **<Title in Title Case>**: <what it is about, in one sentence>
+
+   <one sentence asking the user to settle what is still open of story, mood and
+   song>
    ```
 
-   Don't rank them, recommend one or suggest a mood. Send exactly this, colons
-   included, with no links or question added, as your final message and end your
-   turn. Don't continue until the user has settled what the piece is about and
-   how it feels. Then say back what you understood.
+   Don't rank them, recommend one or suggest a mood or song. Send exactly this,
+   colons included, with no links and nothing added, as your final message and
+   end your turn. Don't continue until the user has settled what the piece is
+   about and how it feels. Then say back what you understood.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.

@@ -19,8 +19,8 @@ Never use other people's edits.
 
    - `video`: links to footage, each with what it shows, and its length and
      resolution if given
-   - `audio`: links to recorded sound, each with what is heard, and its length if
-     given
+   - `audio`: links to recorded sound, each with what is heard, and its length
+     if given
    - `images`: links to photos and stills, each with what it shows, and its
      resolution if given
    - `news`: the latest news and what it announces, headlines, interviews and
@@ -33,11 +33,11 @@ Never use other people's edits.
 
    > Research <subject> from its origins to today, only this part: <part>.
    > Search broadly for what is out there, the famous and what few people know.
-   > If applicable, search in local languages too. Write about 50 plain lines to
-   > `./research/<name>.md`, at most five from one page, then stop. One line is
-   > one fact, quote or link, with its date and a source you opened. No
-   > headings, introduction, notes or em dashes. No fan-made videos, downloads,
-   > comments or ideas. Don't bypass a refusal. Work alone, without sub-agents.
+   > If applicable, search in local languages too. Write plain lines to
+   > `./research/<name>.md`, at most five from one page. One line is one fact,
+   > quote or link, with its date and a source you opened. No headings,
+   > introduction, notes or em dashes. No fan-made videos, downloads, comments
+   > or ideas. Don't bypass a refusal. Work alone, without sub-agents.
 
    Wait for all of them without searching or choosing a story yourself. Leave
    the song, any reference and all downloads for later.

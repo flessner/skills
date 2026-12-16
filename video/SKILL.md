@@ -49,7 +49,8 @@ Never use other people's edits.
    > what is seen, never how it should feel, one sentence that tells only that,
    > and the lines it rests on. No em dashes.
 
-   Check each against its lines and the request. Then send them:
+   Check each against its lines and the request, and drop what fails. Send the
+   rest word for word:
 
    ```text
    ## Story: <the subject's name, nothing else>

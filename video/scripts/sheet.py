@@ -7,7 +7,6 @@
     sheet.py clip.mp4 --range 7.0 8.0
     sheet.py clip.mp4 --at 3.2 11.5 29 --grid
     sheet.py song song.mp3 --from <from> --to <to> --beats beats.json
-    sheet.py preview <url>
 
   overview   frames sampled at --fps, small, in reading order (overview-NN.jpg)
   cuts       a row for every candidate cut, the frames before and after it
@@ -18,8 +17,6 @@
   range, at  frames at full size (range-<seconds>.png); with --grid, lines
              labelled with their x and y in the frame's pixels
   song       the sound of a stretch on one time axis (sheet.py song --help)
-  preview    the small stills a site keeps of an online video, without
-             downloading the video (sheet.py preview --help)
 
 A candidate cut is a frame whose colours and shapes both change at once, by
 more than the frames around it change. Gradual changes are missed, and sudden
@@ -29,7 +26,7 @@ Times are each frame's timestamp from the start of the file, as mm:ss.ff. It
 first prints the source's size and frame rate, and from 10 s in the middle of
 the stretch, ffmpeg's idet counts, cropdetect's crop and mpdecimate's distinct
 frames a second. Then it prints the files it wrote. Needs ffmpeg, ffprobe,
-numpy and opencv (cv2), and yt-dlp for preview.
+numpy and opencv (cv2).
 """
 import argparse
 import itertools
@@ -41,7 +38,6 @@ import re
 import subprocess
 import sys
 import threading
-import urllib.request
 
 import numpy as np
 
@@ -388,67 +384,9 @@ onset in the stretch.""")
     print(f"{fh.name}  {int(onset.sum())} onset times, seconds of the file, with their strengths")
 
 
-def preview(argv):
-    ap = argparse.ArgumentParser(prog="sheet.py preview", description="""The stills a site keeps of an online video for
-its seek bar, laid out on one sheet with their times, and the video's title, channel, upload date, length and largest
-size. Fetches the stills only, never the video. Where a site keeps none, the sheet is the video's thumbnail. Writes
-<id>.jpg.""")
-    ap.add_argument("url")
-    ap.add_argument("--from", dest="start", type=float, default=0.0, help="start here, seconds (default 0)")
-    ap.add_argument("--to", dest="end", type=float, help="stop here, seconds (default the end)")
-    ap.add_argument("--most", type=int, default=60, help="stills on the sheet at most, spread evenly (default 60)")
-    ap.add_argument("--out", default="previews", help="the folder the sheet goes into (default ./previews)")
-    a = ap.parse_args(argv)
-    r = subprocess.run(["yt-dlp", "-J", "--no-playlist", "--no-warnings", "--ignore-no-formats-error", "--", a.url],
-                       capture_output=True)
-    info = json.loads(r.stdout or "null")
-    if not info:
-        sys.exit(f"yt-dlp cannot read {a.url}: {r.stderr.decode(errors='replace').strip()[-300:]}")
-    formats, length = info.get("formats") or [], float(info.get("duration") or 0)
-    video = max((f for f in formats if f.get("height") and f.get("vcodec") not in (None, "none")),
-                key=lambda f: f["height"] * (f.get("width") or 1), default=None)
-    if not formats:
-        sys.exit(f"no video at {a.url}: {r.stderr.decode(errors='replace').strip()[-300:] or 'removed, private or blocked'}")
-    print(" | ".join(str(x) for x in (info.get("title"), info.get("channel") or info.get("uploader"), info.get("upload_date"),
-                                       clock(length) if length else "length unknown",
-                                       f"{video.get('width') or '?'}x{video['height']}" if video else "size unknown") if x))
-
-    def fetch(url):
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as got:
-            return cv2.imdecode(np.frombuffer(got.read(), np.uint8), cv2.IMREAD_COLOR)
-
-    board = max((f for f in formats if f.get("format_note") == "storyboard" and f.get("fragments") and f.get("fps")),
-                key=lambda f: f["width"], default=None)
-    cells = []
-    try:
-        if board:
-            per, end = board["rows"] * board["columns"], min(a.end or length, length)
-            first, last = int(a.start * board["fps"]), max(1, math.ceil(end * board["fps"]))
-            picks = sorted({int(i) for i in np.linspace(first, last - 1, min(a.most, max(1, last - first)))})
-            for n, group in itertools.groupby(picks, lambda i: i // per):
-                img = fetch(board["fragments"][n]["url"]) if n < len(board["fragments"]) else None
-                for i in group if img is not None else []:
-                    y, x = i % per // board["columns"] * board["height"], i % per % board["columns"] * board["width"]
-                    cell = img[y:y + board["height"], x:x + board["width"]]
-                    if cell.shape[:2] == (board["height"], board["width"]):
-                        cells.append(label(cell, clock(i / board["fps"])))
-        elif info.get("thumbnail"):
-            cells = [fetch(info["thumbnail"])]
-    except OSError as e:
-        sys.exit(f"the stills cannot be fetched: {e}")
-    if not cells or cells[0] is None:
-        sys.exit("the site keeps no stills of this video")
-    os.makedirs(a.out, exist_ok=True)
-    name = os.path.join(a.out, re.sub(r"[^\w-]", "_", str(info["id"])) + ".jpg")
-    cv2.imwrite(name, tile(cells, min(len(cells), max(1, 1920 // cells[0].shape[1]))), [cv2.IMWRITE_JPEG_QUALITY, 85])
-    print(f"{name}  " + (f"{len(cells)} stills, read left to right" if board else "the thumbnail only"))
-
-
 def main():
     if sys.argv[1:2] == ["song"]:
         return song(sys.argv[2:])
-    if sys.argv[1:2] == ["preview"]:
-        return preview(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video")
     ap.add_argument("--out", default="sheets", help="the folder the pictures go into (default ./sheets)")

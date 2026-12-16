@@ -27,12 +27,12 @@ Never use other people's edits.
 
    > Research <subject> from its origins to today, only this part: <part>.
    > Search broadly for what is out there, the famous and what few people know.
-   > Write about 50 plain lines to `./research/<name>.md`, then stop. One line
-   > is one fact or quote, with its date and a source you opened. For media,
-   > one line is one link, with what it shows, and its length and resolution
-   > where the page gives them. No headings, introduction, notes or em dashes.
-   > No fan-made videos, downloads, comments or ideas. Don't bypass a refusal.
-   > Work alone, without sub-agents.
+   > If applicable, search in local languages too. Write about 50 plain lines
+   > to `./research/<name>.md`, then stop. One line is one fact or quote, with
+   > its date and a source you opened. For media, one line is one link, with
+   > what it shows, and its length and resolution where the page gives them. No
+   > headings, introduction, notes or em dashes. No fan-made videos, downloads,
+   > comments or ideas. Don't bypass a refusal. Work alone, without sub-agents.
 
    Wait for all of them without searching or choosing a story yourself, then
    read their files whole. Leave the song, any reference and all downloads for

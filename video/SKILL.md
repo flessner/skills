@@ -17,10 +17,10 @@ Never use other people's edits.
 
 1. Start at least seven sub-agents at once:
 
+   - `general`: its whole life or history, with the key events, highs and lows,
+     results, facts and figures
    - `video`: links to footage, each with what it shows, and its length and
      resolution if given
-   - `audio`: links to recorded sound, each with what is heard, and its length
-     if given
    - `images`: links to photos and stills, each with what it shows, and its
      resolution if given
    - `news`: the latest news and what it announces, headlines, interviews and
@@ -47,24 +47,21 @@ Never use other people's edits.
    > Read every file in `./research/` whole and write `./research/story.md`
    > about <subject>, in three parts:
    >
-   > - **Trivia**: only the facts and figures that matter most, for a quick
-   >   view, in lines of a few words. What belongs together shares a line. Name
-   >   the greatest achievements, not only how many.
-   > - **Moments**: up to five single scenes an edit could be about, with
-   >   nothing from before or after. A scene that only matters because of what
-   >   led to it is a narrative.
-   > - **Narratives**: up to five longer stretches an edit could be about, each
-   >   one story from its beginning to its end. Start with what led to the
-   >   best-known moments. Look for connections across all the files, but use
-   >   one only if it makes a better story.
+   > - First, without a title, the facts and figures that matter most, in its
+   >   own life and in other works: only what fits a quick view, in lines of a
+   >   few words. What belongs together shares a line. Name the greatest
+   >   achievements, not only how many.
+   > - **Known**: up to five narratives that anyone who knows the subject would
+   >   expect.
+   > - **Little Known**: up to five narratives that few people know.
    >
-   > Write each moment and narrative in one or two short, plain sentences
-   > without a title. Moments and narratives open with what anyone who knows the
-   > subject would miss if it were absent and go on to what few people know. No
-   > two share an idea. Footage doesn't matter yet. Use nothing from memory. Say
-   > what happened, never how it should feel. Under each moment and narrative,
-   > put the lines it rests on, indented and starting with `from:`. No em
-   > dashes.
+   > Each is a single scene or a longer stretch an edit could be about, told in
+   > one or two short, plain sentences, at most forty words, without a title.
+   > Where it only matters because of what led to it, tell that too. No two
+   > share an idea. Look for connections across all the files, but use one only
+   > if it makes a better story. Footage doesn't matter yet. Use nothing from
+   > memory. Say what happened, never how it should feel. Under each, put the
+   > lines it rests on, indented and starting with `from:`. No em dashes.
 
    Check every line against the files and correct only wrong facts. Send all of
    them word for word, without the `from:` lines:
@@ -72,13 +69,12 @@ Never use other people's edits.
    ```text
    ## Story: <the subject's name, nothing else>
 
-   **Trivia**
-   - <line>
+   - <fact or figure>
 
-   **Moments**
-   - <moment>
+   **Known**
+   - <narrative>
 
-   **Narratives**
+   **Little Known**
    - <narrative>
 
    <one short question that asks the user for what the request leaves open of

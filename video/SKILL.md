@@ -15,9 +15,10 @@ Run a tool's `--help` before using it. Run HyperFrames as
 A vertical video, 1080x1920 at 30 fps unless asked otherwise, set to a song.
 Never use other people's edits.
 
-1. Start a sub-agent for each of these parts, and for any other area that matters
-   to the subject, all at once. Give each only the brief below, word for word,
-   and none of this conversation:
+1. Start a sub-agent for each of these parts, and for any other area that
+   matters to the subject, all at once. The more general the request, the more
+   areas it needs. Give each only the brief below, word for word, and none of
+   this conversation:
 
    - `life`: life, family and environment
    - `career`: career, events and statistics

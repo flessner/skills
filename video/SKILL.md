@@ -82,15 +82,17 @@ Never use other people's edits.
    - <narrative>
 
    <one short question that asks the user for what the request leaves open of
-   `story`, `mood` and `song`, each named as code>
+   `story`, `mood` and `genre`, each named as code>
    ```
 
-   Don't rank them, recommend one or suggest a mood or song. Send exactly this,
-   colons included, with no links and nothing added, as your final message and
-   end your turn. Don't continue until the user has settled what the piece is
-   about and how it feels. Then say back what you understood.
+   The genre is the music's, and a named song settles it. Which song it is
+   comes later, so don't ask. Don't rank them, recommend one or suggest a mood,
+   genre or song. Send exactly this, colons included, with no links and nothing
+   added, as your final message and end your turn. Don't continue until the user
+   has settled what the piece is about and how it feels, at least by genre. Then
+   say back what you understood.
 
-   If the request already settles both, don't send or ask this. Say back what
+   If the request already settles this, don't send or ask it. Say back what
    you understood and go on.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the

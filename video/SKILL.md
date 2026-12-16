@@ -16,10 +16,10 @@ A vertical video, 1080x1920 at 30 fps unless asked otherwise, set to a song.
 Never use other people's edits.
 
 1. Start at least five sub-agents at once: one for each part below, and one or
-   more for what belongs to this subject alone, also its life in other works.
-   The more general the request, the more areas it needs. Give each only the
-   brief below, word for word, with <subject> as the request means it, and none
-   of this conversation:
+   more for what belongs to this subject alone, its field and its life in other
+   works. The more general the request, the more areas it needs. Give each only
+   the brief below, word for word, with <subject> as the request means it, and
+   none of this conversation:
 
    - `life`: life, family and environment
    - `career`: career, events and statistics

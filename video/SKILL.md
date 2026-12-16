@@ -50,8 +50,8 @@ Never use other people's edits.
    > what is seen, never how it should feel, one sentence that tells only that,
    > and the lines it rests on. No em dashes.
 
-   Check each against its lines and the request, and drop what fails. Send the
-   rest word for word:
+   Check each against its lines and correct only wrong facts. Send all of them
+   word for word:
 
    ```text
    ## Story: <the subject's name, nothing else>
@@ -63,9 +63,9 @@ Never use other people's edits.
    ```
 
    Don't rank them, recommend one or suggest a mood. Send exactly this, colons
-   included and no question added, as your final message and end your turn.
-   Don't continue until the user has settled what the piece is about and how it
-   feels. Then say back what you understood.
+   included, with no links or question added, as your final message and end your
+   turn. Don't continue until the user has settled what the piece is about and
+   how it feels. Then say back what you understood.
 3. Gather what Story settled first, and note every source. Get the named song's
    recordings, or songs that fit what Story settled, and check that each is the
    recording it claims to be. Don't bypass a refused download.

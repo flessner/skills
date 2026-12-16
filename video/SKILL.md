@@ -34,8 +34,8 @@ Never use other people's edits.
    > `<path to this skill>/scripts/sheet.py preview <url>` for every video and
    > look at the sheet. Add each find to the file in one line: the link, what it
    > shows, length, resolution, and any text, logo or border over the picture. No
-   > fan-made videos. Correct what proves wrong in the file. Work alone, without
-   > sub-agents. Stop when fresh searches add nothing.
+   > fan-made videos. Don't bypass a refusal. Correct what proves wrong in the
+   > file. Work alone, without sub-agents. Stop when fresh searches add nothing.
 
    Wait for it, then read the whole file. Leave the song, any reference and all
    downloads for later.
@@ -48,7 +48,7 @@ Never use other people's edits.
    ```text
    ## Story: <the subject's name, nothing else>
 
-   <what the subject is, in two to three sentences>
+   <two to three sentences on the subject alone>
 
    **Narratives**
    - **<Title in Title Case>**: <what it is about, in one sentence>

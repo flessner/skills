@@ -1,11 +1,11 @@
 ---
-name: herdr
-description: Manage workspaces and worktrees in herdr.
+name: worktree
+description: Load when the user says "worktree".
 ---
 
-A workspace is open on a folder. A worktree is a branch with a folder and a
-workspace of its own, and "the worktree" means all three. The repository's own
-workspace is its parent, which nothing done to a worktree touches.
+A worktree is a branch with a folder and a herdr workspace of its own, and "the
+worktree" means all three. The repository's own workspace is its parent, which
+nothing done to a worktree touches.
 
 When `HERDR_ENV` is not `1`, tell the user that herdr is needed, and stop.
 
@@ -14,33 +14,20 @@ When `HERDR_ENV` is not `1`, tell the user that herdr is needed, and stop.
 - Always name the workspace or folder: left out, herdr takes the one focused in
   its window, not this session's.
 - Pass `--no-focus`, or `--focus` when the user asks to switch.
-- Before closing or removing, check `herdr workspace list`: leave a workspace or
-  worktree alone while an agent other than you is `working` in it, unless the
-  user insists.
-- Only on the user's word add `--force`, which discards uncommitted files, or
-  `--group`, which closes a parent together with its worktrees' workspaces.
-  When refused without one, tell them what would go and who is `working`.
-
-## Workspace
-
-**Create:** `herdr workspace create --cwd "<absolute folder>" --no-focus`. It
-takes the folder's name.
-
-**List:** `herdr workspace list`, without the worktrees, which have
-`is_linked_worktree`. A folder missing there is the `cwd` in
-`herdr pane list --workspace "<id>"`.
-
-**Close:** `herdr workspace close "<id>"`. It ends what runs there and deletes
-no files.
-
-## Worktree
+- Before closing or removing, check `herdr workspace list`: leave a worktree
+  alone while an agent other than you is `working` in it, unless the user
+  insists.
+- Only on the user's word add `--force`, which discards uncommitted files. When
+  refused without it, tell them what would go and who is `working`.
 
 `<main>` is the repository's main checkout, the first in `git worktree list`.
 
-**Create:** the name is one lowercase word: the user's, else the area of the
-work, as `website`. `<repository>` is the folder name of `<main>` in lowercase.
-Check first that the branch is new, since herdr would check out an old one: if
-it exists, pick another name, or stop if the user chose it.
+## Create
+
+The name is one lowercase word: the user's, else the area of the work, as
+`website`. `<repository>` is the folder name of `<main>` in lowercase. Check
+first that the branch is new, since herdr would check out an old one: if it
+exists, pick another name, or stop if the user chose it.
 
 ```bash
 herdr worktree create --cwd "<main>" --base "$(git rev-parse HEAD)" --branch "worktree-<name>" --label "<repository>/<name>" --no-focus
@@ -48,14 +35,21 @@ herdr worktree create --cwd "<main>" --base "$(git rev-parse HEAD)" --branch "wo
 
 It starts from this session's commit, without uncommitted work.
 
-**List:** `herdr worktree list --cwd "<main>"`, without the main checkout.
+## List
 
-**Close:** `herdr workspace close "<id>"` on the worktree's workspace. Its folder
-and branch stay.
+`herdr worktree list --cwd "<main>"`, without the main checkout.
 
-**Remove:** the worktree's folder, branch and workspace all go, merged or not.
-When its `pane_count` is above 1, tell the user what else runs there and ask
-first. Note the unmerged commits, the branch's tip on top:
+## Close
+
+`herdr workspace close "<id>"` on the worktree's workspace. It ends what runs
+there. Its folder and branch stay.
+
+## Remove
+
+The worktree's folder, branch and workspace all go, merged or not. When its
+`pane_count` is above 1, tell the user what else runs there, from
+`herdr pane list --workspace "<id>"`, and ask first. Note the unmerged commits,
+the branch's tip on top:
 
 ```bash
 git -C "<main>" log --oneline "HEAD..<branch>"
@@ -72,9 +66,9 @@ outlives your pane.
 
 ## Agent
 
-Work given with a new workspace or worktree, as in "worktree new sketch the
-login", goes to an agent there. This session does none of it, not even research.
-Without work, start no agent unless asked.
+Work given with a new worktree, as in "worktree new sketch the login", goes to
+an agent there. This session does none of it, not even research. Without work,
+start no agent unless asked.
 
 It is Claude Code with Opus 5.5 at high, unless the user says otherwise. The
 pane is `root_pane.pane_id` from the create. The agent's name is the label in
@@ -98,8 +92,9 @@ herdr agent start "<repository>-<name>" --kind claude --pane "<pane>" -- --model
 - Anything else, such as a login, is the user's: send nothing and report it.
 
 Then `herdr agent wait "<pane>" --until idle --until done --timeout 30000`, and
-send the work in the user's words, with what it needs from this conversation. A
-skill goes first, as `/sketch`, or `$sketch` in Codex.
+send the work in the user's words, with what it needs from this conversation.
+A skill the work calls for is named in plain words at its start, as "sketch the
+login" or "implement this sketch", with no slash or other mark in front.
 
 ```bash
 herdr agent prompt "<pane>" "$(cat <<'PROMPT'
@@ -115,7 +110,7 @@ When that fails, read the pane before sending anything again.
 Created, leaving out the last two lines without an agent:
 
 ```markdown
-**<Workspace|Worktree> created: `<label>`**
+**Worktree created: `<label>`**
 - Agent: <model> at <effort>, <working, or what it waits for>
 - Work: <one sentence>
 ```
@@ -123,7 +118,6 @@ Created, leaving out the last two lines without an agent:
 Listed, with the agent's status alone, and "none" for no workspace or agent:
 
 ```markdown
-| Workspace | Folder | Agent |
 | Worktree | Branch | Folder | Agent |
 ```
 
@@ -131,7 +125,7 @@ Closed or removed, the branch only for a removed worktree.
 `git branch <branch> <tip>` brings it back.
 
 ```markdown
-**<Workspace|Worktree> <closed|removed>: `<label>`**
+**Worktree <closed|removed>: `<label>`**
 - Branch: `<branch>` at `<tip>`, <n> unmerged commits
 - Kept: `<label>`, <why>
 ```

@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Compile this conversation into a handoff for a fresh agent. Load when the user asks for a handoff or wants to continue this work in a new session.
+description: Load when the user says "handoff".
 ---
 
 A handoff is prompt text that lets a fresh agent continue this conversation's

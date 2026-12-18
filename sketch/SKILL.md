@@ -1,6 +1,6 @@
 ---
 name: sketch
-description: Settle a piece of work with the user and sketch its design, ready to be built. Load when the user asks to sketch a piece of work or says "grill me", or wants an idea, feature or design talked through and decided.
+description: Load when the user says "sketch".
 ---
 
 Settle with the user what is built and exactly how, before any of it is built.

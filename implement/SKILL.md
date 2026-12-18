@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Build settled work, prove it works and commit it, ready for review. Load when the user asks to implement work that is already settled, such as an agreed sketch, design or spec, or gives the word on a sketch. Not for a coding request with nothing settled.
+description: Load when the user says "implement".
 ---
 
 This skill builds a piece of work that is already settled with the user. It

@@ -1,6 +1,6 @@
 ---
 name: artifact
-description: Write and edit HTML artifacts, shown by a local viewer. Load only when the user asks for an artifact, page or mockup, works on an existing artifact, or another skill's steps call for one.
+description: Load when the user says "artifact".
 ---
 
 An artifact is a folder of files with an `index.html`, kept in an artifacts

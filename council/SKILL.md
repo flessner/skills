@@ -1,6 +1,6 @@
 ---
 name: council
-description: Get a council of other models to review or advise. Load when the user says "council" or wants other agents' review or feedback on the work.
+description: Load when the user says "council".
 ---
 
 A council is a set of read-only agents that each answer the same request on

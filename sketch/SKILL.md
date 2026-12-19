@@ -4,112 +4,62 @@ description: Settle a piece of work with the user and sketch its design, ready t
 ---
 
 This skill settles with the user what is to be built and exactly how, before
-any of it is built. It reads the code deeply, forms its own view, asks the user
-dense rounds of questions until you both share one understanding, and ends on a
-sketch that shows the user what will happen.
+any of it is built. It ends on a sketch that shows the user what will happen.
 
 ## Steps
 
 1. Settle what is to be sketched: what the user said when asking, else what the
-   conversation makes plain. When neither settles it, and a look at the code
-   does not either, ask the user before anything else.
+   conversation makes plain. When neither settles it, ask the user.
 
-2. Read the code deeply, before anything is proposed or asked. Trace how the
-   code the work touches works today and what surrounds it, how the project
-   already solves similar problems, its conventions and data formats, and how
-   it is checked and run. Where the work changes the code's shape, find in its
-   history and docs why it has that shape. Sub-agents can read widely, and you
-   read the key files yourself. A claim that something does not exist is
-   checked before it is made. This is done when you can say where the work goes
-   in and what it builds on, nothing you would ask could be found by looking,
-   and nothing you would propose is ruled out by the code.
+2. Read the code deeply and form your own view, before anything is asked. Trace
+   how what the work touches works today and why it is that way, how the project
+   solves similar problems, and how it is checked and run. From that, work out
+   the smallest change that meets the goal, what a top professional would add,
+   and what the user has not mentioned but should care about. For an open
+   design, weigh at least two whole shapes, with advice from the `council` skill
+   where it is available and the design is large. This is done when nothing you
+   would ask could be found by looking, and nothing you would propose is ruled
+   out by the code.
 
-3. Form your own view before asking anything:
-   - the smallest change that meets the user's goal;
-   - what a top professional would add that was not asked for;
-   - what the user has not mentioned but should care about;
-   - for an open design, at least two whole shapes, not flavours of one. Prefer
-     the one where each piece of state has one owner and callers need to know
-     least.
+3. Ask [what is the user's](#what-is-asked) in [Rounds](#rounds), until you both
+   share one understanding of what is built and exactly how. The first message
+   opens on one line in your own words, with the user's goal and the smallest
+   change that meets it, and the first round follows. When an answer changes
+   what is built, read what it newly touches. When nothing needs asking, skip
+   the rounds and the opening line.
 
-   For a large or contested design, the `council` skill can advise here where it
-   is available. The view reaches the user through the rounds, as options and
-   questions.
+4. Go through it once more when you think you are done: every file the build
+   touches, every contract in its exact form, and how the result is checked.
+   What is still open and the user's to decide goes back to the rounds. This is
+   done when a fresh agent could build from the sketch and the code alone,
+   without having to guess.
 
-4. Ask in [Rounds](#rounds), by [What is asked](#what-is-asked), until you and
-   the user share one understanding of what is built and exactly how. The first
-   message opens on one line in your own words: the user's goal as you read it,
-   and the smallest change that meets it. The first round follows.
-   - An answer that changes what is built: trace what it newly touches, keep
-     the answers that still hold, and drop the questions it makes pointless.
-   - What the user said, in the request or an answer, that the code shows does
-     not hold, or that loses to an option they have not seen: ask it once more,
-     under its old number where it has one, with what the code shows in its
-     context. The answer to that stands.
-
-   When no question is the user's, go to step 5 without a round. The first
-   message is then the sketch, without the opening line.
-
-5. Work the build through with the settled answers, as its builder would: every
-   file it touches, every contract in its exact form, the order of the work and
-   how it will be checked. A question that turns up here and is the user's goes
-   back to the rounds. This is done when a fresh agent could build from the
-   sketch and the code alone, without having to guess.
-
-6. Give the [Sketch](#sketch) and wait for the user's word, however simple the
-   work.
-   - The word with a change that leaves nothing to ask: work it into the
-     sketch, and build that.
-   - Any other change: trace what it touches, take what it leaves open back to
-     the rounds, and give the sketch again.
-
-   On the word, load the `implement` skill and build the sketch. When the user
-   wants it built elsewhere, such as in a new worktree, the sketch goes there in
-   full and word for word, with any change the word brought worked in.
-
-Whatever runs here, such as a prototype, runs headless, in a headless browser,
-on a virtual display or another way that opens nothing on the user's screen. A
-window on their desktop is opened only where no headless way exists.
+5. Give the [Sketch](#sketch) and wait for the user's word, however simple the
+   work. A change that leaves something open goes back to the rounds, and the
+   sketch is given again. On the word, load the `implement` skill and build the
+   sketch, with any change the word brought worked in. When the user wants it
+   built elsewhere, such as in a new worktree, the sketch goes there in full.
 
 ## What is asked
 
-- A fact that can be found is looked up, never asked. A fact only the user
-  knows is asked without options. Why the user wants the work, or a choice, is
-  not asked: the opening line states their goal as you read it.
-- A choice an experiment can settle, such as how long something takes or
-  whether an approach works, is prototyped first in a scratch folder outside
-  the repository, and is never committed. When only one option works, it is not
-  asked.
-- A call on scope, product, preference, approach, a contract or stored data is
-  asked when the request, the answers so far and the code leave two or more
-  reasonable options.
-- Every other decision is yours, and so is one the user hands back. One the
-  user might have taken differently or would be surprised by is an assumption
-  in the sketch.
+Ask what is the user's to decide: scope, product, preference, approach,
+contracts and stored data, wherever two or more reasonable options are left.
+Every other decision is yours, and so is one the user hands back.
 
-Propose as a good senior developer would:
-
-- Take the proven pattern: the one this codebase already uses, else the one with
-  long precedent in the field.
-- Take what is right for the size of the job, with nothing built for a need that
-  is not there yet.
-- Between options that both work, take the plainer one and the one that is
-  easier to change later.
-- Clean up the mess the work passes through, and raise what the code it touches
-  would be better without.
-- Where the code shows that a proposal of the user's loses to another option,
-  say so and propose that option.
-
-Use the project's own words for things. Where the user's word differs from what
-the code and docs call it, name the difference and propose one term. Where a
-boundary is unclear, take a concrete case at its edge, such as whether an import
-merges duplicate rows.
+- A fact is looked up. One only the user knows is asked without options. Why
+  they want the work is never asked.
+- What an experiment can settle is prototyped first, outside the repository and
+  without opening anything on the user's screen.
+- Propose as a good senior developer would: the proven pattern, the right size
+  for the job, and the plainer option that is easier to change later. When the
+  user's own idea loses to a better one, say so once and propose that. Their
+  answer stands.
+- Use the project's own words, and say where the user's differ.
 
 ## Rounds
 
-A round is one message of questions. Beyond them it holds only the first
-message's opening line, and answers to questions of the user's. It is written
-in the reply, not through a question tool, and each question takes this form:
+A round is one message of questions, written in the reply and not through a
+question tool, each in this form:
 
 ```text
 **Q<n>: <the decision, as a short and plain question>?**
@@ -119,82 +69,46 @@ in the reply, not through a question tool, and each question takes this form:
 `B.` <option>
 ```
 
-- Until what is built is settled, a round asks only about that. Then it asks
-  how, with stored data and formats first. Each round asks every such question
-  that does not depend on another open one, however many that is. Numbers run
-  on across all rounds.
-- Each question stands on its own, in the user's or the project's words, with
-  no label coined earlier, and asks nothing the user need not decide.
-- The bold question is the decision itself, in as few words as carry it.
-- The context is one to six sentences, and holds all the user needs to know
-  for the question: what is being decided, what exists today, what hangs on
-  the answer and how the options trade off.
+- A round asks every open question that does not depend on another open one,
+  however many that is. What is built comes before how, and stored data and
+  formats lead the how. Numbers run on across all rounds.
+- The context is one to six sentences: what exists today, what hangs on the
+  answer and how the options trade off. Each question can be understood on its
+  own.
 - The options are every one a senior developer would seriously weigh, never cut
-  down to two: a decision with five reasonable answers shows five. Each is a
-  full sentence, or a name or a format where that says it better.
+  down to two: a decision with five reasonable answers shows five.
 - `A` is always the option you propose. The user can answer `1A, 2B`, and a
-  plain "yes" takes the proposal on every open question. A question without
-  options has no lettered lines, and only the user's own words answer it.
-- A decision on a contract, such as a data format or a signature, offers
-  candidates that differ in structure, each a short sentence with its format
-  alone in a code block directly under it.
-- Where seeing helps more than reading, such as a screen, a layout or a flow,
-  the question carries a text sketch, or the link to an artifact made through
-  the `artifact` skill when the look is the user's to decide.
-- A question left unanswered, or answered too loosely to build on, is asked
-  again under its old number. When the user answers with a question of their
-  own that bears on an open decision, answer it in that decision's context and
-  ask it again under its old number, with any alternatives they raised as new
-  options. Any other question of theirs is answered above the next round.
+  plain "yes" takes every proposal.
+- Options for a contract differ in structure, and each shows its format in a
+  code block. Where seeing helps more than reading, the question carries a text
+  sketch, or an artifact through the `artifact` skill.
+- A question that is still open after the reply is asked again under its old
+  number, with the answer to whatever the user asked back in its context.
 
 ## Sketch
 
-The sketch opens under the heading
-`## Sketch: <the work, in a few words and title case>`, with two to six
-sentences on what will happen: what changes and what stays. It goes on under
-these headings:
+The sketch opens under `## Sketch: <the work, in a few words and title case>`
+with two to six sentences on what will happen: what changes and what stays. It
+goes on under these headings, and leaves out one that would be empty:
 
-- **Context**: where in the tree the work happens, as [Context](#context)
-  defines it.
-- **Contracts**: what other code or data will depend on, as
-  [Contracts](#contracts) defines them. Left out when there is none.
+- **Context**: where the work happens, as a tree in a `diff` code block, with
+  `+` for added, `-` for removed and `~` for changed in the first column. It
+  goes down to the files where that helps, and shows enough of the surroundings
+  to place the work.
+- **Contracts**: what other code or data will depend on, as code: types and
+  functions without bodies, routes, commands, schemas, formats, environment
+  variables. Each is a code block with only what changes, under the
+  code-highlighted name of its file. Stored data is given in full, with every
+  field, type, constraint and default, and with what happens to the data already
+  there.
 - **Questions**: what the rounds settled, one line each as
-  `` `Q<n>` <what was settled> ``. An artifact the user agreed to is named by
-  its path, with what it settled in words. Left out when no round ran.
-- **Assumptions**: the decisions you took that the user might have taken
-  differently or would be surprised by, one line each as
-  `` `A<n>` <what you assumed> ``, numbered from one with the costly ones
-  first. What the work leaves out is one when the user might expect it in. Left
-  out when there is none.
+  `` `Q<n>` <what was settled> ``.
+- **Assumptions**: what you decided that the user might have decided
+  differently, one line each as `` `A<n>` <what you assumed> ``, the costly ones
+  first. That includes what is left out when the user might expect it in.
 
-The sketch ends on this line:
+It ends on this line:
 
 ```text
 Want me to `implement` this?
 ```
-
-## Context
-
-The context shows where the work happens, as a tree in a `diff` code block. A
-marker in a line's first column says what happens there: `+` for added, `-` for
-removed, `~` for changed. It goes down to the files where that tells the user
-what the work is about, and stays at folders where it does not. Lines without a
-marker are the surroundings, and they are generous: the parents and the
-neighbours, as much as the user needs to know where in the system the work
-lands.
-
-## Contracts
-
-The contracts are what other code or data will depend on, shown as code: the
-types and functions other modules use, declared without bodies, and the routes,
-commands, schemas, migrations, data formats, state machines and environment
-variables. Each is a code block of its own, with only what is added, changed or
-removed, except for stored data, and the module or file it belongs to stands
-code-highlighted on the line above it. A removal says what happens to what
-depended on it.
-
-Stored data is exact, whatever part of it changes. A schema, a migration or a
-data format is given in full: every field with its type, and every constraint
-and default. A migration or a format change also shows what happens to the data
-already there, as the migration's code, or as a few plain lines where there is
-no code for it.

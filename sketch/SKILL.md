@@ -28,15 +28,13 @@ sketch that shows the user what will happen.
    - the smallest change that meets the user's goal;
    - what a top professional would add that was not asked for;
    - what the user has not mentioned but should care about;
-   - for an open design, at least two whole shapes, not flavours of one. Drop
-     or fix a shape that gives state more than one owner, offers two ways to do
-     one task, makes callers know its internals, or keeps lists in sync by hand.
+   - for an open design, at least two whole shapes, not flavours of one. Prefer
+     the one where each piece of state has one owner and callers need to know
+     least.
 
-   Where a `council` skill is available and the design is large or contested,
-   one round of its advice can feed this, as advice only: nothing is edited on
-   it, and it is not reported to the user. The view reaches the user through
-   the rounds: the shapes as options, and each addition or concern as a
-   question on whether, or how, it is in.
+   For a large or contested design, the `council` skill can advise here where it
+   is available. The view reaches the user through the rounds, as options and
+   questions.
 
 4. Ask in [Rounds](#rounds), by [What is asked](#what-is-asked), until you and
    the user share one understanding of what is built and exactly how. The first
@@ -48,35 +46,15 @@ sketch that shows the user what will happen.
      not hold, or that loses to an option they have not seen: ask it once more,
      under its old number where it has one, with what the code shows in its
      context. The answer to that stands.
-   - Before the rounds close, check the settled answers together with your own
-     defaults for effects that no single question covered, and ask those that
-     are the user's.
 
-   When no question is the user's, go to step 5 without a round. When the check
-   finds none either, the first message is the sketch, with no opening line.
+   When no question is the user's, go to step 5 without a round. The first
+   message is then the sketch, without the opening line.
 
-5. Check the sketch before the user sees it. Work the build through as its
-   builder would: every file it touches, every contract in its exact form, the
-   order of the work and how it will be checked. Draft the sketch, and give a
-   fresh sub-agent this brief and nothing else:
-
-   ```text
-   Another agent will build the sketch below from it and the repository at
-   <path> alone, and cannot ask its author anything. You only read: change no
-   files. Read the code it names, and list every place the builder would have
-   to guess where a wrong guess changes the result, and every place the sketch
-   disagrees with the code. Leave out what the code settles.
-
-   <the draft sketch, word for word>
-   ```
-
-   Settle each open decision it reports or you find while working the build
-   through. One the code answers, or one that is yours by
-   [What is asked](#what-is-asked), is decided and worked into the sketch, as an
-   assumption where it has no other place. One that is the user's, or an answer
-   the build shows does not hold, goes back to the rounds, under its old number
-   where it has one. The check runs again on a sketch changed by a round or by
-   the user, and not on one changed only by its own findings.
+5. Work the build through with the settled answers, as its builder would: every
+   file it touches, every contract in its exact form, the order of the work and
+   how it will be checked. A question that turns up here and is the user's goes
+   back to the rounds. This is done when a fresh agent could build from the
+   sketch and the code alone, without having to guess.
 
 6. Give the [Sketch](#sketch) and wait for the user's word, however simple the
    work.

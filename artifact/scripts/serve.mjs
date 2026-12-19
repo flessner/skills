@@ -225,8 +225,10 @@ for (const menu of document.querySelectorAll("[popover]")) {
     const right = box.left + box.width / 2 > innerWidth / 2;
     menu.style.top = box.bottom + 6 + "px";
     menu.style.setProperty("--room", innerHeight - box.bottom - 14 + "px");
-    menu.style.left = right ? "auto" : Math.max(8, box.left) + "px";
-    menu.style.right = right ? Math.max(8, innerWidth - box.right) + "px" : "auto";
+    // The widest menu is 360px, and stays 8px clear of either edge.
+    const edge = "max(8px, min(" + (right ? innerWidth - box.right : box.left) + "px, 100vw - 368px))";
+    menu.style.left = right ? "auto" : edge;
+    menu.style.right = right ? edge : "auto";
   });
 }
 
@@ -407,10 +409,7 @@ const CSS = `:root { color-scheme: light dark;
   --ghost-hover: light-dark(var(--muted), color-mix(in oklab, var(--muted) 50%, transparent));
   --outline-fill: light-dark(var(--background), transparent);
   --outline-hover: light-dark(var(--muted), color-mix(in oklab, var(--input) 30%, transparent));
-  --hairline: light-dark(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
   --picture: light-dark(var(--muted), color-mix(in oklab, var(--muted) 45%, var(--background)));
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --round: 26px; --surface: 16px; }
@@ -471,7 +470,7 @@ a[href], button, .table tbody tr { cursor: pointer; }
 
 /* What floats: the theme's menu and the switcher. */
 .menu, .combo { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; max-width: calc(100vw - 16px); border-radius: 22px; background: var(--card);
-  color: var(--foreground); box-shadow: 0 0 0 1px var(--hairline), var(--shadow-lg); }
+  color: var(--foreground); box-shadow: 0 0 0 1px var(--border); }
 .menu:popover-open, .combo:popover-open { animation: pop .1s ease-out; }
 @keyframes pop { from { opacity: 0; scale: .95; } }
 .menu { min-width: 160px; padding: 6px; }
@@ -516,11 +515,13 @@ main > .empty { margin: 8px 16px 16px; }
 .crumbs li:first-child:not(:last-child) { flex: 0 4 auto; min-width: 9ch; }
 .crumbs li[aria-hidden] { flex: none; }
 .crumbs li:last-child:not(:first-child) { flex: 0 1 auto; min-width: 96px; }
-.directory { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left;
-  border-radius: 8px; outline: none; color: var(--foreground); }
-a.directory { color: var(--muted-foreground); transition: color .15s; }
-a.directory:hover, a.directory:focus-visible { color: var(--foreground); }
-a.directory:focus-visible { box-shadow: 0 0 0 3px var(--ring-soft); }
+/* The directory is the same pill as the name. */
+.directory { display: block; min-width: 0; height: 32px; margin: 0 -4px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--round);
+  line-height: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; outline: none;
+  color: var(--foreground); font-weight: 500; }
+a.directory { transition: background-color .15s, border-color .15s, box-shadow .15s; }
+a.directory:hover { background: var(--ghost-hover); }
+a.directory:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px var(--ring-soft); }
 .switcher { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 32px; margin: 0 -4px; padding: 0 10px;
   border: 1px solid transparent; border-radius: var(--round); color: var(--foreground); font-weight: 500; cursor: pointer;
   transition: background-color .15s, border-color .15s, box-shadow .15s; }
@@ -542,10 +543,10 @@ main { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width:
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; }
 :root[data-view="list"] .gallery, :root:not([data-view="list"]) .table-wrap { display: none; }
 .card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 12px; background: var(--card);
-  box-shadow: 0 0 0 1px var(--hairline), var(--shadow-md); transition: box-shadow .15s; }
-.card:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent), var(--shadow-md); }
-.card:has(a:focus-visible) { box-shadow: 0 0 0 1px var(--ring), 0 0 0 4px var(--ring-soft), var(--shadow-md); }
-.thumb { position: relative; display: grid; place-items: center; flex: none; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--hairline);
+  box-shadow: 0 0 0 1px var(--border); transition: box-shadow .15s; }
+.card:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent); }
+.card:has(a:focus-visible) { box-shadow: 0 0 0 1px var(--ring), 0 0 0 4px var(--ring-soft); }
+.thumb { position: relative; display: grid; place-items: center; flex: none; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border);
   background: var(--muted); color: var(--muted-foreground); }
 .thumb iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; background: Canvas; transform-origin: 0 0; scale: var(--scale, .25);
   pointer-events: none; }
@@ -574,7 +575,7 @@ main { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width:
 
 /* Files: the paths and the file chosen from them, as one card, since the bar has no line to set them against. */
 .code { display: flex; flex: 1; min-height: 0; margin: 0 12px 12px; overflow: hidden; border-radius: var(--surface); background: var(--card);
-  box-shadow: 0 0 0 1px var(--hairline), var(--shadow-md); }
+  box-shadow: 0 0 0 1px var(--border); }
 .files { display: flex; flex: none; flex-direction: column; width: 304px; min-height: 0; border-right: 1px solid var(--border); }
 .files h2 { flex: none; padding: 16px 20px; font-size: 14px; font-weight: 500; }
 .files ul { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; }
@@ -600,20 +601,19 @@ main { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width:
   padding-right: 1ch; background: var(--card); color: var(--muted-foreground); text-align: right; user-select: none; font-variant-numeric: tabular-nums; }
 /* A chequered ground, so a mark drawn for a dark ground shows as well as one drawn for a light one. */
 .picture { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 0; padding: 24px; background: var(--picture); }
-.picture img { flex: none; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 0 0 1px var(--hairline);
+.picture img { flex: none; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 0 0 1px var(--border);
   background: repeating-conic-gradient(color-mix(in oklab, var(--foreground) 8%, var(--background)) 0% 25%, var(--background) 0% 50%) 0 0 / 16px 16px; }
 .picture img.vector { width: 480px; }
 
 @media (max-width: 767px) {
   .input-group input { font-size: 16px; }
-  /* The bar in two rows: the directory, the selector and the theme, and under them the filter or the artifact's name. */
-  .bar { flex-wrap: wrap; gap: 8px; height: auto; padding: 10px 12px; }
-  .crumbs, .crumbs li, .bar-end { display: contents; }
-  .crumbs svg { display: none; }
-  .directory { flex: 1 1 0; line-height: 36px; }
-  .bar-end > * { order: 1; }
-  .switcher { order: 2; flex: 1 0 100%; justify-content: space-between; height: 36px; margin: 0; padding: 0 12px; background: var(--input-fill); }
-  .switcher svg { display: block; }
+  /* One row: the directory, the name, the selector and the theme. A filter goes under them. */
+  .bar { flex-wrap: wrap; gap: 8px; height: auto; min-height: 56px; padding: 10px 12px; }
+  .crumbs li[aria-hidden] { display: none; }
+  .crumbs li:first-child:not(:last-child) { min-width: 64px; }
+  .crumbs li:last-child:not(:first-child) { flex-shrink: 0; max-width: calc(100% - 72px); }
+  .directory, .switcher { margin: 0; }
+  .bar-end { display: contents; }
   .bar .filter { order: 2; flex: 1 0 100%; width: auto; }
   .home { padding: 8px 12px 72px; }
   main > .empty { margin: 8px 12px 12px; padding: 32px 20px; }
@@ -1296,7 +1296,7 @@ ${main}
 // page's own controls and the theme.
 function bar({ link = false, crumb = "", tools = "" } = {}) {
   const path = `title="${escapeHtml(served)}"><bdi>${escapeHtml(served)}</bdi>`;
-  const directory = link ? `<a class="directory mono" href="/" ${path}</a>` : `<span class="directory mono" ${path}</span>`;
+  const directory = link ? `<a class="directory" href="/" ${path}</a>` : `<span class="directory" ${path}</span>`;
   const rest = crumb ? `<li aria-hidden="true">${icon("chevronRight", 14)}</li><li>${crumb}</li>` : "";
   const theme = `<button class="btn btn-ghost btn-icon mode" type="button" popovertarget="theme" aria-label="Theme" data-tip="Theme">${icon("sun", 16, "sun")}${icon("moon", 16, "moon")}</button>`;
   return `<header class="bar"><ol class="crumbs" aria-label="Breadcrumb"><li>${directory}</li>${rest}</ol><div class="bar-end">${tools}${theme}</div></header>`;

@@ -1,9 +1,17 @@
 Research and draft a montage: a short vertical video set to a song. The request
 is at the end. Work only in this folder, and keep working files in `./work/`.
-Download nothing before the looks. Never use other people's montages, install
-system packages or bypass a refusal. No em dashes or middle dots.
+Download nothing before the looks, except a reference. Never use other people's
+montages as footage, install system packages or bypass a refusal. If a download
+is refused, go on with something else and try it once more later. No em dashes
+or middle dots.
 
-1. **Research**: start at least seven sub-agents at once and divide between
+1. **Reference**, only if the request gives one: download it to `./reference/`
+   and watch it in stills close enough together to follow every cut. Write
+   `./reference/STYLE.md`: what is done to picture, colour, type, space, motion,
+   cuts and pace, and when. Leave out its subject. It sets how the film is made.
+   None of its pictures, words or music go into the film.
+
+2. **Research**: start at least seven sub-agents at once and divide between
    them what the requested story needs:
 
    - `story`: what happened, step by step, with facts, figures and dates
@@ -27,14 +35,16 @@ system packages or bypass a refusal. No em dashes or middle dots.
 
    Wait for all of them.
 
-2. **Framings**: give one fresh sub-agent the request and this brief:
+3. **Framings**: give one fresh sub-agent the request and this brief:
 
    > Read every file in `./research/` whole. Find every framing of the request
    > that the research supports, at least five. Each keeps everything the request
-   > settles. If two would play much alike, count them as one. Answer with a
-   > numbered list.
+   > settles. If two would play much alike, count them as one. Say with each
+   > what is done to picture, type or time that carries it, taken from the story
+   > itself, or that the footage carries it alone. If there is a
+   > `./reference/STYLE.md`, each is made that way. Answer with a numbered list.
 
-3. **Drafts**: draw five of them with `shuf -i 1-<how many there are> -n 5` and
+4. **Drafts**: draw five of them with `shuf -i 1-<how many there are> -n 5` and
    number the drafts in the order drawn. Give each a song from the files, or
    the one the request names. Check with `uvx yt-dlp --simulate` or by
    opening the page that each one's song and main footage can be had. Replace
@@ -46,7 +56,7 @@ system packages or bypass a refusal. No em dashes or middle dots.
 
    ## <1 to 5>. <name>
    <song> by <artist>
-   <what is seen and heard, 40 to 60 words>
+   <what is seen and heard, and what is done to it, 50 to 70 words>
 
    ## Songs
    <other songs that fit, each with its link>
@@ -55,7 +65,7 @@ system packages or bypass a refusal. No em dashes or middle dots.
    Say what is seen and heard, never how it should feel. A format or length in
    the request replaces the one on the Format line.
 
-4. **Looks**: find the `chrome-headless-shell` program in `~/.cache/puppeteer`,
+5. **Looks**: find the `chrome-headless-shell` program in `~/.cache/puppeteer`,
    or get it with
    `npx -y @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer`.
    Then start five fresh sub-agents at once, each with one draft and only this
@@ -68,8 +78,10 @@ system packages or bypass a refusal. No em dashes or middle dots.
    > footage fills the picture, coloured and framed as the film would, with text
    > only if this scene needs it, set with as much care as the picture. What was
    > filmed stays as it was filmed: don't redraw it, turn it or make artwork of
-   > it. Build it as a page in <the format> and save it as
-   > `./look/<number>.png` with
+   > it. Only if there is a `./reference/`, watch it and read its `STYLE.md`
+   > first, and make the scene the way it is made there instead, as closely as
+   > you can, out of this film's own footage. Build it as a page in <the format>
+   > and save it as `./look/<number>.png` with
    > `HYPERFRAMES_BROWSER_PATH=<path> npx -y hyperframes@0.10 snapshot`, after
    > reading its `--help`. Look at it and fix what is rough. Answer with one
    > line on what is seen and what was done to it. Keep working files in
@@ -79,5 +91,6 @@ system packages or bypass a refusal. No em dashes or middle dots.
 
    Look at the five together. Where two share an idea, in the picture, its
    treatment or its text, have a fresh sub-agent make one of them again with the
-   same brief, after looking at the other four. Write their lines to
-   `./look/LOOKS.md`, each with its number. Recommend none.
+   same brief, after looking at the other four. The style of a reference is not a
+   shared idea. Write their lines to `./look/LOOKS.md`, each with its number.
+   Recommend none.

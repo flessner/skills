@@ -10,16 +10,15 @@ Never write an em dash or a middle dot.
 
 ## Steps
 
-1. Take each production's subject, story and mood from the conversation. Infer
-   the mood from the story if it is left open, and say which. Ask only when the
-   subject or story is missing. Give each a folder, `.film/<name>/`, with a
+1. Take each production's subject and story from the conversation, and ask only
+   when one of them is missing. Give each a folder, `.film/<name>/`, with a
    short new name in lowercase, which holds all its files, and write `*` to
    `.film/.gitignore`.
 
 2. Start the format's prompt as a [run](#runs), for all productions at once.
    Each format has its own in `drafts/`, so far only `drafts/montage.md`. Add
    under it `## Request` and all the user said about this production, in their
-   words, with the mood.
+   words, and nothing they didn't say.
 
 3. Once a run has ended and its `DRAFTS.md` and `look/LOOKS.md` are there,
    settle that production with the user as an [interview](#interview). While one
@@ -45,9 +44,9 @@ pick one. Take what is in them and in `research/` apart into options.
 Open with the five looks, `look/1.png` to `look/5.png`, each by path with its
 line from `look/LOOKS.md`. Ask what draws the user in and what puts them off,
 not which one they pick. In the same message ask every question that is open and
-doesn't depend on another open one, song, length and story among them. Build the
-next questions on what they answer, and leave out what they settled or chose to
-leave open. Go on until nothing else is open that changes the film.
+doesn't depend on another open one, song, length, story and mood among them.
+Build the next questions on what they answer, and leave out what they settled or
+chose to leave open. Go on until nothing else is open that changes the film.
 
 Number the questions and letter the options, as many as are worth weighing. Give
 songs with their link and the words or the sound that meet the story. Say what

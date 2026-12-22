@@ -65,10 +65,10 @@ system packages or bypass a refusal. No em dashes or middle dots.
    > draft of it as it would look in the finished edit: <the draft>. Take the
    > frame from moving footage in `./research/checked.md` and download only the
    > stretch you need to `./media/<number>/`, with `uvx yt-dlp` or `curl`. The
-   > footage fills the picture, coloured and framed as the film would. If the
-   > scene has text, it belongs to the place that was filmed and isn't laid on
-   > top of it. What was filmed stays as it was filmed: don't redraw it, turn it
-   > or make artwork of it. Build it as a page in <the format> and save it as
+   > footage fills the picture, coloured and framed as the film would, with text
+   > only if this scene needs it, set with as much care as the picture. What was
+   > filmed stays as it was filmed: don't redraw it, turn it or make artwork of
+   > it. Build it as a page in <the format> and save it as
    > `./look/<number>.png` with
    > `HYPERFRAMES_BROWSER_PATH=<path> npx -y hyperframes@0.10 snapshot`, after
    > reading its `--help`. Look at it and fix what is rough. Answer with one
@@ -77,7 +77,7 @@ system packages or bypass a refusal. No em dashes or middle dots.
    > don't bypass a refusal. Never install system packages. No em dashes or
    > middle dots, on screen either. Work alone, without sub-agents.
 
-   Look at the five together. Where two differ only in what was filmed, have a
-   fresh sub-agent make one of them again with the same brief, after looking at
-   the other. Write their lines to `./look/LOOKS.md`, each with its number.
-   Recommend none.
+   Look at the five together. Where two share an idea, in the picture, its
+   treatment or its text, have a fresh sub-agent make one of them again with the
+   same brief, after looking at the other four. Write their lines to
+   `./look/LOOKS.md`, each with its number. Recommend none.

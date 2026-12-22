@@ -1,0 +1,83 @@
+Research and draft a montage: a short vertical video set to a song. The request
+is at the end. Work only in this folder, and keep working files in `./work/`.
+Download nothing before the looks. Never use other people's montages, install
+system packages or bypass a refusal. No em dashes or middle dots.
+
+1. **Research**: start at least seven sub-agents at once and divide between
+   them what the requested story needs:
+
+   - `story`: what happened, step by step, with facts, figures and dates
+   - `video`: footage, each with what it shows, its length and resolution
+   - `images`: photos and stills, each with what it shows and its resolution
+   - `songs`: at least twelve real songs, each with the words or the sound in it
+     that meet the story, or the song the request names
+   - `voices`: quotes, interviews and recordings
+   - two or more on what only this subject has
+
+   Give each only this brief, with <name> as its short name and <part> as what
+   it covers:
+
+   > Research <subject> for a montage about this: <the request>. Only this
+   > part: <part>. Search broadly, the famous and what few people know, in
+   > local languages too if applicable. Write plain lines to
+   > `./research/<name>.md`, at most five from one page. One line is one fact,
+   > quote or link, with its date and a source you opened. Only list, download
+   > nothing. No fan-made videos. No headings, comments or ideas. Don't bypass
+   > a refusal. Work alone, without sub-agents.
+
+   Wait for all of them.
+
+2. **Framings**: give one fresh sub-agent the request and this brief:
+
+   > Read every file in `./research/` whole. Find every framing of the request
+   > that the research supports, at least five. Each keeps everything the request
+   > settles. If two would play much alike, count them as one. Answer with a
+   > numbered list.
+
+3. **Drafts**: draw five of them with `shuf -i 1-<how many there are> -n 5` and
+   number the drafts in the order drawn. Give each a song from the files, or
+   the one the request names. Check with `uvx yt-dlp --simulate` or by
+   opening the page that each one's song and main footage can be had. Replace
+   what can't. Write the links you checked to `./research/checked.md`, one per
+   line with its draft and what it is, and the five drafts to `./DRAFTS.md`:
+
+   ```text
+   Format: 1080x1920, 30 fps
+
+   ## <1 to 5>. <name>
+   <song> by <artist>
+   <what is seen and heard, 40 to 60 words>
+
+   ## Songs
+   <other songs that fit, each with its link>
+   ```
+
+   Say what is seen and heard, never how it should feel. A format or length in
+   the request replaces the one on the Format line.
+
+4. **Looks**: find the `chrome-headless-shell` program in `~/.cache/puppeteer`,
+   or get it with
+   `npx -y @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer`.
+   Then start five fresh sub-agents at once, each with one draft and only this
+   brief:
+
+   > The user asked for this film: <the request>. Show one real scene of this
+   > draft of it as it would look in the finished edit: <the draft>. Take the
+   > frame from moving footage in `./research/checked.md` and download only the
+   > stretch you need to `./media/<number>/`, with `uvx yt-dlp` or `curl`. The
+   > footage fills the picture, coloured and framed as the film would. If the
+   > scene has text, it belongs to the place that was filmed and isn't laid on
+   > top of it. What was filmed stays as it was filmed: don't redraw it, turn it
+   > or make artwork of it. Build it as a page in <the format> and save it as
+   > `./look/<number>.png` with
+   > `HYPERFRAMES_BROWSER_PATH=<path> npx -y hyperframes@0.10 snapshot`, after
+   > reading its `--help`. Look at it and fix what is rough. Answer with one
+   > line on what is seen and what was done to it. Keep working files in
+   > `./work/<number>/`. No fan-made videos or other people's montages, and
+   > don't bypass a refusal. Never install system packages. No em dashes or
+   > middle dots, on screen either. Work alone, without sub-agents.
+
+   Look at the five together. Where two differ only in what was filmed, have a
+   fresh sub-agent make one of them again with the same brief, after looking at
+   the other. Write their lines to `./look/LOOKS.md`, each with its number.
+   Recommend none.

@@ -1,8 +1,11 @@
 Produce the video that `./BOARD.md` describes, as `./video.mp4`. Work only in
 this folder. The format and what stands under Decided and Changes are fixed, and
 a change wins over what was decided before. Everything else is yours to decide
-in the spirit of the board. Never install system packages. No em dashes or
-middle dots, on screen either.
+in the spirit of the board. If there are Changes, start from what is there and
+leave everything else as it is. Never install system packages. No em dashes or
+middle dots, on screen either. Keep all working files in `./work/`, not in a
+temporary folder. Don't write out lyrics beyond the words on screen; refer to a
+line by its time.
 
 1. **Prepare**: if `ffmpeg -encoders` lists no `libx264`, stop and say so. Put
    `HYPERFRAMES_BROWSER_PATH=<path>` before every HyperFrames command, as the
@@ -20,12 +23,13 @@ middle dots, on screen either.
    together to judge motion. Use a clip only where it holds up at its final
    size and speed.
 
-4. **Make** it with `npx -y hyperframes@0.10`, and render it. Its `--help` and
-   templates show how to build, not what to make. Watch the whole result.
-   Rebuild what looks cheap, moves wrongly or misses the music.
+4. **Make** it in `./edit/` with `npx -y hyperframes@0.10`, and render it. Its
+   `--help` and templates show how to build, not what to make. Watch the whole
+   result. Rebuild what looks cheap, moves wrongly or misses the music. Prefer
+   moving footage to still images. Never change the speed of the song.
 
-   If a look in `./look/` is under Decided, build from its page, so its colours,
-   type and treatment carry through the whole film.
+   See the looks that are named under Decided. They are a rough guide, and what
+   the board says about them wins.
 
 5. **Review**: give one fresh sub-agent the text of the board and this brief:
 

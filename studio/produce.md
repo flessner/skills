@@ -20,16 +20,17 @@ middle dots, on screen either.
    together to judge motion. Use a clip only where it holds up at its final
    size and speed.
 
-4. **Make** it with `npx -y hyperframes@0.10`, after reading its `--help`, and
-   render it. Watch the whole result. Rebuild what looks cheap, moves wrongly
+4. **Make** it with `npx -y hyperframes@0.10`, and render it. Its `--help` and
+   templates show how to build, not what to make. Watch the whole result. Rebuild what looks cheap, moves wrongly
    or misses the music.
 
 5. **Review**: give one fresh sub-agent the text of the board and this brief:
 
    > Watch and listen to `./video.mp4` whole. Read nothing else in this folder.
-   > Judge it as the film on this board, not the one you would have made. Say
-   > what would make you hold it back, where and why. End with yes or no: can
-   > it go to the user as it is? Change no file.
+   > Judge it as the film on this board, not the one you would have made. Only
+   > the format, Decided and Changes are fixed. Say what would make you hold it
+   > back, where and why. End with yes or no: can it go to the user as it is?
+   > Change no file.
 
    While it says no, fix what it found and have a fresh sub-agent review again,
    three reviews at most. End with the video's length, its song and every fault that remains.

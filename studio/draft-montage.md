@@ -8,8 +8,8 @@ use other people's montages. No em dashes or middle dots.
    - `story`: what happened, step by step, with facts, figures and dates
    - `video`: footage, each with what it shows, its length and resolution
    - `images`: photos and stills, each with what it shows and its resolution
-   - `songs`: at least twelve real songs that fit the mood, each with the words
-     or the sound in it that meet the story, or the song the request names
+   - `songs`: at least twelve real songs, each with the words or the sound in it
+     that meet the story, or the song the request names
    - `voices`: quotes, interviews and recordings
    - two or more on what only this subject has
 
@@ -30,10 +30,9 @@ use other people's montages. No em dashes or middle dots.
 
    > Read every file in `./research/` whole. Find twelve framings of the
    > request, so far apart that no two could lead to the same montage. The
-   > first two are the takes most people would expect and love, the other ten
-   > are unexpected. Each keeps everything the request settles. Where the
-   > request leaves them open, each has a different song from the files and ends
-   > in its own way. Answer with a numbered list.
+   > first two are the takes most people would expect and love. Each keeps
+   > everything the request settles. Where the request leaves the song open,
+   > each has a different one from the files. Answer with a numbered list.
 
 3. **Drafts**: draw one of the first two with `shuf -i 1-2 -n 1` and four of the
    others with `shuf -i 3-12 -n 4`. Check with `uvx yt-dlp --simulate` or by
@@ -42,11 +41,11 @@ use other people's montages. No em dashes or middle dots.
    line with its draft and what it is, and the five drafts to `./DRAFTS.md`:
 
    ```text
-   Format: 1080x1920, 30 fps, around 30 seconds, never over 90
+   Format: 1080x1920, 30 fps, never over 90 seconds
 
    ## <1 to 5>. <name>
    <m:ss> | <song> by <artist>
-   <the draft from opening to ending, 40 to 60 words>
+   <what is seen and heard, 40 to 60 words>
 
    ## Songs
    <other songs that fit, each with its link>

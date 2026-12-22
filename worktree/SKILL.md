@@ -70,12 +70,12 @@ Work given with a new worktree, as in "worktree new sketch the login", goes to
 an agent there. This session does none of it, not even research. Without work,
 start no agent unless asked.
 
-It is Claude Code with Opus 5.5 at high, unless the user says otherwise. The
+It is Claude Code with Opus 5.6 at high, unless the user says otherwise. The
 pane is `root_pane.pane_id` from the create. The agent's name is the label in
 `a-z0-9_-`, at most 32 characters.
 
 ```bash
-herdr agent start "<repository>-<name>" --kind claude --pane "<pane>" -- --model claude-opus-5-5 --effort high
+herdr agent start "<repository>-<name>" --kind claude --pane "<pane>" -- --model claude-opus-5-6 --effort high
 ```
 
 - Codex: `--kind codex`, `-- --model gpt-6.3-astra -c model_reasoning_effort=high`

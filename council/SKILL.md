@@ -14,7 +14,7 @@ user to approve.
 Used unless the user says otherwise.
 
 - Members:
-  - Opus 5.5 at high effort
+  - Opus 5.6 at high effort
   - Astra 6.3 at high effort
   - Neon 4 at high effort
 - Rounds: 1 to 3, by the work: 1 for a small, contained change, 2 for most, 3
@@ -123,8 +123,8 @@ brief from a file.
 
 ### Claude Code
 
-Runs the Claude models, with `<model>` as the model's id, `claude-opus-5-5` for
-Opus 5.5. The member runs only the commands Claude Code knows as read-only and
+Runs the Claude models, with `<model>` as the model's id, `claude-opus-5-6` for
+Opus 5.6. The member runs only the commands Claude Code knows as read-only and
 loads no settings files, so no permission rule of the user or the project widens
 that.
 

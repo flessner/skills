@@ -1,0 +1,16 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "allowWrite": ["~/.cache", "~/.npm"],
+      "denyRead": ["~/.config/chromium", "~/.config/google-chrome", "~/.mozilla", "~/.var/app", "~/.local/share/keyrings"]
+    },
+    "network": { "allowedDomains": ["*"] }
+  },
+  "permissions": {
+    "blockWritesOutsideWorkingDirectories": true,
+    "deny": ["Read(~/.config/**)", "Read(~/.mozilla/**)", "Read(~/.var/**)", "Read(~/.local/share/keyrings/**)"]
+  }
+}

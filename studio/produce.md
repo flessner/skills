@@ -1,0 +1,35 @@
+Produce the video that `./BOARD.md` describes, as `./video.mp4`. Work only in
+this folder. The format and what stands under Decided and Changes are fixed, and
+a change wins over what was decided before. Everything else is yours to decide
+in the spirit of the board. Never install system packages. No em dashes or
+middle dots, on screen either.
+
+1. **Prepare**: if `ffmpeg -encoders` lists no `libx264`, stop and say so. Put
+   `HYPERFRAMES_BROWSER_PATH=<path>` before every HyperFrames command, as the
+   shell forgets it, with the path of the `chrome-headless-shell` program in
+   `~/.cache/puppeteer`. If there is none, get it with
+   `npx -y @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer`.
+
+2. **Download** to `./media/` what the board needs, the song first and whole,
+   with `uvx yt-dlp` or `curl`, in the best quality offered. Look in
+   `./research/` for more sources. Keep what is already there. No fan-made
+   videos or other people's montages, and don't bypass a refusal. If the song or
+   anything that is fixed can't be had, stop and say so.
+
+3. **Watch and listen** to all of it before you use it, in stills close enough
+   together to judge motion. Use a clip only where it holds up at its final
+   size and speed.
+
+4. **Make** it with `npx -y hyperframes@0.10`, after reading its `--help`, and
+   render it. Watch the whole result. Rebuild what looks cheap, moves wrongly
+   or misses the music.
+
+5. **Review**: give one fresh sub-agent the text of the board and this brief:
+
+   > Watch and listen to `./video.mp4` whole. Read nothing else in this folder.
+   > Judge it as the film on this board, not the one you would have made. Say
+   > what would make you hold it back, where and why. End with yes or no: can
+   > it go to the user as it is? Change no file.
+
+   While it says no, fix what it found and have a fresh sub-agent review again,
+   three reviews at most. End with the video's length, its song and every fault that remains.

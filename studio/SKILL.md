@@ -35,14 +35,15 @@ Never write an em dash or a middle dot.
 ## Interview
 
 Open with the five drafts, word for word, and ask which one pulls them in. They
-may take one, mix several or bring their own. Then ask one or two rounds about
-that choice: where it opens, what it turns on, the song, what is seen last,
-what must or must not be in it. Ask only what changes the film and is still
-open, with real options from `DRAFTS.md` and `research/`.
+may take one, mix several or bring their own. Then ask about that choice: where
+it opens, what it turns on, the song, what is seen last, what must or must not
+be in it. Ask only what changes the film and is still open, with real options
+from `DRAFTS.md` and `research/`.
 
 Number the questions and letter the options. Never recommend, rank or settle
-anything for them. End when the story, the song and the ending are settled, and
-say back in two sentences what will be made.
+anything for them. Go on until the story, the song and the ending are settled
+and nothing else that changes the film is open, then say back in two sentences
+what will be made.
 
 ## Board
 

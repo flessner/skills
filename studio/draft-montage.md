@@ -28,14 +28,13 @@ use other people's montages. No em dashes or middle dots.
 
 2. **Framings**: give one fresh sub-agent the request and this brief:
 
-   > Read every file in `./research/` whole. Find twelve framings of the
-   > request, so far apart that no two could lead to the same montage. The
-   > first two are the takes most people would expect and love. Each keeps
-   > everything the request settles. Where the request leaves the song open,
-   > each has a different one from the files. Answer with a numbered list.
+   > Read every file in `./research/` whole. Find at least five framings of the
+   > request in the research. Each keeps everything the request settles. If two
+   > would play much alike, count them as one. Answer with a numbered list.
 
-3. **Drafts**: draw one of the first two with `shuf -i 1-2 -n 1` and four of the
-   others with `shuf -i 3-12 -n 4`. Check with `uvx yt-dlp --simulate` or by
+3. **Drafts**: draw five of them with `shuf -i 1-<how many there are> -n 5` and
+   number the drafts in the order drawn. Give each a song from the files, or
+   the one the request names. Check with `uvx yt-dlp --simulate` or by
    opening the page that each one's song and main footage can be had. Replace
    what can't. Write the links you checked to `./research/checked.md`, one per
    line with its draft and what it is, and the five drafts to `./DRAFTS.md`:

@@ -21,8 +21,8 @@ middle dots, on screen either.
    size and speed.
 
 4. **Make** it with `npx -y hyperframes@0.10`, and render it. Its `--help` and
-   templates show how to build, not what to make. Watch the whole result. Rebuild what looks cheap, moves wrongly
-   or misses the music.
+   templates show how to build, not what to make. Watch the whole result.
+   Rebuild what looks cheap, moves wrongly or misses the music.
 
 5. **Review**: give one fresh sub-agent the text of the board and this brief:
 
@@ -33,4 +33,5 @@ middle dots, on screen either.
    > Change no file.
 
    While it says no, fix what it found and have a fresh sub-agent review again,
-   three reviews at most. End with the video's length, its song and every fault that remains.
+   three reviews at most. End with the video's length, its song and every fault
+   that remains.

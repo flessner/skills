@@ -8,13 +8,13 @@ npx skills add flessner/skills -g
 
 - `artifact`: write and edit HTML artifacts, shown by a local viewer.
 - `council`: get a council of other models to review or advise.
+- `film`: make videos, one or several at once: research and drafts, an
+  interview to settle them, then the finished video.
 - `handoff`: compile the conversation into a handoff for a fresh agent.
 - `implement`: build settled work, prove it works and commit it, ready for
   review.
 - `sketch`: settle with the user what to build and exactly how, in dense rounds
   of questions, and sketch it to build from.
-- `studio`: make videos, one or several at once: research and drafts, an
-  interview to settle them, then the finished video.
 - `worktree`: start, list, close and remove git worktrees in herdr, and give
   work to an agent in a new one.
 

@@ -1,9 +1,9 @@
 ---
-name: studio
-description: Load when the user says "studio".
+name: film
+description: Load when the user says "film".
 ---
 
-The studio makes videos, one or several at once. You coordinate: you talk with
+This skill makes videos, one or several at once. You coordinate: you talk with
 the user and write the board. Separate runs do the research and the production,
 each in its own folder. Never research, download or produce anything yourself.
 Never write an em dash or a middle dot.
@@ -12,9 +12,9 @@ Never write an em dash or a middle dot.
 
 1. Take each production's subject, story and mood from the conversation. Infer
    the mood from the story if it is left open, and say which. Ask only when the
-   subject or story is missing. Give each a folder, `.studio/<name>/`, with a
+   subject or story is missing. Give each a folder, `.film/<name>/`, with a
    short new name in lowercase, which holds all its files, and write `*` to
-   `.studio/.gitignore`.
+   `.film/.gitignore`.
 
 2. Start the format's prompt as a [run](#runs), for all productions at once.
    The only format so far is `draft-montage.md`. Add under it `## Request` and
@@ -52,7 +52,7 @@ Skip a round that is already settled, such as Music when the user named the
 song, but never Look. The rounds are fixed, the questions are not: ask what this
 film leaves open, as many as it needs, and leave out what is settled. Number the
 questions and letter the options, drawn from `DRAFTS.md` and `research/`. The
-last option is always `Leave it to the studio`, which keeps it open on the
+last option is always `Leave it open`, which keeps it open on the
 board. After the questions you may add ideas that answer none of them, under
 `Also possible`. Never recommend, rank or settle anything for them.
 
@@ -91,7 +91,7 @@ end of its log.
 First, in the same command as the run:
 
 ```bash
-cd ".studio/<name>" || exit
+cd ".film/<name>" || exit
 export UV_TOOL_DIR="$HOME/.cache/uv/tools" UV_PYTHON_INSTALL_DIR="$HOME/.cache/uv/python" \
   HYPERFRAMES_CONFIG_DIR="$PWD/.hyperframes-config" HYPERFRAMES_SKIP_SKILLS=1
 ```

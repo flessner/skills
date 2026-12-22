@@ -24,6 +24,9 @@ middle dots, on screen either.
    templates show how to build, not what to make. Watch the whole result.
    Rebuild what looks cheap, moves wrongly or misses the music.
 
+   If a look in `./look/` is under Decided, build from its page, so its colours,
+   type and treatment carry through the whole film.
+
 5. **Review**: give one fresh sub-agent the text of the board and this brief:
 
    > Watch and listen to `./video.mp4` whole. Read nothing else in this folder.

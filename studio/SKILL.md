@@ -21,10 +21,10 @@ Never write an em dash or a middle dot.
    all the user said about this production, in their words, with the mood.
 
 3. Once a run has ended and its `DRAFTS.md` is there, settle that production
-   with the user, one production at a time, as an [interview](#interview).
+   with the user as an [interview](#interview). While one production waits for
+   a run, go on with another.
 
-4. Write `BOARD.md` as [Board](#board) defines it, and start `produce.md` as a
-   run. Don't stop for approval: the interview was it.
+4. Start `produce.md` as a run. Don't stop for approval: the interview was it.
 
 5. Once the run has ended, read the end of its log: an old `video.mp4` may
    still be there when a new one failed. Give the user the path of `video.mp4`,
@@ -34,15 +34,29 @@ Never write an em dash or a middle dot.
 
 ## Interview
 
-Open with the five drafts, word for word, and ask which one pulls them in. They
-may take one, mix several or bring their own. Then ask about that choice, only
-what changes the film and is still open, with real options from `DRAFTS.md` and
-`research/`.
+Four rounds, each built on what the user picked before:
 
-Number the questions and letter the options. Never recommend, rank or settle
-anything for them. Go on until the song is settled and you understand what they
-want made, and leave the rest to the production. Then say back in two sentences
-what will be made.
+1. **Story**: show the five drafts, word for word, and ask which one pulls them
+   in. They may take one, mix several or bring their own.
+2. **Music**: the song and the part of it to use. Offer the draft's own song
+   and others from `research/`, each with its link, so they can listen.
+3. **Moments**: what meets what in the film, now that story and song are known:
+   scenes, people, lyrics, sounds.
+4. **Look**: write `BOARD.md` as [Board](#board) defines it, with the look still
+   open, and start `look.md` as a run. Then show its three stills by path, each
+   with its line from `look/LOOKS.md`. They may take one, mix them, or say what
+   to change, and see new ones. Put what they pick on the board under Decided,
+   with its path.
+
+Skip a round that is already settled, such as Music when the user named the
+song, but never Look. The rounds are fixed, the questions are not: ask what this
+film leaves open, as many as it needs, and leave out what is settled. Number the
+questions and letter the options, drawn from `DRAFTS.md` and `research/`. The
+last option is always `Leave it to the studio`, which keeps it open on the
+board. After the questions you may add ideas that answer none of them, under
+`Also possible`. Never recommend, rank or settle anything for them.
+
+After the last round, say back in two sentences what will be made.
 
 ## Board
 
@@ -70,7 +84,7 @@ A run is a fresh agent that knows only its prompt. Use the harness this session
 runs in, unless the user names the other. Start it in the background with the
 longest timeout the harness allows, as it can take hours, and outside this
 session's sandbox, as it brings its own. `<skill folder>` is the absolute path
-of the folder that holds this file, and `<job>` is `draft-montage` or
+of the folder that holds this file, and `<job>` is `draft-montage`, `look` or
 `produce`. If a run fails or its file is missing, tell the user why, from the
 end of its log.
 
@@ -82,9 +96,9 @@ export UV_TOOL_DIR="$HOME/.cache/uv/tools" UV_PYTHON_INSTALL_DIR="$HOME/.cache/u
   HYPERFRAMES_CONFIG_DIR="$PWD/.hyperframes-config" HYPERFRAMES_SKIP_SKILLS=1
 ```
 
-Then the prompt goes into the harness. `produce` has no request, as it reads
-the board, so there it is only
-`cat "<skill folder>/produce.md" | <harness> > <job>.log 2>&1`:
+Then the prompt goes into the harness. `look` and `produce` have no request, as
+they read the board, so there it is only
+`cat "<skill folder>/<job>.md" | <harness> > <job>.log 2>&1`:
 
 ```bash
 cat "<skill folder>/draft-montage.md" - <<'STUDIO_REQUEST' | <harness> > <job>.log 2>&1

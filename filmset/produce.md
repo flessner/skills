@@ -9,9 +9,6 @@ middle dots, on screen either. Keep all working files in `./work/`, not in a
 temporary folder. Don't write out lyrics beyond the words on screen; refer to a
 line by its time.
 
-Read the board first. If there is a reason you won't make this film, say it now,
-exactly, and stop before any work. Otherwise see it through.
-
 If there is a `./reference/`, watch it and read its `STYLE.md` before anything
 else. The film is made that way, as closely as its footage allows. None of its
 pictures, words or music go into the film.

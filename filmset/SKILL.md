@@ -14,8 +14,7 @@ except to look up a song. Never write an em dash or a middle dot.
    user. Take what the conversation already says, and ask for all that is missing
    in one message. What they want to leave open stays open. Give each a folder,
    `.filmset/<name>/`, with a short new name in lowercase, which holds all its
-   files, and write `*` to `.filmset/.gitignore`. Files that are already there
-   are meant to be used.
+   files, and write `*` to `.filmset/.gitignore`.
 
 2. Once that is settled, start the format's prompt as a [run](#runs), for all
    productions at once. Each format has its own in `drafts/`, so far only

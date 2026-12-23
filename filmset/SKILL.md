@@ -10,12 +10,14 @@ except to look up a song. Never write an em dash or a middle dot.
 
 ## Steps
 
-1. Take each production's subject and story from the conversation, and ask only
-   when one of them is missing. Give each a folder, `.filmset/<name>/`, with a
-   short new name in lowercase, which holds all its files, and write `*` to
-   `.filmset/.gitignore`. Files that are already there are meant to be used.
+1. Settle each production's subject, story, mood and genre of music with the
+   user. Take what the conversation already says, and ask for all that is missing
+   in one message. What they want to leave open stays open. Give each a folder,
+   `.filmset/<name>/`, with a short new name in lowercase, which holds all its
+   files, and write `*` to `.filmset/.gitignore`. Files that are already there
+   are meant to be used.
 
-2. Always start with the drafts: the format's prompt as a [run](#runs), for all
+2. Once that is settled, start the format's prompt as a [run](#runs), for all
    productions at once. Each format has its own in `drafts/`, so far only
    `drafts/montage.md`. Add under it `## Request` and all the user said about
    this production, in their words, and nothing they didn't say.

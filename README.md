@@ -8,7 +8,7 @@ npx skills add flessner/skills -g
 
 - `artifact`: write and edit HTML artifacts, shown by a local viewer.
 - `council`: get a council of other models to review or advise.
-- `film`: make videos, one or several at once: research and drafts, an
+- `filmset`: make videos, one or several at once: research and drafts, an
   interview to settle them, then the finished video.
 - `handoff`: compile the conversation into a handoff for a fresh agent.
 - `implement`: build settled work, prove it works and commit it, ready for

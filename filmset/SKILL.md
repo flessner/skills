@@ -1,6 +1,6 @@
 ---
-name: film
-description: Load when the user says "film".
+name: filmset
+description: Load when the user says "filmset".
 ---
 
 This skill makes videos, one or several at once. You coordinate: you talk with
@@ -11,30 +11,36 @@ Never write an em dash or a middle dot.
 ## Steps
 
 1. Take each production's subject and story from the conversation, and ask only
-   when one of them is missing. Give each a folder, `.film/<name>/`, with a
+   when one of them is missing. Give each a folder, `.filmset/<name>/`, with a
    short new name in lowercase, which holds all its files, and write `*` to
-   `.film/.gitignore`.
+   `.filmset/.gitignore`.
 
 2. Start the format's prompt as a [run](#runs), for all productions at once.
    Each format has its own in `drafts/`, so far only `drafts/montage.md`. Add
    under it `## Request` and all the user said about this production, in their
    words, and nothing they didn't say.
 
-3. Once a run has ended and its `DRAFTS.md` and `look/LOOKS.md` are there,
-   settle that production with the user as an [interview](#interview). While one
-   production waits for a run, go on with another.
+3. Once every run has ended, settle all productions with the user in one
+   [interview](#interview). Don't come back for one while another is still being
+   drafted. One without its `DRAFTS.md` or `look/LOOKS.md` has failed, and
+   doesn't hold up the others.
 
-4. Write `BOARD.md` as [Board](#board) defines it, and start `produce.md` as a
-   run. Don't stop for approval: the interview was it.
+4. Write each `BOARD.md` as [Board](#board) defines it, and start `produce.md`
+   as a run for all of them at once. Don't stop for approval: the interview was
+   it.
 
-5. Once the run has ended, read the end of its log: an old `video.mp4` may
-   still be there when a new one failed. Give the user the path of `video.mp4`,
-   its length and song, and every fault the run reported. Ask what to change.
-   Add what they answer to the board under `## Changes`, in their words, bring
-   its links up to date, and run `produce.md` again, until they call it done.
-   Before a change, copy `video.mp4` and `edit/` to a new numbered folder in
-   `approved/`. Under `## Changes`, also say what they liked and that everything
-   else stays as it is.
+5. Once every run has ended, read the end of each log: an old `video.mp4` may
+   still be there when a new one failed. For one production, give the user the
+   path of `video.mp4`, its length and song, what is seen in it, and every fault
+   the run reported, and ask what to change. For several, only list them, each
+   with its path, length, song and gravest fault, and go into one when the user
+   does.
+
+6. Add what the user wants changed to the board under `## Changes`, in their
+   words, bring its links up to date, and run `produce.md` again, until they
+   call it done. Before a change, copy `video.mp4` and `edit/` to a new numbered
+   folder in `approved/`. Under `## Changes`, also say what they liked and that
+   everything else stays as it is.
 
 ## Interview
 
@@ -44,22 +50,29 @@ pick one. Take what is in them and in `research/` apart into options.
 Open with the five looks, `look/1.png` to `look/5.png`, each by path with its
 line from `look/LOOKS.md`. Ask what draws the user in and what puts them off,
 not which one they pick. In the same message ask every question that is open and
-doesn't depend on another open one, song, length, story and mood among them.
-Build the next questions on what they answer, and leave out what they settled or
-chose to leave open. Go on until nothing else is open that changes the film.
+doesn't depend on another open one, song, length, story and mood among them,
+and once the song is settled, what the picture does with it. Build the next
+questions on what they answer, and leave out what they settled or chose to leave
+open. Go on until nothing else is open that changes the film.
+
+Put several productions into the same message, each under a heading with its
+name, and number the questions on from one to the next. Ask of each what its own
+drafts and research raise, not the same list under every name. Leave out a
+production once nothing about it is open.
 
 Number the questions and letter the options, as many as are worth weighing. Give
 songs with their link and the words or the sound that meet the story. Say what
 an option costs or rules out. The last option is always `Leave it open`. Under
 `Also possible`, you may add ideas that answer none of the questions. The user
 may mix, change or bring their own. When they ask for more ideas, give more.
-Never recommend, rank or settle anything for them.
+Never settle anything for them, and recommend or rank only when they ask what
+you think.
 
 What they say about the looks goes under Decided in their words, with the path
 of each look they mean, what they dislike as much as what they like. A look is a
 rough guide, never a template.
 
-At the end, say back in two sentences what will be made.
+At the end, say back in two sentences what will be made, for each production.
 
 ## Board
 
@@ -68,8 +81,8 @@ At the end, say back in two sentences what will be made.
 Format: <from DRAFTS.md, unless the user changed it, with the length they
 settled, or under 90 seconds if they left it open>
 
-<the film the user settled, as a treatment: present-tense prose, without exact
-timings. Leave open what they left open>
+<the film the user settled, as a treatment: present-tense prose that says what
+carries it, without exact timings. Leave open what they left open>
 
 ## Decided
 <the user's firm choices, in their words>
@@ -94,7 +107,7 @@ file is missing, tell the user why, from the end of its log.
 First, in the same command as the run:
 
 ```bash
-cd ".film/<name>" || exit
+cd ".filmset/<name>" || exit
 export UV_TOOL_DIR="$HOME/.cache/uv/tools" UV_PYTHON_INSTALL_DIR="$HOME/.cache/uv/python" \
   HYPERFRAMES_CONFIG_DIR="$PWD/.hyperframes-config" HYPERFRAMES_SKIP_SKILLS=1 \
   HYPERFRAMES_EXTRACT_CACHE_DIR="$PWD/work/frames"

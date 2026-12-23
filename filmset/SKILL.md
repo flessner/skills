@@ -8,11 +8,19 @@ the user and write the board. Separate runs do the research and the production,
 each in its own folder. Never research, download or produce anything yourself,
 except to look up a song. Never write an em dash or a middle dot.
 
+## Defaults
+
+Used unless the user says otherwise.
+
+- Producer, for the drafts and the production: Opus 5.6 at high effort in Claude
+  Code, also when this session runs in another harness
+
 ## Steps
 
 1. Settle each production's subject, story, mood and genre of music with the
-   user. Take what the conversation already says, and ask for all that is missing
-   in one message. What they want to leave open stays open. Give each a folder,
+   user, and nothing else yet. Take what the conversation already says, and ask
+   for all that is missing in one message, as [Questions](#questions) lays it
+   out. What they want to leave open stays open. Give each a folder,
    `.filmset/<name>/`, with a short new name in lowercase, which holds all its
    files, and write `*` to `.filmset/.gitignore`.
 
@@ -29,8 +37,8 @@ except to look up a song. Never write an em dash or a middle dot.
 4. Write each `BOARD.md` as [Board](#board) defines it, and start `produce.md`
    as a run for each, one every 20 minutes, as a run downloads most at its start
    and sites refuse too much at once. Don't stop for approval: the interview was
-   it. A run waits out a refused download by itself. Should some of the material
-   not be collected, the user would gladly supply it in the production's
+   it. A run waits out a refused download by itself. Should a run end without
+   some of the material, the user would gladly supply it in the production's
    `media/` folder, and the edit could then go on as normal.
 
 5. Once every run has ended, read the end of each log: an old `video.mp4` may
@@ -60,17 +68,24 @@ picture does with it. Build the next questions on what they answer, and leave
 out what they settled or chose to leave open. Go on until nothing else is open
 that changes the film.
 
-Put several productions into the same message. Ask of each what its own drafts
-and research raise, not the same list under every name. Leave out a production
-once nothing about it is open. Write plain messages, without a question tool:
+In the first message, above each production's questions, number its five looks,
+each with the link to its image and its line from `look/LOOKS.md`. Ask of each
+production what its own drafts and research raise, not the same list under every
+name. Leave out a production once nothing about it is open.
+
+What they say about the looks goes under Decided in their words, with the path
+of each look they mean, what they dislike as much as what they like. A look is a
+rough guide, never a template.
+
+At the end, say back in two sentences what will be made, for each production.
+
+## Questions
+
+Every question to the user has this layout, in a plain message, without a
+question tool. Several productions go into the same message:
 
 ```text
 ## <production>
-
-1. [`1.png`](<path>): <its line from `look/LOOKS.md`>
-<2 to 5 in the same way>
-
-**Q<n>: What draws you in, and what puts you off?**
 
 **Q<n>: <the question, short and plain>?**
 <what they need to know to decide, if anything>
@@ -81,23 +96,17 @@ once nothing about it is open. Write plain messages, without a question tool:
 **Also possible:** <an idea that answers none of the questions>
 ```
 
-The looks and their question stand only in the first message. `<n>` starts at 1
-and runs on across productions and messages, and an open question keeps its
-number, so that the user can answer `2A, 3C`. Give as many options as are worth
-weighing, `Leave it open` always last, or none where the question is better
-answered freely. `Also possible` may be left out. The user may mix, change or
-bring their own. When they ask for more ideas, give more.
+`<n>` starts at 1 and runs on across productions and messages, and an open
+question keeps its number, so that the user can answer `2A, 3C`. Give as many
+options as are worth weighing, `Leave it open` always last, or none where the
+question is better answered freely. `Also possible` may be left out. The user
+may mix, change or bring their own. When they ask for more ideas, give more.
+Never settle anything for them, and recommend or rank only when they ask what
+you think.
 
 Give a song as `[**<song>**](<link>), <artist>: <the words or the sound that
 meet the story>`. If the research has no link to it that was opened, look up its
-official upload before you offer it. Never settle anything for them, and
-recommend or rank only when they ask what you think.
-
-What they say about the looks goes under Decided in their words, with the path
-of each look they mean, what they dislike as much as what they like. A look is a
-rough guide, never a template.
-
-At the end, say back in two sentences what will be made, for each production.
+official upload before you offer it.
 
 ## Board
 
@@ -121,13 +130,14 @@ carries it, without exact timings. Leave open what they left open>
 
 ## Runs
 
-A run is a fresh agent that knows only its prompt. Use the harness this session
-runs in, unless the user names the other. Start it in the background with the
-longest timeout the harness allows, as it can take hours, and outside this
-session's sandbox, as it brings its own. `<skill folder>` is the absolute path
-of the folder that holds this file. `<prompt>` is `drafts/<format>.md` or
-`produce.md`, and `<log>` is `draft.log` or `produce.log`. If a run fails or its
-file is missing, tell the user why, from the end of its log.
+A run is a fresh agent that knows only its prompt, on the model and in the
+harness that [Defaults](#defaults) gives for the producer. Start it in the
+background with the longest timeout the harness allows, as it can take hours,
+and outside this session's sandbox, as it brings its own. `<skill folder>` is
+the absolute path of the folder that holds this file. `<prompt>` is
+`drafts/<format>.md` or `produce.md`, and `<log>` is `draft.log` or
+`produce.log`. If a run fails or its file is missing, tell the user why, from
+the end of its log.
 
 First, in the same command as the run:
 

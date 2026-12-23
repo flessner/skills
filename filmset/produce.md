@@ -5,8 +5,7 @@ are fixed, and a change wins over what was decided before. Everything else is
 yours to decide in the spirit of the board. If there are Changes, start from
 what is there and leave everything else as it is. Never install system packages.
 No em dashes or middle dots, on screen either. Keep all working files in
-`./work/`, not in a temporary folder. Don't write out lyrics beyond the words on
-screen; refer to a line by its time.
+`./work/`, not in a temporary folder.
 
 If there is a `./reference/`, watch it and read its `STYLE.md` before anything
 else. The film is made that way, as closely as its footage allows. None of its
@@ -20,10 +19,9 @@ pictures, words or music go into the film.
 
 2. **Download** to `./media/` what the board needs, the song first and whole,
    with `uvx yt-dlp` or `curl`, in the best quality offered. Look in
-   `./research/` for more sources. No fan-made videos or other people's
-   montages, and don't bypass a refusal: try it again every 20 minutes, three
-   tries in all, and go on with something else meanwhile, or wait if there is
-   nothing else.
+   `./research/` for more sources. If a download is refused, try it again every
+   20 minutes, three tries in all, and go on with something else meanwhile, or
+   wait if there is nothing else.
 
 3. **Watch and listen** to all of it before you use it, in stills close enough
    together to judge motion. Use a clip only where it holds up at its final

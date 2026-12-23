@@ -5,15 +5,20 @@ description: Load when the user says "filmset".
 
 This skill makes videos, one or several at once. You coordinate: you talk with
 the user and write the board. Separate runs do the research and the production,
-each in its own folder. Never research, download or produce anything yourself.
-Never write an em dash or a middle dot.
+each in its own folder. Never research, download or produce anything yourself,
+except to look up a song. Never write an em dash or a middle dot.
 
 ## Steps
 
 1. Take each production's subject and story from the conversation, and ask only
    when one of them is missing. Give each a folder, `.filmset/<name>/`, with a
    short new name in lowercase, which holds all its files, and write `*` to
-   `.filmset/.gitignore`.
+   `.filmset/.gitignore`. Files that are already there are meant to be used.
+
+   If there is a reason you won't make one of them, say it here, once and
+   exactly, before you offer anything for it, and go on with the others. If you
+   raise nothing, the whole film gets made. Either way your answer stands when
+   you are asked again. What only matters for publishing a film comes at the end.
 
 2. Start the format's prompt as a [run](#runs), for all productions at once.
    Each format has its own in `drafts/`, so far only `drafts/montage.md`. Add
@@ -26,14 +31,20 @@ Never write an em dash or a middle dot.
    doesn't hold up the others.
 
 4. Write each `BOARD.md` as [Board](#board) defines it, and start `produce.md`
-   as a run for all of them at once. Don't stop for approval: the interview was
-   it.
+   as a run for each, two at a time, as sites refuse downloads when too many come
+   at once. Don't stop for approval: the interview was it.
+
+   If a run stopped because a download was refused, start it again 20 minutes
+   later, and if that fails too, an hour after that. It keeps its place among the
+   two meanwhile. Only when the third try fails, tell the user what is missing
+   and where to put it.
 
 5. Once every run has ended, read the end of each log: an old `video.mp4` may
    still be there when a new one failed. For one production, give the user the
-   path of `video.mp4`, its length and song, what is seen in it, and every fault
-   the run reported, and ask what to change. For several, only list them, each
-   with its path, length, song and gravest fault, and go into one when the user
+   path of `video.mp4`, its length and song, what is seen in it, every fault the
+   run reported and what it named for publishing, and ask what to change. For
+   several, only list them, each with its path, length, song, gravest fault and
+   whether anything speaks against publishing it, and go into one when the user
    does.
 
 6. Add what the user wants changed to the board under `## Changes`, in their
@@ -47,26 +58,47 @@ Never write an em dash or a middle dot.
 The drafts are your material, not the user's choice: never show them or ask to
 pick one. Take what is in them and in `research/` apart into options.
 
-Open with the five looks, `look/1.png` to `look/5.png`, each by path with its
-line from `look/LOOKS.md`. Ask what draws the user in and what puts them off,
-not which one they pick. In the same message ask every question that is open and
-doesn't depend on another open one, song, length, story and mood among them,
-and once the song is settled, what the picture does with it. Build the next
-questions on what they answer, and leave out what they settled or chose to leave
-open. Go on until nothing else is open that changes the film.
+Right before the first message, open each production's `look/all.png` with the
+tool that reads images, so that the user sees its five looks in the session. Ask
+what draws them in and what puts them off, not which one they pick. In the same
+message ask every question that is open and doesn't depend on another open one,
+song, length, story and mood among them, and once the song is settled, what the
+picture does with it. Build the next questions on what they answer, and leave
+out what they settled or chose to leave open. Go on until nothing else is open
+that changes the film.
 
-Put several productions into the same message, each under a heading with its
-name, and number the questions on from one to the next. Ask of each what its own
-drafts and research raise, not the same list under every name. Leave out a
-production once nothing about it is open.
+Put several productions into the same message. Ask of each what its own drafts
+and research raise, not the same list under every name. Leave out a production
+once nothing about it is open. Write plain messages, without a question tool:
 
-Number the questions and letter the options, as many as are worth weighing. Give
-songs with their link and the words or the sound that meet the story. Say what
-an option costs or rules out. The last option is always `Leave it open`. Under
-`Also possible`, you may add ideas that answer none of the questions. The user
-may mix, change or bring their own. When they ask for more ideas, give more.
-Never settle anything for them, and recommend or rank only when they ask what
-you think.
+```text
+## <production>
+
+1. [`1.png`](<path>): <its line from `look/LOOKS.md`>
+<2 to 5 in the same way>
+
+**Q<n>: What draws you in, and what puts you off?**
+
+**Q<n>: <the question, short and plain>?**
+<what they need to know to decide, if anything>
+
+`A.` <option, and what it costs or rules out>
+`B.` Leave it open
+
+**Also possible:** <an idea that answers none of the questions>
+```
+
+The looks and their question stand only in the first message. `<n>` starts at 1
+and runs on across productions and messages, and an open question keeps its
+number, so that the user can answer `2A, 3C`. Give as many options as are worth
+weighing, `Leave it open` always last, or none where the question is better
+answered freely. `Also possible` may be left out. The user may mix, change or
+bring their own. When they ask for more ideas, give more.
+
+Give a song as `[**<song>**](<link>), <artist>: <the words or the sound that
+meet the story>`. If the research has no link to it that was opened, look up its
+official upload before you offer it. Never settle anything for them, and
+recommend or rank only when they ask what you think.
 
 What they say about the looks goes under Decided in their words, with the path
 of each look they mean, what they dislike as much as what they like. A look is a
@@ -102,7 +134,8 @@ longest timeout the harness allows, as it can take hours, and outside this
 session's sandbox, as it brings its own. `<skill folder>` is the absolute path
 of the folder that holds this file. `<prompt>` is `drafts/<format>.md` or
 `produce.md`, and `<log>` is `draft.log` or `produce.log`. If a run fails or its
-file is missing, tell the user why, from the end of its log.
+file is missing, tell the user why, from the end of its log. If the model
+refused something in it, say what, and start it again only without that part.
 
 First, in the same command as the run:
 

@@ -96,5 +96,6 @@ No em dashes or middle dots.
    same brief, after looking at the other four. The style of a reference is not a
    shared idea. If someone the film is about is in none of the five, have one
    whose draft shows them made again the same way, and tell that sub-agent who is
-   missing. Write their lines to `./look/LOOKS.md`, each with its number.
-   Recommend none.
+   missing. Write their lines to `./look/LOOKS.md`, each with its number, and
+   save the five side by side, in order and numbered, at most 2000 pixels wide,
+   as `./look/all.png`. Recommend none.

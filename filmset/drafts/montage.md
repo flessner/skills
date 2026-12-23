@@ -2,9 +2,10 @@ Research and draft a montage: a short vertical video set to a song. The request
 is at the end.
 
 Work only in this folder, and keep working files in `./work/`. Download as
-little as possible: a reference, and the few seconds each look needs. Never
-install system packages. If a download is refused, go on with something else and
-try it once more later. No em dashes or middle dots.
+little as possible: a reference, and the few seconds each look needs. Never use
+fan-made videos or other people's montages as footage, or install system
+packages. If a download is refused, go on with something else and try it once
+more later. No em dashes or middle dots.
 
 1. **Reference**, only if the request gives one: download it to `./reference/`
    and watch it in stills close enough together to follow every cut. Write
@@ -30,8 +31,8 @@ try it once more later. No em dashes or middle dots.
    > <part>. Search broadly, the famous and what few people know, in local
    > languages too if applicable. Write plain lines to `./research/<name>.md`,
    > at most five from one page. One line is one fact, quote or link, with its
-   > date and a source you opened. Only list, download nothing. No headings,
-   > comments or ideas. Work alone, without sub-agents.
+   > date and a source you opened. Only list, download nothing. No fan-made
+   > videos. No headings, comments or ideas. Work alone, without sub-agents.
 
    Wait for all of them.
 
@@ -86,8 +87,9 @@ try it once more later. No em dashes or middle dots.
    > `HYPERFRAMES_BROWSER_PATH=<path> npx -y hyperframes@0.10 snapshot`, after
    > reading its `--help`. Look at it and fix what is rough. Answer with one
    > line on what is seen and what was done to it. Keep working files in
-   > `./work/<number>/`. Never install system packages. No em dashes or middle
-   > dots, on screen either. Work alone, without sub-agents.
+   > `./work/<number>/`. No fan-made videos or other people's montages. Never
+   > install system packages. No em dashes or middle dots, on screen either.
+   > Work alone, without sub-agents.
 
    Look at the five together. Where two share an idea, in the picture, its
    treatment or its text, have a fresh sub-agent make one of them again with the

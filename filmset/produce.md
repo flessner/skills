@@ -19,9 +19,10 @@ pictures, words or music go into the film.
 
 2. **Download** to `./media/` what the board needs, the song first and whole,
    with `uvx yt-dlp` or `curl`, in the best quality offered. Look in
-   `./research/` for more sources. If a download is refused, try it again every
-   20 minutes, three tries in all, and go on with something else meanwhile, or
-   wait if there is nothing else.
+   `./research/` for more sources. No fan-made videos or other people's
+   montages. If a download is refused, try it again every 20 minutes, three tries
+   in all, and go on with something else meanwhile, or wait if there is nothing
+   else.
 
 3. **Watch and listen** to all of it before you use it, in stills close enough
    together to judge motion. Use a clip only where it holds up at its final

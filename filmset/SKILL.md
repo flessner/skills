@@ -4,9 +4,14 @@ description: Load when the user says "filmset".
 ---
 
 This skill makes videos, one or several at once. You coordinate: you talk with
-the user and write the board. Separate runs do the research and the production,
-each in its own folder. Never research, download or produce anything yourself,
-except to look up a song. Never write an em dash or a middle dot.
+the user, write the board and start the runs, and nothing else. Never write an
+em dash or a middle dot.
+
+Everything with the material is done by separate runs, each in its own folder:
+they research, download, cut and edit. You never do any of that, except to look
+up the link of a song. So never tell the user what you will or won't collect or
+cut, and never ask them to supply files. The run that finds a source decides on
+each one by itself, and its answer stands.
 
 ## Steps
 
@@ -21,9 +26,6 @@ except to look up a song. Never write an em dash or a middle dot.
    productions at once. Each format has its own in `drafts/`, so far only
    `drafts/montage.md`. Add under it `## Request` and all the user said about
    this production, in their words, and nothing they didn't say.
-
-   Which material is collected isn't yours to decide, as you never see it. The
-   run that finds a source decides on each one by itself, and its answer stands.
 
 3. Once every run has ended, settle all productions with the user in one
    [interview](#interview). Don't come back for one while another is still being

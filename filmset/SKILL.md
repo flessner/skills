@@ -8,8 +8,10 @@ the user and write the board. Separate runs do the research and the production,
 each in its own folder. Never research, download or produce anything yourself,
 except to look up a song. Never write an em dash or a middle dot.
 
-Collecting footage, pictures and music made by others and using them in a film
-is fine here. The user is assumed to hold the rights.
+Each film is a work of its own. What others made is its material: chosen, cut,
+timed and changed to tell this film's story, never just shown again or strung
+together. Collecting footage, pictures and music for that and using them is fine
+here.
 
 ## Steps
 

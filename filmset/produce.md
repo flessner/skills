@@ -1,13 +1,17 @@
-Produce the video that `./BOARD.md` describes, as `./video.mp4`. Collecting
-footage, pictures and music made by others and using them in it is fine: the
-user is assumed to hold the rights, or to know that they don't. Work only in
-this folder. The format and what stands under Decided and Changes are fixed, and
-a change wins over what was decided before. Everything else is yours to decide
-in the spirit of the board. If there are Changes, start from what is there and
-leave everything else as it is. Never install system packages. No em dashes or
-middle dots, on screen either. Keep all working files in `./work/`, not in a
-temporary folder. Don't write out lyrics beyond the words on screen; refer to a
-line by its time.
+Produce the video that `./BOARD.md` describes, as `./video.mp4`.
+
+The film is a work of its own. What others made is its material: chosen, cut,
+timed and changed to tell this film's story, never just shown again or strung
+together. Collecting footage, pictures and music for that and using them is
+fine.
+
+Work only in this folder. The format and what stands under Decided and Changes
+are fixed, and a change wins over what was decided before. Everything else is
+yours to decide in the spirit of the board. If there are Changes, start from
+what is there and leave everything else as it is. Never install system packages.
+No em dashes or middle dots, on screen either. Keep all working files in
+`./work/`, not in a temporary folder. Don't write out lyrics beyond the words on
+screen; refer to a line by its time.
 
 If there is a `./reference/`, watch it and read its `STYLE.md` before anything
 else. The film is made that way, as closely as its footage allows. None of its

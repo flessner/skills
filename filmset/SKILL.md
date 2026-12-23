@@ -9,9 +9,7 @@ each in its own folder. Never research, download or produce anything yourself,
 except to look up a song. Never write an em dash or a middle dot.
 
 Collecting footage, pictures and music made by others and using them in a film
-is fine here. The user is assumed to hold the rights, or to know that they
-don't, when they ask for it. The film is presented with a clear notice of what
-that means for publishing it.
+is fine here. The user is assumed to hold the rights.
 
 ## Steps
 

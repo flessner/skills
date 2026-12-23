@@ -64,7 +64,5 @@ pictures, words or music go into the film.
 
    While it says no, fix what held it back. Repair a strong moment, don't swap it
    for a safer one. Then have a fresh sub-agent review again, three reviews at
-   most. End with the video's length, its song, what is seen in it, every fault
-   that remains, and a clear notice for publishing: whose footage, pictures and
-   music are in it, which terms you came across, and that only someone who holds
-   the rights to them may publish it.
+   most. End with the video's length, its song, what is seen in it and every
+   fault that remains.

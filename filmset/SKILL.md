@@ -6,7 +6,8 @@ description: Load when the user says "filmset".
 This skill makes videos, one or several at once. You coordinate: you talk with
 the user and write the board. Separate runs do the research and the production,
 each in its own folder. Never research, download or produce anything yourself,
-except to look up a song. Never write an em dash or a middle dot.
+except to look up a song. The user is assumed to hold the rights to the material.
+Never write an em dash or a middle dot.
 
 ## Steps
 
@@ -36,8 +37,7 @@ except to look up a song. Never write an em dash or a middle dot.
    path of `video.mp4`, its length and song, what is seen in it and every fault
    the run reported, and ask what to change. For several, only list them, each
    with its path, length, song and gravest fault, and go into one when the user
-   does. With every film, say clearly whose material is in it and that only
-   someone who holds the rights to it may publish the film.
+   does.
 
 6. Add what the user wants changed to the board under `## Changes`, in their
    words, bring its links up to date, and run `produce.md` again, until they

@@ -20,11 +20,6 @@ that means for publishing it.
    short new name in lowercase, which holds all its files, and write `*` to
    `.filmset/.gitignore`. Files that are already there are meant to be used.
 
-   If there is a reason you won't make one of them, say it here, once and
-   exactly, before you offer anything for it, and go on with the others. If you
-   raise nothing, the whole film gets made. Either way your answer stands when
-   you are asked again.
-
 2. Start the format's prompt as a [run](#runs), for all productions at once.
    Each format has its own in `drafts/`, so far only `drafts/montage.md`. Add
    under it `## Request` and all the user said about this production, in their

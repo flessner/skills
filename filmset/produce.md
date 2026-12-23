@@ -20,11 +20,11 @@ pictures, words or music go into the film.
 
 2. **Download** to `./media/` what the board needs, the song first and whole,
    with `uvx yt-dlp` or `curl`, in the best quality offered. Look in
-   `./research/` for more sources. Use what is already there, the song in
-   `./media/song/` too. No fan-made videos or other people's montages, and don't
-   bypass a refusal: try it again every 20 minutes, three tries in all, and go on
-   with something else meanwhile, or wait if there is nothing else. Only if the
-   song or anything that is fixed is still refused then, stop and say so.
+   `./research/` for more sources. Use what is already there. No fan-made
+   videos or other people's montages, and don't bypass a refusal: try it again
+   every 20 minutes, three tries in all, and go on with something else meanwhile,
+   or wait if there is nothing else. Only if the song or anything that is fixed
+   is still refused then, stop and say so.
 
 3. **Watch and listen** to all of it before you use it, in stills close enough
    together to judge motion. Use a clip only where it holds up at its final

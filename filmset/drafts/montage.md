@@ -1,11 +1,11 @@
 Research and draft a montage: a short vertical video set to a song. The request
 is at the end.
 
-Work only in this folder, and keep working files in `./work/`. Download nothing
-before the looks, except a reference and the songs. Never use other people's
-montages as footage, install system packages or bypass a refusal. If a download
-is refused, go on with something else and try it once more later. No em dashes
-or middle dots.
+Work only in this folder, and keep working files in `./work/`. Download as
+little as possible: a reference, and the few seconds each look needs. Never use
+other people's montages as footage, install system packages or bypass a refusal.
+If a download is refused, go on with something else and try it once more later.
+No em dashes or middle dots.
 
 1. **Reference**, only if the request gives one: download it to `./reference/`
    and watch it in stills close enough together to follow every cut. Write
@@ -48,12 +48,11 @@ or middle dots.
 
 4. **Drafts**: draw five of them with `shuf -i 1-<how many there are> -n 5` and
    number the drafts in the order drawn. Give each a song from the files, or
-   the one the request names. Download each song whole to `./media/song/` with
-   `uvx yt-dlp`, and check with its `--simulate` or by opening the page that each
-   draft's main footage can be had. Replace what can't, except what the request
-   names: keep that and say in `./DRAFTS.md` that it was refused. Write the links
-   you checked to `./research/checked.md`, one per line with its draft and what
-   it is, and the five drafts to `./DRAFTS.md`:
+   the one the request names. Check with `uvx yt-dlp --simulate` or by opening
+   the page that each one's song and main footage can be had. Replace what can't,
+   except what the request names: keep that and say in `./DRAFTS.md` that it was
+   refused. Write the links you checked to `./research/checked.md`, one per line
+   with its draft and what it is, and the five drafts to `./DRAFTS.md`:
 
    ```text
    Format: 1080x1920, 30 fps
@@ -78,7 +77,7 @@ or middle dots.
    > The user asked for this film: <the request>. Show one real scene of this
    > draft of it as it would look in the finished edit: <the draft>. Take the
    > frame from moving footage in `./research/checked.md` and download only the
-   > stretch you need to `./media/<number>/`, with `uvx yt-dlp` or `curl`. The
+   > few seconds you need to `./media/<number>/`, with `uvx yt-dlp` or `curl`. The
    > footage fills the picture, coloured and framed as the film would, with text
    > only if this scene needs it, set with as much care as the picture. What was
    > filmed stays as it was filmed: don't redraw it, turn it or make artwork of

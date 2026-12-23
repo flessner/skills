@@ -15,10 +15,13 @@ except to look up a song. Never write an em dash or a middle dot.
    short new name in lowercase, which holds all its files, and write `*` to
    `.filmset/.gitignore`. Files that are already there are meant to be used.
 
-2. Start the format's prompt as a [run](#runs), for all productions at once.
-   Each format has its own in `drafts/`, so far only `drafts/montage.md`. Add
-   under it `## Request` and all the user said about this production, in their
-   words, and nothing they didn't say.
+2. Always start with the drafts: the format's prompt as a [run](#runs), for all
+   productions at once. Each format has its own in `drafts/`, so far only
+   `drafts/montage.md`. Add under it `## Request` and all the user said about
+   this production, in their words, and nothing they didn't say.
+
+   Which material is collected isn't yours to decide, as you never see it. The
+   run that finds a source decides on each one by itself, and its answer stands.
 
 3. Once every run has ended, settle all productions with the user in one
    [interview](#interview). Don't come back for one while another is still being

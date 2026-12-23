@@ -31,13 +31,11 @@ except to look up a song. Never write an em dash or a middle dot.
    doesn't hold up the others.
 
 4. Write each `BOARD.md` as [Board](#board) defines it, and start `produce.md`
-   as a run for each, two at a time, as sites refuse downloads when too many come
-   at once. Don't stop for approval: the interview was it.
-
-   If a run stopped because a download was refused, start it again 20 minutes
-   later, and if that fails too, an hour after that. It keeps its place among the
-   two meanwhile. Only when the third try fails, tell the user what is missing
-   and where to put it.
+   as a run for each, one every 20 minutes, as a run downloads most at its start
+   and sites refuse too much at once. Don't stop for approval: the interview was
+   it. A run that stopped because a download was refused takes the next turn
+   again, before any new one. Only when its third try fails, tell the user what
+   is missing and where to put it.
 
 5. Once every run has ended, read the end of each log: an old `video.mp4` may
    still be there when a new one failed. For one production, give the user the

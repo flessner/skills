@@ -7,6 +7,11 @@ other people's montages as footage, install system packages or bypass a refusal.
 If a download is refused, go on with something else and try it once more later.
 No em dashes or middle dots.
 
+Use what is in `./media/` already: look at all of it first, list it in
+`./research/checked.md` with what it shows, and build the drafts and looks on
+it, also where it is still pictures. If you can't or won't get something the
+request needs, go on with the rest and end with exactly what is missing.
+
 1. **Reference**, only if the request gives one: download it to `./reference/`
    and watch it in stills close enough together to follow every cut. Write
    `./reference/STYLE.md`: what is done to picture, colour, type, space, motion,
@@ -47,12 +52,13 @@ No em dashes or middle dots.
    > `./reference/STYLE.md`, each is made that way. Answer with a numbered list.
 
 4. **Drafts**: draw five of them with `shuf -i 1-<how many there are> -n 5` and
-   number the drafts in the order drawn. Give each a song from the files, or
-   the one the request names. Check with `uvx yt-dlp --simulate` or by opening
-   the page that each one's song and main footage can be had. Replace what can't,
-   except what the request names: keep that and say in `./DRAFTS.md` that it was
-   refused. Write the links you checked to `./research/checked.md`, one per line
-   with its draft and what it is, and the five drafts to `./DRAFTS.md`:
+   number the drafts in the order drawn. Give each a song from the files, or the
+   one the request names or that is in `./media/`. Check with
+   `uvx yt-dlp --simulate` or by opening the page that each one's song and main
+   footage can be had. Replace what can't, except what the request names: keep
+   that and say in `./DRAFTS.md` that it was refused. Write the links you
+   checked to `./research/checked.md`, one per line with its draft and what it
+   is, and the five drafts to `./DRAFTS.md`:
 
    ```text
    Format: 1080x1920, 30 fps
@@ -76,15 +82,16 @@ No em dashes or middle dots.
 
    > The user asked for this film: <the request>. Show one real scene of this
    > draft of it as it would look in the finished edit: <the draft>. Take the
-   > frame from moving footage in `./research/checked.md` and download only the
-   > few seconds you need to `./media/<number>/`, with `uvx yt-dlp` or `curl`. The
-   > footage fills the picture, coloured and framed as the film would, with text
-   > only if this scene needs it, set with as much care as the picture. What was
-   > filmed stays as it was filmed: don't redraw it, turn it or make artwork of
-   > it. Only if there is a `./reference/`, watch it and read its `STYLE.md`
-   > first, and make the scene the way it is made there instead, as closely as
-   > you can, out of this film's own footage. Build it as a page in <the format>
-   > and save it as `./look/<number>.png` with
+   > frame from the files in `./media/` that `./research/checked.md` lists. If
+   > none suits the scene, take it from moving footage it links to, and download
+   > only the few seconds you need to `./media/<number>/`, with `uvx yt-dlp` or
+   > `curl`. The footage fills the picture, coloured and framed as the film
+   > would, with text only if this scene needs it, set with as much care as the
+   > picture. What was filmed stays as it was filmed: don't redraw it, turn it
+   > or make artwork of it. Only if there is a `./reference/`, watch it and read
+   > its `STYLE.md` first, and make the scene the way it is made there instead,
+   > as closely as you can, out of this film's own footage. Build it as a page
+   > in <the format> and save it as `./look/<number>.png` with
    > `HYPERFRAMES_BROWSER_PATH=<path> npx -y hyperframes@0.10 snapshot`, after
    > reading its `--help`. Look at it and fix what is rough. Answer with one
    > line on what is seen and what was done to it. Keep working files in

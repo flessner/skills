@@ -23,8 +23,8 @@ pictures, words or music go into the film.
    `./research/` for more sources. Use what is already there. No fan-made
    videos or other people's montages, and don't bypass a refusal: try it again
    every 20 minutes, three tries in all, and go on with something else meanwhile,
-   or wait if there is nothing else. Only if the song or anything that is fixed
-   is still refused then, stop and say so.
+   or wait if there is nothing else. If the song or anything that is fixed is
+   still refused then, or you won't get it, stop and say exactly what is missing.
 
 3. **Watch and listen** to all of it before you use it, in stills close enough
    together to judge motion. Use a clip only where it holds up at its final

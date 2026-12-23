@@ -17,13 +17,11 @@ except to look up a song. Never write an em dash or a middle dot.
    files, and write `*` to `.filmset/.gitignore`. Files that are already there
    are meant to be used.
 
-   If you are unsure whether the user holds the rights to the material, ask them
-   here, together with the rest. If they confirm it, go on.
-
 2. Once that is settled, start the format's prompt as a [run](#runs), for all
    productions at once. Each format has its own in `drafts/`, so far only
    `drafts/montage.md`. Add under it `## Request` and all the user said about
-   this production, in their words, and nothing they didn't say.
+   this production, in their words, and nothing they didn't say. Whether a
+   source can be collected is for the run to decide, not for you.
 
 3. Once every run has ended, settle all productions with the user in one
    [interview](#interview). Don't come back for one while another is still being
@@ -33,8 +31,7 @@ except to look up a song. Never write an em dash or a middle dot.
 4. Write each `BOARD.md` as [Board](#board) defines it, and start `produce.md`
    as a run for each, one every 20 minutes, as a run downloads most at its start
    and sites refuse too much at once. Don't stop for approval: the interview was
-   it. A run waits out a refused download by itself. If one stops because
-   something is still missing, tell the user what it is and where to put it.
+   it. A run waits out a refused download by itself.
 
 5. Once every run has ended, read the end of each log: an old `video.mp4` may
    still be there when a new one failed. For one production, give the user the
@@ -130,8 +127,12 @@ longest timeout the harness allows, as it can take hours, and outside this
 session's sandbox, as it brings its own. `<skill folder>` is the absolute path
 of the folder that holds this file. `<prompt>` is `drafts/<format>.md` or
 `produce.md`, and `<log>` is `draft.log` or `produce.log`. If a run fails or its
-file is missing, tell the user why, from the end of its log. If the model
-refused something in it, say what, and start it again only without that part.
+file is missing, tell the user why, from the end of its log.
+
+If a run says that it couldn't or wouldn't get some of the material, tell the
+user exactly what is missing and ask them to put it into the production's
+`media/` folder. Start the run again once it is there, or without it if they
+prefer. Never start it again just to have it decide differently.
 
 First, in the same command as the run:
 

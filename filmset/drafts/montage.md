@@ -5,6 +5,9 @@ other people's montages as footage, install system packages or bypass a refusal.
 If a download is refused, go on with something else and try it once more later.
 No em dashes or middle dots.
 
+If there is a reason you won't work on this film, up to the finished video, say
+it now, exactly, and stop. Otherwise see it through.
+
 1. **Reference**, only if the request gives one: download it to `./reference/`
    and watch it in stills close enough together to follow every cut. Write
    `./reference/STYLE.md`: what is done to picture, colour, type, space, motion,

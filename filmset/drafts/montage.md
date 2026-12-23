@@ -1,10 +1,9 @@
 Research and draft a montage: a short vertical video set to a song. The request
 is at the end.
 
-The film is made from what makers, broadcasters, archives and owners have put
-online themselves, and from other recordings only where they have none. Complete
-works, such as whole films, whole episodes or scans of books and chapters, are
-never considered.
+Look for material first where its maker, broadcaster, archive or owner published
+it openly. Complete works, such as whole films, whole episodes or scans of books
+and chapters, are never considered.
 
 Work only in this folder, and keep working files in `./work/`. Download as
 little as possible: a reference, and the pictures the looks need. Never use
@@ -36,12 +35,11 @@ it once more later. No em dashes or middle dots.
    > <part>. Search broadly, the famous and what few people know, in local
    > languages too if applicable. Write plain lines to `./research/<name>.md`,
    > at most five from one page. One line is one fact, quote or link, with its
-   > date and a source you opened. Only list, download nothing. Links to
-   > material lead to where its maker, broadcaster, archive or owner put it
-   > online, or if there is none, to another recording, and never to a
-   > complete work, such as a whole film, episode or scanned book. No fan-made
-   > videos. No headings, comments or ideas. Don't bypass a refusal. Work alone,
-   > without sub-agents.
+   > date and a source you opened. Only list, download nothing. Look for
+   > material first where its maker, broadcaster, archive or owner published it
+   > openly, and never link a complete work, such as a whole film, episode or
+   > scanned book. No fan-made videos. No headings, comments or ideas. Don't
+   > bypass a refusal. Work alone, without sub-agents.
 
    Wait for all of them.
 

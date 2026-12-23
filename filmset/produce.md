@@ -1,9 +1,8 @@
 Produce the video that `./BOARD.md` describes, as `./video.mp4`.
 
-The film is made from what makers, broadcasters, archives and owners have put
-online themselves, and from other recordings only where they have none. Complete
-works, such as whole films, whole episodes or scans of books and chapters, are
-never considered.
+Look for material first where its maker, broadcaster, archive or owner published
+it openly. Complete works, such as whole films, whole episodes or scans of books
+and chapters, are never considered.
 
 Work only in this folder. The format and what stands under Decided and Changes
 are fixed, and a change wins over what was decided before. Everything else is

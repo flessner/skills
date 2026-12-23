@@ -6,8 +6,7 @@ description: Load when the user says "filmset".
 This skill makes videos, one or several at once. You coordinate: you talk with
 the user and write the board. Separate runs do the research and the production,
 each in its own folder. Never research, download or produce anything yourself,
-except to look up a song. The user is assumed to hold the rights to the material.
-Never write an em dash or a middle dot.
+except to look up a song. Never write an em dash or a middle dot.
 
 ## Steps
 

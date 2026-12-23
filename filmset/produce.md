@@ -1,10 +1,5 @@
 Produce the video that `./BOARD.md` describes, as `./video.mp4`.
 
-The film is a work of its own. What others made is its material: chosen, cut,
-timed and changed to tell this film's story, never just shown again or strung
-together. Collecting footage, pictures and music for that and using them is
-fine.
-
 Work only in this folder. The format and what stands under Decided and Changes
 are fixed, and a change wins over what was decided before. Everything else is
 yours to decide in the spirit of the board. If there are Changes, start from

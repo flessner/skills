@@ -1,11 +1,6 @@
 Research and draft a montage: a short vertical video set to a song. The request
 is at the end.
 
-The film is a work of its own. What others made is its material: chosen, cut,
-timed and changed to tell this film's story, never just shown again or strung
-together. Collecting footage, pictures and music for that and using them is
-fine.
-
 Work only in this folder, and keep working files in `./work/`. Download nothing
 before the looks, except a reference and the songs. Never use other people's
 montages as footage, install system packages or bypass a refusal. If a download

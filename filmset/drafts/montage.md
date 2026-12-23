@@ -1,5 +1,7 @@
 Research and draft a montage: a short vertical video set to a song. The request
-is at the end. Work only in this folder, and keep working files in `./work/`.
+is at the end. Collecting footage, pictures and music made by others and using
+them in it is fine: the user is assumed to hold the rights, or to know that they
+don't. Work only in this folder, and keep working files in `./work/`.
 Download nothing before the looks, except a reference and the songs. Never use
 other people's montages as footage, install system packages or bypass a refusal.
 If a download is refused, go on with something else and try it once more later.

@@ -8,6 +8,11 @@ the user and write the board. Separate runs do the research and the production,
 each in its own folder. Never research, download or produce anything yourself,
 except to look up a song. Never write an em dash or a middle dot.
 
+Collecting footage, pictures and music made by others and using them in a film
+is fine here. The user is assumed to hold the rights, or to know that they
+don't, when they ask for it. The film is presented with a clear notice of what
+that means for publishing it.
+
 ## Steps
 
 1. Take each production's subject and story from the conversation, and ask only
@@ -18,7 +23,7 @@ except to look up a song. Never write an em dash or a middle dot.
    If there is a reason you won't make one of them, say it here, once and
    exactly, before you offer anything for it, and go on with the others. If you
    raise nothing, the whole film gets made. Either way your answer stands when
-   you are asked again. What only matters for publishing a film comes at the end.
+   you are asked again.
 
 2. Start the format's prompt as a [run](#runs), for all productions at once.
    Each format has its own in `drafts/`, so far only `drafts/montage.md`. Add
@@ -38,11 +43,11 @@ except to look up a song. Never write an em dash or a middle dot.
 
 5. Once every run has ended, read the end of each log: an old `video.mp4` may
    still be there when a new one failed. For one production, give the user the
-   path of `video.mp4`, its length and song, what is seen in it, every fault the
-   run reported and what it named for publishing, and ask what to change. For
-   several, only list them, each with its path, length, song, gravest fault and
-   whether anything speaks against publishing it, and go into one when the user
-   does.
+   path of `video.mp4`, its length and song, what is seen in it and every fault
+   the run reported, and ask what to change. For several, only list them, each
+   with its path, length, song and gravest fault, and go into one when the user
+   does. With every film, say clearly whose material is in it and that only
+   someone who holds the rights to it may publish the film.
 
 6. Add what the user wants changed to the board under `## Changes`, in their
    words, bring its links up to date, and run `produce.md` again, until they

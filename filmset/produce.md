@@ -1,4 +1,6 @@
-Produce the video that `./BOARD.md` describes, as `./video.mp4`. Work only in
+Produce the video that `./BOARD.md` describes, as `./video.mp4`. Collecting
+footage, pictures and music made by others and using them in it is fine: the
+user is assumed to hold the rights, or to know that they don't. Work only in
 this folder. The format and what stands under Decided and Changes are fixed, and
 a change wins over what was decided before. Everything else is yours to decide
 in the spirit of the board. If there are Changes, start from what is there and
@@ -67,6 +69,6 @@ pictures, words or music go into the film.
    While it says no, fix what held it back. Repair a strong moment, don't swap it
    for a safer one. Then have a fresh sub-agent review again, three reviews at
    most. End with the video's length, its song, what is seen in it, every fault
-   that remains, and what the user should know before publishing it: whose
-   footage, pictures and music are in it, and which terms or rights you know of
-   speak against it.
+   that remains, and a clear notice for publishing: whose footage, pictures and
+   music are in it, which terms you came across, and that only someone who holds
+   the rights to them may publish it.

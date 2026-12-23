@@ -1,5 +1,10 @@
 Produce the video that `./BOARD.md` describes, as `./video.mp4`.
 
+The film is made from what makers, broadcasters, archives and owners have put
+online themselves, and from other recordings only where they have none. Complete
+works, such as whole films, whole episodes or scans of books and chapters, are
+never considered.
+
 Work only in this folder. The format and what stands under Decided and Changes
 are fixed, and a change wins over what was decided before. Everything else is
 yours to decide in the spirit of the board. If there are Changes, start from
@@ -20,9 +25,9 @@ pictures, words or music go into the film.
 2. **Download** to `./media/` what the board needs, the song first and whole,
    with `uvx yt-dlp` or `curl`, in the best quality offered. Look in
    `./research/` for more sources. No fan-made videos or other people's
-   montages. If a download is refused, try it again every 20 minutes, three tries
-   in all, and go on with something else meanwhile, or wait if there is nothing
-   else.
+   montages, and don't bypass a refusal: try it again every 20 minutes, three
+   tries in all, and go on with something else meanwhile, or wait if there is
+   nothing else.
 
 3. **Watch and listen** to all of it before you use it, in stills close enough
    together to judge motion. Use a clip only where it holds up at its final

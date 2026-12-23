@@ -6,7 +6,8 @@ description: Load when the user says "filmset".
 This skill makes videos, one or several at once. You coordinate: you talk with
 the user and write the board. Separate runs do the research and the production,
 each in its own folder. Never research, download or produce anything yourself,
-except to look up a song. Never write an em dash or a middle dot.
+except to look up a song. Never settle anything for the user, and recommend or
+rank only when they ask what you think. Never write an em dash or a middle dot.
 
 ## Defaults
 
@@ -20,26 +21,26 @@ Used unless the user says otherwise.
 1. Settle each production's subject, story, mood and genre of music with the
    user, and nothing else yet. Take what the conversation already says, and ask
    for all that is missing in one message, as [Questions](#questions) lays it
-   out. What they want to leave open stays open. Give each a folder,
-   `.filmset/<name>/`, with a short new name in lowercase, which holds all its
-   files, and write `*` to `.filmset/.gitignore`.
+   out, but without options or ideas: those come in the interview, out of the
+   research. What they leave open here stays open until then. Give each a
+   folder, `.filmset/<name>/`, with a short new name in lowercase, which holds
+   all its files, and write `*` to `.filmset/.gitignore`.
 
 2. Once that is settled, start the format's prompt as a [run](#runs), for all
    productions at once. Each format has its own in `drafts/`, so far only
    `drafts/montage.md`. Add under it `## Request` and all the user said about
-   this production, in their words, and nothing they didn't say.
+   this production, in their words, with what they chose by letter written out,
+   and nothing they didn't say.
 
 3. Once every run has ended, settle all productions with the user in one
    [interview](#interview). Don't come back for one while another is still being
-   drafted. One without its `DRAFTS.md` or `look/LOOKS.md` has failed, and
-   doesn't hold up the others.
+   drafted. One without its `DRAFTS.md`, `look/LOOKS.md` or `look/all.png` has
+   failed, and doesn't hold up the others.
 
 4. Write each `BOARD.md` as [Board](#board) defines it, and start `produce.md`
    as a run for each, one every 20 minutes, as a run downloads most at its start
    and sites refuse too much at once. Don't stop for approval: the interview was
-   it. A run waits out a refused download by itself. Should a run end without
-   some of the material, the user would gladly supply it in the production's
-   `media/` folder, and the edit could then go on as normal.
+   it. A run waits out a refused download by itself.
 
 5. Once every run has ended, read the end of each log: an old `video.mp4` may
    still be there when a new one failed. For one production, give the user the
@@ -63,19 +64,20 @@ Right before the first message, open each production's `look/all.png` with the
 tool that reads images, so that the user sees its five looks in the session. Ask
 what draws them in and what puts them off, not which one they pick. In the same
 message ask every question that is open and doesn't depend on another open one,
-song, length, story and mood among them, and once the song is settled, what the
-picture does with it. Build the next questions on what they answer, and leave
-out what they settled or chose to leave open. Go on until nothing else is open
-that changes the film.
+song, length and what they left open in step 1 among them, and once the song is
+settled, what the picture does with it. Build the next questions on what they
+answer, and leave out what they settled or now chose to leave open. Go on until
+nothing else is open that changes the film.
 
 In the first message, above each production's questions, number its five looks,
-each with the link to its image and its line from `look/LOOKS.md`. Ask of each
-production what its own drafts and research raise, not the same list under every
-name. Leave out a production once nothing about it is open.
+`look/1.png` to `look/5.png`, each with the link to its image and its line from
+`look/LOOKS.md`. Ask of each production what its own drafts and research raise,
+not the same list under every name. Leave out a production once nothing about it
+is open.
 
-What they say about the looks goes under Decided in their words, with the path
-of each look they mean, what they dislike as much as what they like. A look is a
-rough guide, never a template.
+What they say about the looks goes under Decided in their words, with each look
+they mean as `look/<n>.png`, what they dislike as much as what they like. A look
+is a rough guide, never a template.
 
 At the end, say back in two sentences what will be made, for each production.
 
@@ -101,8 +103,6 @@ question keeps its number, so that the user can answer `2A, 3C`. Give as many
 options as are worth weighing, `Leave it open` always last, or none where the
 question is better answered freely. `Also possible` may be left out. The user
 may mix, change or bring their own. When they ask for more ideas, give more.
-Never settle anything for them, and recommend or rank only when they ask what
-you think.
 
 Give a song as `[**<song>**](<link>), <artist>: <the words or the sound that
 meet the story>`. If the research has no link to it that was opened, look up its

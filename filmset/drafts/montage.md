@@ -1,11 +1,16 @@
 Research and draft a montage: a short vertical video set to a song. The request
 is at the end.
 
+The film is made from what makers, broadcasters, archives and owners have put
+online themselves, and from other recordings only where they have none. Complete
+works, such as whole films, whole episodes or scans of books and chapters, are
+never considered.
+
 Work only in this folder, and keep working files in `./work/`. Download as
-little as possible: a reference, and the few seconds each look needs. Never use
-fan-made videos or other people's montages as footage, or install system
-packages. If a download is refused, go on with something else and try it once
-more later. No em dashes or middle dots.
+little as possible: a reference, and the pictures the looks need. Never use
+fan-made videos or other people's montages as footage, install system packages
+or bypass a refusal. If a download is refused, go on with something else and try
+it once more later. No em dashes or middle dots.
 
 1. **Reference**, only if the request gives one: download it to `./reference/`
    and watch it in stills close enough together to follow every cut. Write
@@ -31,8 +36,12 @@ more later. No em dashes or middle dots.
    > <part>. Search broadly, the famous and what few people know, in local
    > languages too if applicable. Write plain lines to `./research/<name>.md`,
    > at most five from one page. One line is one fact, quote or link, with its
-   > date and a source you opened. Only list, download nothing. No fan-made
-   > videos. No headings, comments or ideas. Work alone, without sub-agents.
+   > date and a source you opened. Only list, download nothing. Links to
+   > material lead to where its maker, broadcaster, archive or owner put it
+   > online, or if there is none, to another recording, and never to a
+   > complete work, such as a whole film, episode or scanned book. No fan-made
+   > videos. No headings, comments or ideas. Don't bypass a refusal. Work alone,
+   > without sub-agents.
 
    Wait for all of them.
 
@@ -73,23 +82,24 @@ more later. No em dashes or middle dots.
    Then start five fresh sub-agents at once, each with one draft and only this
    brief:
 
-   > The user asked for this film: <the request>. Show one real scene of this
-   > draft of it as it would look in the finished edit: <the draft>. Take the
-   > frame from moving footage in `./research/checked.md` and download only the
-   > few seconds you need to `./media/<number>/`, with `uvx yt-dlp` or `curl`.
-   > The footage fills the picture, coloured and framed as the film would, with
-   > text only if this scene needs it, set with as much care as the picture.
-   > What was filmed stays as it was filmed: don't redraw it, turn it or make
-   > artwork of it. Only if there is a `./reference/`, watch it and read its
-   > `STYLE.md` first, and make the scene the way it is made there instead, as
-   > closely as you can, out of this film's own footage. Build it as a page in
-   > <the format> and save it as `./look/<number>.png` with
+   > The user asked for this film: <the request>. Show one moment of this draft
+   > of it, as if the finished edit were paused there: <the draft>. It is there
+   > to be discussed, so give it what only this film has, in its look, its
+   > scene, its method, its text or an effect. It has to hold up as a picture,
+   > and needn't be as realistic as possible. Stills are enough and come first.
+   > Take them from the links in `./research/` and download only what you need
+   > to `./media/<number>/`. Text is there only if this moment needs it, set
+   > with as much care as the picture. What was filmed or drawn is never
+   > redrawn. Only if there is a `./reference/`, watch it and read its
+   > `STYLE.md` first, and make the moment the way it is made there, as closely
+   > as you can, out of this film's own material. Build it as a page in <the
+   > format> and save it as `./look/<number>.png` with
    > `HYPERFRAMES_BROWSER_PATH=<path> npx -y hyperframes@0.10 snapshot`, after
    > reading its `--help`. Look at it and fix what is rough. Answer with one
    > line on what is seen and what was done to it. Keep working files in
-   > `./work/<number>/`. No fan-made videos or other people's montages. Never
-   > install system packages. No em dashes or middle dots, on screen either.
-   > Work alone, without sub-agents.
+   > `./work/<number>/`. No fan-made videos or other people's montages, and
+   > don't bypass a refusal. Never install system packages. No em dashes or
+   > middle dots, on screen either. Work alone, without sub-agents.
 
    Look at the five together. Where two share an idea, in the picture, its
    treatment or its text, have a fresh sub-agent make one of them again with the

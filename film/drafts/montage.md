@@ -1,6 +1,9 @@
 Work with the user on the storyboard for a short vertical montage set to
 a song. The request is at the end. Your work ends with `./BOARD.md`.
 
+Plan the storyboard without needing any media files. If media is missing,
+describe what the viewer should see or hear and keep going.
+
 The subject is enough to start research. If it is unclear, ask only
 what the montage is about. Otherwise begin immediately. Take every
 direction the user gave you and leave the rest open. Wait until the five

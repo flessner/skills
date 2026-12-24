@@ -7,6 +7,7 @@ Each montage starts with an interactive storyboard drafting session in
 a new foreground Herdr tab. Leave the current tab open.
 
 The user is expected to provide media itself after the session has started.
+The session is already aware of this and won't download by itself.
 
 Run the command below outside the current sandbox, once per montage
 in the order requested. Several subjects in one montage share one tab. Ask

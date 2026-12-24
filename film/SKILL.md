@@ -1,22 +1,22 @@
 ---
 name: film
-description: Load when the user asks to make a video with "film".
+description: Launch an interactive film project when the user invokes "film".
 ---
 
-Your only job is to invoke `scripts/film.py` and pass it the user's request.
-Never research, draft, download or build the film yourself, even if the
-launch fails.
+Your only job is to assemble the arguments and invoke `scripts/film.py`.
+Relay the user's request in their own words. Never critique or rewrite it.
+Do none of the film work yourself.
 
-Open the launcher in a new foreground tab and leave the original tab open.
-Report where it opened or why it failed, then stop.
+Run the script in a new foreground tab. It handles Draft, Download and Build.
+Leave the original tab open. Report where the new tab opened and stop.
+If a restriction or error prevents launch, briefly say why and stop.
+No substitute or outline.
 
 ## Launch
 
-Take the format and the request from the conversation. Use a format from
-`drafts/`, currently `montage`. Ask only if the format or request is unclear.
-Pass the user's creative request in their words, including decisions already
-made, with local files named by absolute path. Keep execution preferences
-out of the request.
+Take the format and request from the conversation. Ask only for unclear
+inputs. Use a format from `drafts/`, currently `montage`. Include the user's
+decisions and absolute paths to local files. Keep settings separate.
 
 Run this outside the current sandbox so Herdr can open the tab. Each film
 session has its own sandbox. Fill in the absolute script path, format and
@@ -38,7 +38,7 @@ subprocess.run(["herdr-app", "do", "tab.new", json.dumps(tab)], check=True)
 FILM_LAUNCH
 ```
 
-Outside Herdr give the user the ready-to-run command for an interactive
+Outside Herdr, for an allowed request, give the command for an interactive
 terminal. The launcher needs Python 3.11 or newer, ffprobe and the selected
 CLIs. It creates a new `.film/<name>/` in the working directory.
 

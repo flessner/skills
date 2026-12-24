@@ -3,91 +3,45 @@ name: film
 description: Load when the user says "film".
 ---
 
-Each montage starts with an interactive storyboard drafting session in
-a new Herdr tab in the current workspace. Leave the current tab open.
+Each film is made in its own tab, by a session that works with the user from
+research to the finished video.
 
-The user is expected to provide media itself after the session has started.
-The session is already aware of this and won't download by itself.
+1. **Split** the request into films. Ask only when the subject is missing or it
+   is unclear what belongs together.
 
-Run the Bash block below outside the current sandbox, once per montage
-in the order requested. Several subjects in one montage share one tab. Ask
-only if the request is missing or the number of montages is unclear.
+2. **Open** a tab for each, one after another, with the command below, outside
+   the sandbox: the session on the left, its companion on the right. `<word>` is
+   one lowercase word from the subject, and `<skill folder>` this skill's
+   absolute path. The request is all the user said about this film, in their
+   words, with what they said for every film, and with local paths made
+   absolute.
 
-Choose one short lowercase word from the subject, such as `oguri`.
-Use the absolute path of this skill for `<skill folder>`.
-
-Pass each request in the user's own words. Include shared directions in
-every request and individual choices only where they belong. Use absolute
-paths for local references. Use the requested format, currently `montage`.
-
-If the user specifies execution settings, append one shell-quoted JSON
-argument after `"$request"` with the requested `harness`, `model` or
-`effort` overrides.
-For a named model include its harness (`claude` or `codex`). Otherwise
-leave the defaults to the script.
+3. **Report** each as **Opened** `film/<name>`, or its error, and nothing else.
 
 ```bash
 set -euo pipefail
-skill="<skill folder>"
 space=$(hc get "$HC_TERMINAL_ID" --json | jq -er '.labels["herdr.space"]')
-tab=tb$(uuidgen | tr -d -)
-request=$(cat <<'FILM_REQUEST'
-<request>
+tab="tb$(uuidgen | tr -d -)"
+name="<word>-$(uuidgen | head -c 4)"
+folder="$PWD/.film/$name"
+mkdir -p .film
+echo '*' > .film/.gitignore
+mkdir "$folder"
+brief=$(cat "<skill folder>/formats/montage.md" - <<'FILM_REQUEST'
+
+# Request
+
+<the request>
 FILM_REQUEST
 )
-mkdir -p .film
-[[ -e .film/.gitignore ]] || echo '*' > .film/.gitignore
-while true; do
-  name=<word>-$(python3 -c 'import random,string; print("".join(random.choices(string.ascii_lowercase + string.digits, k=4)))')
-  folder="$PWD/.film/$name"
-  mkdir "$folder" 2>/dev/null && break
-  [[ -e "$folder" ]] || { echo "Cannot create $folder" >&2; exit 1; }
-done
-term=$(hc run --bg --keep --no-parent --json --cwd "$folder" \
-  --label "herdr.space=$space" --label "herdr.tab=$tab" \
-  -- python3 "$skill/scripts/film.py" --here montage "$request" | jq -er .address)
+start() { hc run --bg --keep --no-parent --cwd "$folder" --label "herdr.space=$space" --label "herdr.tab=$tab" -- "$@"; }
+start claude --model claude-opus-5-6 --effort high -n "film/$name" "$brief"
+start python3 "<skill folder>/companion.py" "film/$name"
 
-# Core stores tab titles in its versioned layout. The window may have
-# added this tab already or may be closed.
-python3 - "$space" "$tab" "$term" "film/$name" <<'PY'
-import json, subprocess, sys
-space, tab, term, name = sys.argv[1:]
-def doc(method, **params):
-    msg = dict(jsonrpc="2.0", id=1, method=method, params=dict(name="herdr-app", **params))
-    return json.loads(subprocess.check_output(["hc", "connect"], input=json.dumps(msg)+"\n", text=True))
-
-for _ in range(5):
-    layout = doc("doc.get")["result"]
-    tabs = next(s["tabs"] for s in layout["value"]["spaces"] if s["id"] == space)
-    target = next((t for t in tabs if t["id"] == tab), None)
-    if target is None:
-        pane = dict(type="block", id="adopt:p:"+term, content=dict(terminal=term))
-        target = dict(id=tab, root=dict(type="row", id=tab, children=[pane]))
-        tabs.append(target)
-    target["name"] = name
-    error = doc("doc.set", **layout).get("error")
-    if not error:
-        break
-    if error.get("data", {}).get("kind") != "conflict":
-        sys.exit(error["message"])
-else:
-    sys.exit(f"Terminal {term} opened but could not be named.")
-PY
-printf '**Opened** `film/%s`\n' "$name"
+# Core has no command for a tab's name, so set it in its stored layout.
+core() { jq -nc --arg m "$1" --argjson p "$2" '{jsonrpc: "2.0", id: 1, method: $m, params: ({name: "herdr-app"} + $p)}' | hc connect; }
+sleep 2
+core doc.set "$(core doc.get '{}' | jq -c --arg tab "$tab" --arg name "film/$name" \
+  '.result | (.value.spaces[].tabs[] | select(.id == $tab)).name = $name')"
+echo "film/$name"
 ```
-
-Outside Herdr, give one ready-to-run command per montage using
-`python3 <skill folder>/scripts/film.py montage <request> [config-json]`.
-
-## Final reply in Herdr
-
-The command's output is the entire reply. Copy each launch line verbatim
-in request order. If a launch fails, use its error in place of its line
-and continue with the others.
-
-```text
-**Opened** `film/<name>`
-```
-
-End your turn immediately after the last line. Add no commentary,
-instructions or follow-up questions.

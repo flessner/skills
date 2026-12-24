@@ -6,8 +6,9 @@ description: Load when the user says "film".
 Each montage starts with an interactive storyboard drafting session in
 a new foreground Herdr tab. Leave the current tab open.
 
-Drafting is for planning only and never downloads anything. Start the
-session even when no media is available.
+Drafting can interactively ask the user to provide media and is not
+expected to download it on its own. Start the session even when no
+media is available.
 
 Run the command below outside the current sandbox, once per montage
 in the order requested. Several subjects in one montage share one tab. Ask

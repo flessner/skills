@@ -32,12 +32,18 @@ python3 -B "<skill folder>/scripts/tab.py" <<'FILM_LAUNCH'
 FILM_LAUNCH
 ```
 
-Reply only with the lines printed by the script, in order. If a launch
-fails, give its error in place of its line and continue with the others.
+Outside Herdr, give one ready-to-run command per montage using
+`python3 <skill folder>/scripts/film.py montage <request> [config-json]`.
+
+## Final reply in Herdr
+
+The script's output is the entire reply. Copy each launch line verbatim
+in request order. If a launch fails, use its error in place of its line
+and continue with the others.
 
 ```text
 **Opened** `film/<name>`
 ```
 
-Outside Herdr, give one ready-to-run command per montage using
-`python3 <skill folder>/scripts/film.py montage <request> [config-json]`.
+End your turn immediately after the last line. Add no commentary,
+instructions or follow-up questions.

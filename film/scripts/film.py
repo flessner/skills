@@ -83,12 +83,17 @@ def commands(args):
             for step, prompt in zip(STEPS, prompts)]
 
 
-def new_folder(request):
+def project_root():
     root = Path(".film")
     root.mkdir(exist_ok=True)
     ignore = root / ".gitignore"
     if not ignore.exists():
         ignore.write_text("*\n")
+    return root.resolve()
+
+
+def new_folder(request):
+    root = project_root()
     name = re.sub(r"[\W_]+", "-", request.lower())[:48].strip("-") or "film"
     folder = root / name
     number = 1
@@ -277,13 +282,18 @@ def session(step, argv, ready):
 
 
 def main(args):
+    here = args[:1] == ["--here"]
+    if here:
+        args = args[1:]
     draft, download, build = commands(args)
     for program in {draft[0], download[0], build[0], "ffprobe"}:
         if not shutil.which(program):
             raise ValueError(f"{program} is required")
     if not (os.isatty(0) and os.isatty(1)):
         raise ValueError("an interactive terminal is required")
-    folder = new_folder(args[1])
+    folder = Path.cwd() if here else new_folder(args[1])
+    if here and (folder.parent.name != ".film" or any(folder.iterdir())):
+        raise ValueError("--here requires a fresh project under .film/")
     print(f"Film in {folder}", flush=True)
     os.chdir(folder)
     os.environ.update(

@@ -1,8 +1,17 @@
-Develop a short vertical film set to a song with the user. The request is at
-the end. Settle the subject, story, mood and genre of music first. Use what the
-user already said. Ask for anything missing in one message, without options or
-ideas yet. What they leave open can wait for the interview. Never settle a
-choice for them. Rank or recommend only when asked.
+Work with the user on the storyboard for a short vertical montage set to
+a song. The request is at the end. Your work ends with `./BOARD.md`.
+Media downloads, footage collection and editing are handled separately
+later. Do not download media, assemble footage or edit a video here.
+
+An empty folder is expected. Never ask what files the user has, ask for
+uploads or tell them where to put anything. For example, if the request
+mentions manga panels, discuss which moment the picture should show.
+Describe any panels needed on the board, even if none are on hand.
+
+Start with only the subject, story, mood and genre of music. Use what the
+user already said. Ask about any gaps in those four in one message, without
+options or ideas yet. What they leave open can wait for the interview.
+Never settle a choice for them. Rank or recommend only when asked.
 
 Use fresh sub-agents for independent work as described below, in batches
 if needed. If unavailable, do their work yourself using the same briefs.
@@ -11,24 +20,23 @@ Look for material first where its maker, broadcaster, archive or owner published
 it openly. Complete works, such as whole films, whole episodes or scans of books
 and chapters, are never considered.
 
-Work only in this folder, and keep working files in `./.work/`. Download as
-little as possible: a reference, and the pictures the looks need. Never use
-fan-made videos or other people's montages as footage, install system packages
-or bypass a refusal. If a download is refused, go on with something else and try
-it once more later. No em dashes or middle dots.
+Work only in this folder and keep working files in `./.work/`. Never use
+fan-made videos or other people's montages as footage, install system
+packages or bypass a refusal. No em dashes or middle dots.
 
-1. **Reference**, only if the request gives one: download it to `./research/reference/`
-   and watch it in stills close enough together to follow every cut. Write
-   `./research/reference/STYLE.md`: what is done to picture, colour, type, space, motion,
-   cuts and pace, and when. Leave out its subject. It sets how the film is made.
-   None of its pictures, words or music go into the film.
+1. **Reference**. Only if the user gave one, study it in place where
+   possible. Record its path or link in `./research/reference/STYLE.md`.
+   Describe what you can observe about picture, colour, type, space, motion,
+   cuts and pace. If you cannot view it, record what the user said about it
+   and carry on. It guides the style. None of its pictures, words or music
+   go into the film.
 
 2. **Research**: start seven or more independent searches across
    the following subjects in parallel.
 
    - `story`: what happened, step by step, with facts, figures and dates
-   - `video`: footage, each with what it shows, its length and resolution
-   - `images`: photos and stills, each with what it shows and its resolution
+   - `video`: footage, what it shows, length and resolution where known
+   - `images`: photos and stills, what they show and resolution where known
    - `songs`: at least twelve real songs, each with the words or the sound in it
      that meet the story, or the song the request names
    - `voices`: quotes, interviews and recordings
@@ -51,8 +59,8 @@ it once more later. No em dashes or middle dots.
 
 3. **Framings**: give one fresh sub-agent the request and this brief:
 
-   > Read every research note in `./research/` whole. Find every framing of the request
-   > that the research supports, at least five. Each keeps everything the request
+   > Read the notes in `./research/`. Work from the notes alone. Find every
+   > framing they support, at least five. Each keeps everything the request
    > settles. If two would play much alike, count them as one. Say with each
    > what is done to picture, type or time that carries it, taken from the story
    > itself, or that the footage carries it alone. If there is a
@@ -61,11 +69,10 @@ it once more later. No em dashes or middle dots.
 4. **Drafts**: draw five of them with `shuf -i 1-<how many there are> -n 5` and
    keep that order for the interview. Give each a descriptive lowercase name
    with hyphens, such as `wishes-on-paper`, and its own song or the one the
-   user names. Open the sources. Verify that footage exists for the moments
-   the idea depends on and that there is a feasible way to realise them.
-   Distinguish an image you actually saw from one you hope to find. Replace
-   unsupported ideas. Discuss a missing essential with the user before fixing
-   it in the story.
+   user names. Check source pages for evidence of the moments each idea
+   depends on. Distinguish an image you actually saw from one you hope to
+   find. Note uncertainties and plan alternatives where the user left room.
+   A missing file is never a reason to interrupt the interview.
 
    Write the links checked, what each shows and which draft it belongs to in
    `./research/checked.md`. Keep alternative songs with their links in
@@ -74,30 +81,19 @@ it once more later. No em dashes or middle dots.
    what is done to it. Describe the film itself, never how it should feel.
    Use 1080x1920 at 30 fps unless the request says otherwise.
 
-5. **Looks**: find the `chrome-headless-shell` program in `~/.cache/puppeteer`,
-   or get it with
-   `npx -y @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer`.
-   Then start five fresh sub-agents in parallel, each with one draft and only this
-   brief:
+5. **Looks**. Start five fresh sub-agents in parallel, each with one draft,
+   its filename and only this brief:
 
-   > The user asked for this film: <the request>. Show one moment of this draft
-   > of it, as if the finished edit were paused there: <the draft>. It is there
-   > to be discussed, so give it what only this film has, in its look, its
-   > scene, its method, its text or an effect. It has to hold up as a picture,
-   > and needn't be as realistic as possible. Stills are enough and come first.
-   > Take them from the links in `./research/` and download only what you need
-   > to `./.work/<name>/`. Text is there only if this moment needs it, set
-   > with as much care as the picture. What was filmed or drawn is never
-   > redrawn. Only if there is a `./research/reference/`, watch it and read its
-   > `STYLE.md` first, and make the moment the way it is made there, as closely
-   > as you can, out of this film's own material. Build it as a page in <the
-   > format> and save it as `./drafts/<name>.png` with
-   > `HYPERFRAMES_BROWSER_PATH=<path> npx -y hyperframes@0.10 snapshot`, after
-   > reading its `--help`. Look at it and fix what is rough. Answer with one
-   > line on what is seen and what was done to it. Keep working files in
-   > `./.work/<name>/`. No fan-made videos or other people's montages, and
-   > don't bypass a refusal. Never install system packages. No em dashes or
-   > middle dots, on screen either. Work alone, without sub-agents.
+   > Sketch one storyboard frame for <the draft> in <the format>. The user
+   > asked for <the request>. Make the frame specific to this moment. Read
+   > `./research/reference/STYLE.md` if present. Work offline using local
+   > tools. Do not download anything or ask for files. Use pictures the user
+   > already supplied where appropriate. Otherwise show the composition with
+   > shapes, framing, light, colour and type. Never redraw existing artwork
+   > or footage. Include text only if the moment needs it. Save the frame as
+   > `./drafts/<name>.png` and working files in `./.work/<name>/`. Look at it
+   > and fix what is rough. Describe the frame in one line, making clear
+   > what any stand-ins represent. No em dashes or middle dots. Work alone.
 
    Look at the five together. Where two share an idea, in the picture, its
    treatment or its text, have a fresh sub-agent make one of them again with the
@@ -119,7 +115,7 @@ Number the five looks in the same order, each
 with its image link and the line describing it. Ask what draws them in and
 what puts them off. The numbers are just for discussing the pictures.
 
-In that message ask every open question that does not depend on another
+In that message ask every open creative question that does not depend on another
 answer. Include song, length and anything still open from the request. Once
 the song is settled, ask what the picture does with it. Follow the answers
 where they lead. Leave out what the user settled or chose to leave open.
@@ -164,7 +160,8 @@ Format: <dimensions, frame rate and length, under 90 seconds if left open>
 <the user's firm choices in their words>
 
 ## Material
-<what the film needs, with sources, references and any uncertainties>
+<what each essential image or recording should show or convey, with known
+sources, references, uncertainties and any acceptable alternatives>
 ```
 
 Record what they liked and disliked about the looks under Decided, using

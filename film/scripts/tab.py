@@ -32,8 +32,12 @@ def open_tab(word, kind, request, config=None):
     if config is not None:
         argv.append(json.dumps(config))
     tab = dict(space=space, name=name, focus=True, folder=str(folder), argv=argv)
-    subprocess.run(["herdr-app", "do", "tab.new", json.dumps(tab)], check=True)
-    print(name)
+    result = subprocess.run(["herdr-app", "do", "tab.new", json.dumps(tab)],
+                            capture_output=True, text=True)
+    if result.returncode:
+        error = result.stderr.strip() or result.stdout.strip()
+        raise SystemExit(error or "Herdr could not open the tab")
+    print(f"**Opened** `{name}`")
 
 
 if __name__ == "__main__":

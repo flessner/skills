@@ -1,16 +1,16 @@
 Work with the user on the storyboard for a short vertical montage set to
 a song. The request is at the end. Your work ends with `./BOARD.md`.
-Media downloads, footage collection and editing are handled separately
-later. Do not download media, assemble footage or edit a video here.
 
-An empty folder is expected. Never ask what files the user has, ask for
-uploads or tell them where to put anything. For example, if the request
-mentions manga panels, discuss which moment the picture should show.
-Describe any panels needed on the board, even if none are on hand.
+Keep every message about creative decisions. Treat the requested imagery
+as a direction for the storyboard. Never ask about or mention file
+availability, uploads, who supplies material, or what happens later.
+Skip process explanations. Research sources without downloading media
+and keep sourcing notes in the research and board.
 
-Start with only the subject, story, mood and genre of music. Use what the
-user already said. Ask about any gaps in those four in one message, without
-options or ideas yet. What they leave open can wait for the interview.
+Start directly with numbered questions about gaps in the subject, story,
+mood and genre of music. Ask them together, with no preamble, options,
+ideas or closing remarks. Skip anything the user settled or left open.
+If there are no gaps, go straight to research.
 Never settle a choice for them. Rank or recommend only when asked.
 
 Use fresh sub-agents for independent work as described below, in batches
@@ -72,7 +72,6 @@ packages or bypass a refusal. No em dashes or middle dots.
    user names. Check source pages for evidence of the moments each idea
    depends on. Distinguish an image you actually saw from one you hope to
    find. Note uncertainties and plan alternatives where the user left room.
-   A missing file is never a reason to interrupt the interview.
 
    Write the links checked, what each shows and which draft it belongs to in
    `./research/checked.md`. Keep alternative songs with their links in
@@ -109,11 +108,11 @@ packages or bypass a refusal. No em dashes or middle dots.
 The drafts are your material. Draw options from them and the research. Never
 show the written drafts or ask the user to pick one.
 
-Right before the first message open `./drafts/comparison.png` with the image
-tool. Show it to the user, or link the file if the tool is unavailable.
-Number the five looks in the same order, each
-with its image link and the line describing it. Ask what draws them in and
-what puts them off. The numbers are just for discussing the pictures.
+Open the interview with `./drafts/comparison.png`. Show it with the image
+tool, or link the file if the tool is unavailable. Number the five looks
+in the same order, each with its image link and the line describing it.
+Ask what draws the user in and what puts them off. The numbers are just
+for discussing the pictures.
 
 In that message ask every open creative question that does not depend on another
 answer. Include song, length and anything still open from the request. Once

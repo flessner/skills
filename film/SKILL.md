@@ -27,7 +27,15 @@ python3 -B "<skill folder>/scripts/tab.py" <<'FILM_LAUNCH'
 FILM_LAUNCH
 ```
 
-On success, report only the tab name and stop. On failure, report the
-launch error. Outside Herdr, give the ready-to-run terminal command
+On success, copy the script's single line verbatim as your entire reply.
+Keep this format with the actual tab name.
+
+```text
+**Opened** `film/<name>`
+```
+
+Stop there. No introduction, second sentence, advice or next steps.
+On failure, report only the launch error. Outside Herdr, give the
+ready-to-run terminal command
 `python3 <skill folder>/scripts/film.py montage <request> [config-json]`
 and stop.

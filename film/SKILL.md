@@ -6,8 +6,7 @@ description: Load when the user says "film".
 Each montage starts with an interactive storyboard drafting session in
 a new foreground Herdr tab. Leave the current tab open.
 
-The user is expected to provide media itself as part of the interactive
-drafting session.
+The user is expected to provide media itself after the session has started.
 
 Run the command below outside the current sandbox, once per montage
 in the order requested. Several subjects in one montage share one tab. Ask

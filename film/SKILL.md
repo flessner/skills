@@ -1,68 +1,42 @@
 ---
 name: film
-description: Load when the user asks to make a video with "film".
+description: Launch an interactive session to draft a project with the user when they invoke "film".
 ---
 
-Start one film in a new foreground tab. Leave the original tab open. The
-film runs independently. Report where it opened and leave the creative
-work and questions there.
+Your only job is to start `scripts/film.py` in a new foreground Herdr tab.
+Leave the current tab open. Never run the session here. Do not read other
+files, inspect folders, ask for materials, or answer the creative request.
 
-## Launch
+Use the command below directly, outside the current sandbox. Choose one
+short word from the subject for the tab, such as `oguri`. Pass the user's
+request in their own words, including any choices already made. Keep
+execution settings separate. Use the requested format, currently `montage`.
+Ask only if the request itself is missing.
 
-Take the format and the request from the conversation. Use a format from
-`drafts/`, currently `montage`. Ask only if the format or request is unclear.
-Pass the user's creative request in their words, including decisions already
-made, with local files named by absolute path. Keep execution preferences
-out of the request.
-
-Run this outside the current sandbox so Herdr can open the tab. Each film
-session has its own sandbox. Fill in the absolute script path, format and
-request as JSON strings. The optional fourth value in the input array is
-the settings object. Keep the quoted delimiter on its own line and choose
-one that does not occur in the input.
+Fill in the array as JSON. If the user specifies execution settings, append
+one JSON object with the requested `harness`, `model` or `effort` overrides.
+For a named model include its harness (`claude` or `codex`). Otherwise
+leave the defaults to the script.
 
 ```bash
 python3 -c '
-import json, os, subprocess, sys
-script, kind, request, *settings = json.load(sys.stdin)
+import json, os, random, string, subprocess, sys
+word, script, kind, request, *settings = json.load(sys.stdin)
+word = "".join(c for c in word.lower() if c.isalnum())[:12] or "draft"
+suffix = "".join(random.choice(pool) for pool in (string.ascii_lowercase, string.digits) * 2)
+name = f"film/{word}-{suffix}"
 terminal = json.loads(subprocess.check_output(["hc", "get", os.environ["HC_TERMINAL_ID"], "--json"]))
 argv = ["python3", script, kind, request] + [json.dumps(s) for s in settings]
-tab = dict(space=terminal["labels"]["herdr.space"], name="Film", focus=True,
+tab = dict(space=terminal["labels"]["herdr.space"], name=name, focus=True,
            folder=os.getcwd(), argv=argv)
 subprocess.run(["herdr-app", "do", "tab.new", json.dumps(tab)], check=True)
+print(name)
 ' <<'FILM_LAUNCH'
-["<skill folder>/scripts/film.py", "montage", "<request>"]
+["<word>", "<skill folder>/scripts/film.py", "montage", "<request>"]
 FILM_LAUNCH
 ```
 
-Outside Herdr give the user the ready-to-run command for an interactive
-terminal. The launcher needs Python 3.11 or newer, ffprobe and the selected
-CLIs. It creates a new `.film/<name>/` in the working directory.
-
-## Settings
-
-```text
-python3 <skill folder>/scripts/film.py <format> <request> [config-json]
-```
-
-Omit settings unless the user asks. Never select by the invoking harness.
-Defaults are in `scripts/film.py`. The optional last argument is one JSON
-object. Set `harness`, `model` or `effort` for the whole film or override
-any of them inside `draft`, `download` or `build`.
-
-```json
-{
-  "harness": "claude",
-  "model": "claude-fable-5-2",
-  "effort": "max",
-  "download": {"harness": "codex", "effort": "medium"},
-  "build": {"model": "claude-opus-5-6"}
-}
-```
-
-When the user names a model, supply its harness too. Use `claude` for Claude
-Code and `codex` for Codex. Ask if the choice is ambiguous. Changing
-harness selects its default model unless a model is specified there.
-Repeating the same harness preserves the model.
-Effort is inherited independently. The harness must support the requested
-model and effort.
+On success, report only the tab name and stop. On failure, report the
+launch error. Outside Herdr, give the ready-to-run terminal command
+`python3 <skill folder>/scripts/film.py montage <request> [config-json]`
+and stop.

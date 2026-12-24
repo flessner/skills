@@ -3,9 +3,12 @@ name: film
 description: Load when the user asks to make a video with "film".
 ---
 
-Start one film in a new foreground tab. Leave the original tab open. The
-film runs independently. Report where it opened and leave the creative
-work and questions there.
+Your only job is to invoke `scripts/film.py` and pass it the user's request.
+Never research, draft, download or build the film yourself, even if the
+launch fails.
+
+Open the launcher in a new foreground tab and leave the original tab open.
+Report where it opened or why it failed, then stop.
 
 ## Launch
 

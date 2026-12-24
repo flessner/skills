@@ -8,8 +8,8 @@ npx skills add flessner/skills -g
 
 - `artifact`: write and edit HTML artifacts, shown by a local viewer.
 - `council`: get a council of other models to review or advise.
-- `filmset`: make videos, one or several at once: research and drafts, an
-  interview to settle them, then the finished video.
+- `film` makes one video in three interactive sessions. Develop the storyboard
+  together, collect the material, then build and revise the film.
 - `handoff`: compile the conversation into a handoff for a fresh agent.
 - `herdr`: create, list and close worktrees, workspaces, tabs and panes in Herdr,
   and give work to an agent in a new one.

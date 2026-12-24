@@ -11,12 +11,12 @@ npx skills add flessner/skills -g
 - `filmset`: make videos, one or several at once: research and drafts, an
   interview to settle them, then the finished video.
 - `handoff`: compile the conversation into a handoff for a fresh agent.
+- `herdr`: create, list and close worktrees, workspaces, tabs and panes in Herdr,
+  and give work to an agent in a new one.
 - `implement`: build settled work, prove it works and commit it, ready for
   review.
 - `sketch`: settle with the user what to build and exactly how, in dense rounds
   of questions, and sketch it to build from.
-- `worktree`: start, list, close and remove git worktrees in herdr, and give
-  work to an agent in a new one.
 
 ## License
 

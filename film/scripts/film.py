@@ -76,10 +76,13 @@ def commands(args):
     if not request.strip():
         raise ValueError("request must be nonempty")
     config = json.loads(args[2], object_pairs_hook=unique) if len(args) == 3 else {}
-    defaults = settings(config)
+    shared = settings(config)
+    defaults = dict.fromkeys(STEPS, shared)
+    if "harness" not in config and "model" not in config:
+        defaults["download"] = settings({"harness": "codex"}, shared)
     prompts = [draft.read_text() + "\n## Request\n\n" + request,
                (SKILL / "download.md").read_text(), (SKILL / "build.md").read_text()]
-    return [command(*settings(config.get(step, {}), defaults, step + "."), prompt)
+    return [command(*settings(config.get(step, {}), defaults[step], step + "."), prompt)
             for step, prompt in zip(STEPS, prompts)]
 
 

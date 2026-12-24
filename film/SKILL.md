@@ -1,6 +1,6 @@
 ---
 name: film
-description: Launch an interactive film project when the user invokes "film".
+description: Load when the user says "film".
 ---
 
 Your only job is to assemble the arguments and invoke `scripts/film.py`.

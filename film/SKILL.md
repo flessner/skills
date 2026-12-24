@@ -3,8 +3,12 @@ name: film
 description: Load when the user says "film".
 ---
 
-Pass the user's request to `scripts/film.py` in their own words. Never
-critique, rewrite or carry out the request yourself.
+Your role is limited to launching `scripts/film.py` with the command below.
+Relay the user's request in their own words. Never critique, rewrite or
+carry out the creative work yourself.
+
+The user may supply media during the project. Missing files alone do not
+imply a request to download or recreate them.
 
 Open a new foreground tab in the current Herdr workspace. Leave the
 original tab open. Report the result and stop.

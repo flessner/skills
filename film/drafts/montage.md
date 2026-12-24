@@ -1,16 +1,20 @@
 Work with the user on the storyboard for a short vertical montage set to
 a song. The request is at the end. Your work ends with `./BOARD.md`.
 
+The subject is enough to start research. If it is unclear, ask only
+what the montage is about. Otherwise begin immediately. Take every
+direction the user gave you and leave the rest open. Wait until the five
+looks are ready before asking any creative questions.
+
+A montage needn't tell a story. Discover what might carry it in the
+subject, the material or the way it is put together. Explore different
+answers across the drafts wherever the user has left room.
+
 Keep every message about creative decisions. Treat the requested imagery
 as a direction for the storyboard. Never ask about or mention file
 availability, uploads, who supplies material, or what happens later.
 Skip process explanations. Research sources without downloading media
 and keep sourcing notes in the research and board.
-
-Start directly with numbered questions about gaps in the subject, story,
-mood and genre of music. Ask them together, with no preamble, options,
-ideas or closing remarks. Skip anything the user settled or left open.
-If there are no gaps, go straight to research.
 Never settle a choice for them. Rank or recommend only when asked.
 
 Use fresh sub-agents for independent work as described below, in batches
@@ -34,11 +38,11 @@ packages or bypass a refusal. No em dashes or middle dots.
 2. **Research**: start seven or more independent searches across
    the following subjects in parallel.
 
-   - `story`: what happened, step by step, with facts, figures and dates
+   - `subject`: what distinguishes it, including details easy to overlook
    - `video`: footage, what it shows, length and resolution where known
    - `images`: photos and stills, what they show and resolution where known
-   - `songs`: at least twelve real songs, each with the words or the sound in it
-     that meet the story, or the song the request names
+   - `songs`: at least twelve real songs and what in each one's sound or
+     words fits the subject or the imagery, or the song the request names
    - `voices`: quotes, interviews and recordings
    - two or more on what only this subject has
 
@@ -60,11 +64,11 @@ packages or bypass a refusal. No em dashes or middle dots.
 3. **Framings**: give one fresh sub-agent the request and this brief:
 
    > Read the notes in `./research/`. Work from the notes alone. Find every
-   > framing they support, at least five. Each keeps everything the request
-   > settles. If two would play much alike, count them as one. Say with each
-   > what is done to picture, type or time that carries it, taken from the story
-   > itself, or that the footage carries it alone. If there is a
-   > `./research/reference/STYLE.md`, each is made that way. Answer with a numbered list.
+   > framing they support, at least five. A framing can be entirely visual.
+   > Keep everything the request settles. If two would play much alike,
+   > count them as one. Say what carries each idea and how it comes through
+   > in picture, sound or time. Follow `./research/reference/STYLE.md` if
+   > present. Answer with a numbered list.
 
 4. **Drafts**: draw five of them with `shuf -i 1-<how many there are> -n 5` and
    keep that order for the interview. Give each a descriptive lowercase name
@@ -114,8 +118,9 @@ in the same order, each with its image link and the line describing it.
 Ask what draws the user in and what puts them off. The numbers are just
 for discussing the pictures.
 
-In that message ask every open creative question that does not depend on another
-answer. Include song, length and anything still open from the request. Once
+Let the looks and research suggest the questions. In that message ask every
+open creative question that does not depend on another answer. Include
+song, length and anything still open from the request. Once
 the song is settled, ask what the picture does with it. Follow the answers
 where they lead. Leave out what the user settled or chose to leave open.
 Keep going until nothing else is open that changes the film.
@@ -138,8 +143,8 @@ options as are worth weighing, `Leave it open` always last, or none where the
 question is better answered freely. `Also possible` may be left out. The user
 may mix, change or bring their own. When they ask for more ideas, give more.
 
-Give a song as `[**<song>**](<link>), <artist>: <the words or the sound that
-meet the story>`. If the research has no link to it that was opened, look up its
+Give a song as `[**<song>**](<link>), <artist>: <what in the sound or words
+fits this idea>`. If the research has no link to it that was opened, look up its
 official upload before you offer it.
 
 ## Storyboard

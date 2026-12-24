@@ -3,10 +3,16 @@ folder. Keep the editable HyperFrames project in `./build/` and temporary
 files in `./.work/`. Never install system packages. No em dashes or middle
 dots, on screen either.
 
-Read the board and `./MEDIA.md`. Use the material in `./media/`. The format,
-Decided and the user's revisions are fixed. Everything else is yours to
-decide in the spirit of the board. If a necessary file is missing, raise
-it with the user. Watch any style reference named on the board and read
+Read the board and `./MEDIA.md`. Check `./.work/downloads.log` for local
+paths and failed links. Use the files in `./media/` and any local sources
+on the board. For protected music use only files the user provided or
+authorised in their library. The format, Decided and the user's revisions
+are fixed. Everything else is yours to decide in the spirit of the board.
+Check coverage against the board. Use available alternatives where it
+leaves room and ask the user for missing essentials before cutting. Leave
+downloads to the script.
+
+Watch any style reference named on the board and read
 its style notes. Follow the way it is made, as closely as the material
 allows. None of its pictures, words or music go into the film.
 
@@ -34,7 +40,7 @@ allows. None of its pictures, words or music go into the film.
    enough, and clear of the edges and of what a player or an app puts over the
    film. Text that is part of the scene may stand anywhere.
 
-   See the looks that are named under Decided. They are a rough guide, and what
+   See the draft frames named under Decided. They are a rough guide, and what
    the board says about them wins.
 
 4. **Review** with one fresh sub-agent. If unavailable, review it yourself

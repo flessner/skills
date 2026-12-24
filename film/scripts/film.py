@@ -1,4 +1,4 @@
-"""Run three fresh interactive sessions in one film directory."""
+"""Draft the film, fetch the selected media and open the edit."""
 
 import errno
 import json
@@ -20,7 +20,7 @@ DEFAULT_EFFORT = "high"
 DEFAULT_MODELS = {"claude": "claude-opus-5-6", "codex": "gpt-6.3-astra"}
 
 SKILL = Path(__file__).resolve().parents[1]
-STEPS = ("draft", "download", "build")
+STEPS = ("draft", "build")
 
 
 def unique(pairs):
@@ -77,12 +77,9 @@ def commands(args):
         raise ValueError("request must be nonempty")
     config = json.loads(args[2], object_pairs_hook=unique) if len(args) == 3 else {}
     shared = settings(config)
-    defaults = dict.fromkeys(STEPS, shared)
-    if "harness" not in config and "model" not in config:
-        defaults["download"] = settings({"harness": "codex"}, shared)
-    prompts = [draft.read_text() + "\n## Request\n\n" + request,
-               (SKILL / "download.md").read_text(), (SKILL / "build.md").read_text()]
-    return [command(*settings(config.get(step, {}), defaults[step], step + "."), prompt)
+    prompts = ["# Request\n\n" + request + "\n\n" + draft.read_text(),
+               (SKILL / "build.md").read_text()]
+    return [command(*settings(config.get(step, {}), shared, step + "."), prompt)
             for step, prompt in zip(STEPS, prompts)]
 
 
@@ -114,34 +111,8 @@ def written(path):
 
 
 def drafted():
-    return written(Path("BOARD.md")) and any(map(written, Path("drafts").glob("*.md")))
-
-
-def frames(path):
-    # Sample actual pictures, excluding embedded covers.
-    if not path.is_file() or path.suffix in (".part", ".tmp"):
-        return 0
-    try:
-        probe = subprocess.run(
-            ["ffprobe", "-v", "error", "-protocol_whitelist", "file",
-             "-select_streams", "V:0", "-read_intervals", "%+#64",
-             "-show_entries", "frame=media_type", "-of", "csv=p=0", str(path)],
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
-    except subprocess.TimeoutExpired:
-        return 0
-    return probe.stdout.count(b"video") if probe.returncode == 0 else 0
-
-
-def downloaded():
-    if not written(Path("MEDIA.md")):
-        return False
-    # A clip or a collection of stills qualifies. A lone thumbnail doesn't.
-    count = 0
-    for path in Path("media").rglob("*"):
-        count += frames(path)
-        if count >= 2:
-            return True
-    return False
+    return (written(Path("BOARD.md")) and written(Path("MEDIA.md"))
+            and any(map(written, Path("drafts").glob("*.md"))))
 
 
 # OSC 7501 program status. Answer the capability query ourselves, including
@@ -288,8 +259,8 @@ def main(args):
     here = args[:1] == ["--here"]
     if here:
         args = args[1:]
-    draft, download, build = commands(args)
-    for program in {draft[0], download[0], build[0], "ffprobe"}:
+    draft, build = commands(args)
+    for program in {draft[0], build[0], "ffprobe"}:
         if not shutil.which(program):
             raise ValueError(f"{program} is required")
     if not (os.isatty(0) and os.isatty(1)):
@@ -307,7 +278,9 @@ def main(args):
         HYPERFRAMES_SKIP_SKILLS="1",
     )
     session("draft", draft, drafted)
-    session("download", download, downloaded)
+    result = subprocess.run([sys.executable, SKILL / "scripts/download.py"])
+    if result.returncode:
+        raise SystemExit(f"film: download stopped in {folder}")
     os.execvp(build[0], build)
 
 

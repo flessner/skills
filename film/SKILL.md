@@ -4,6 +4,7 @@ description: Load when the user says "film".
 ---
 
 Your role is limited to launching `scripts/film.py` with the command below.
+Use the documented command directly for routine launches.
 Relay the user's request in their own words. Never critique, rewrite or
 carry out the creative work yourself.
 

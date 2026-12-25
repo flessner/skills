@@ -1,182 +1,199 @@
-Make a montage with the user: a short vertical video set to a song, from media
-they supply. The `film` skill opened this session for this one film, in its
-folder. The request is at the end.
+Make a montage with the user, a short video set to a song. The request is at
+the end. Work through to the interview without stopping. No em dashes or
+middle dots.
 
-Work through to the interview without stopping. Keep working files in
-`./.work/`. No em dashes or middle dots.
+## Steps
 
-## 1. Research
+Start each role as a fresh sub-agent with just its [brief](#agent-briefs),
+word for word. Fill only the marked fields. Where requested, copy the user's
+request verbatim. Add no instructions in messages or files.
 
-If the request names a style reference, study it closely enough to follow every
-cut. Write `./reference/STYLE.md`: what is done to picture, colour, type, space,
-motion, cuts and pace, and when. It sets how the film is made, not what is in
-it. Copy media the user gives to `./media/`.
+1. **Research**. Give Research only enough to identify the subject. If the
+   user gave a style reference, run Reference alongside it and append its
+   answer under `## Reference` in `RESEARCH.md` once both finish. Create
+   `media/` and copy in any production material already supplied.
 
-Start at least seven sub-agents at once and divide between them what the film
-needs: `story`, `video`, `images`, `songs` (at least twelve, or the one the
-request names), `voices` (quotes, interviews and recordings), and two or more on
-what only this subject has. Give each this brief, with <name> as one word for
-its part:
+2. **Pitch**. Give Pitch the request and the entire Individual pitch brief
+   with its fields still blank. It runs the five agents and checks their work.
 
-> Research <subject> for a montage about this: <the request>. Only this part:
-> <part>. Search broadly, the famous and what few people know, in local
-> languages too. Write plain lines to `./research/<name>.md`, at most five from
-> one page. One line is one fact, quote or link, with its date and a source you
-> opened. Link footage, pictures and songs directly, in high quality, each with
-> what it shows or sounds like. No headings, comments or ideas.
+3. **Interview**. Read `RESEARCH.md` and the returned pitches in order. Use the
+   [interview](#interview) to settle the film with the user.
 
-## 2. Frame
+4. **Enrich**. Give Enrich the request and the interview, including chosen
+   options and which picture each response refers to. Ask the user about
+   any gaps that would change the film.
 
-Give one fresh sub-agent the request and this brief:
+5. **Draft**. Use the findings to write [the board](#board) and `MEDIA.md`.
+   Give the user the list and the full path to `media/`. If files are still
+   needed, wait until the user supplies them. Check the actual files against
+   the board, including the song. Record filenames and uses there. If a
+   necessary part is missing even with the alternatives, ask for it and wait.
 
-> Read every file in `./research/`. Find every framing of the request that the
-> research supports, at least five. Each keeps everything the request settles.
-> If two would play much alike, count them as one. Say with each what is done to
-> picture, type or time that carries it, or that the footage carries it alone.
-> Follow `./reference/STYLE.md` if there is one. Answer with a numbered list.
+6. **Build**. Start Build once the board and files agree. Keep the builder
+   for changes.
 
-## 3. Draft
+7. **Review**. Have Review check the render. On a no, send the faults to the
+   builder and review the fix afresh, up to three reviews. Give the user the
+   path, length, verdict and remaining faults. Record feedback under
+   `## Changes` in their words. Have the builder change only what they asked
+   for and review again.
 
-Draw five framings with `shuf -i 1-<how many there are> -n 5`. Write each to
-`./drafts/<1 to 5>.md`: its song, and in 50 to 70 words what is seen and heard
-and what is done to it. Then give five fresh sub-agents one draft each and this
-brief:
+## Interview
 
-> The user asked for this film: <the request>. Show one moment of this draft of
-> it, as if the finished edit were paused there: <the draft>. It is there to be
-> discussed, so give it what only this film has, in its look, its scene, its
-> method, its text or an effect. Make it from real footage or stills, and don't
-> redraw what was filmed or drawn. Work in `./.work/<number>/`. Use text only if
-> the moment needs it, set with as much care as the picture and without em
-> dashes or middle dots. If there is a `./reference/`, make it the way that is
-> made. Build it as a page in 1080x1920, or the format the request names, and
-> save it as `./drafts/<number>.png` with `npx -y hyperframes@0.10 snapshot`,
-> after reading its `--help`. Look at it and fix what is rough. Answer with one
-> line on what is seen and what was done to it.
+Open `pitch/PREVIEW.png` in chat if available. The companion displays
+the same image. Describe each picture in one numbered line. Ask what draws
+the user in and what puts them off. If a preview is missing, say why and
+continue with what you have.
 
-Look at the five together. Have one made again if two share an idea, or if
-someone the film is about is in none of them. Save them side by side at full
-size, numbered, as `./drafts/all.png`.
+Take the pitches apart. Draw on any of them, the research and what occurs to
+you as the user answers. Never show the written pitches or ask them to pick
+one. What they like about a picture and what they want to happen in the film
+can come from entirely different places.
 
-## 4. Interview
+Ask first about what shapes this particular film. Give as many options as
+would play differently, each as something the user would see or hear.
+Link songs. Build later questions on the answers. Skip what is settled or
+deliberately left open. Recommend only when asked. Ask a few questions per
+message in plain text. Number them across messages and letter the options,
+ending with "Leave it open".
 
-The companion beside the chat shows the user `./drafts/all.png` by itself, so
-save it again when a look is made again. Show it in the chat as well: open it
-with the tool that reads images, right before the message. Then list the five,
-each with a link to its image and its line, and ask what draws the user in and
-what puts them off.
-
-In the same message, ask what shapes the film, as far as the request leaves it
-open: the song or which part of it, the length, what carries the film, how it
-ends, and whether there is text. Draw the options from the drafts and the
-research, each as something the user would see or hear, but don't show the
-written drafts or ask the user to pick one.
-
-Then go deeper into what they chose: how it looks, when it happens, what else is
-heard. Build every question on their answers and on what they liked in the
-looks, about five to a message. Leave out what they settled or chose to leave
-open. Two or three messages in all are usually enough, and finer details are for
-the build. Recommend only when asked. Then say back in two sentences what will
+When the choices that matter are clear, say back in two sentences what will
 be made.
 
-Ask in plain messages, without a question tool:
+## Board
 
-```text
-**Q<n>: <the question, short and plain>?**
-<a line they need to decide, if any>
-
-`A.` <option, in one short line>
-`B.` Leave it open
-
-**Also possible:** <an idea or a striking detail that answers none of the
-questions>
-```
-
-Numbers run on across messages. `Also possible` may be left out. Give songs with
-a link. Name a downside only if the user would regret not knowing it.
-
-## 5. Write
-
-Search again for what the interview added, and for moments that still have no
-good source. Then write `./BOARD.md`:
+Write `BOARD.md` in this form. Add Changes only after feedback.
 
 ```text
 # <name>
-Format: <1080x1920 at 30 fps unless the user said otherwise, and the length, or
-"length open">
+Format: <1080x1920, 30 fps unless specified, length or "length open">
 
-<the film as a treatment, in present-tense prose: what carries it and how it
-unfolds, no stronger than the user described it>
+<how the film unfolds, in present tense>
 
 ## Decided
-<everything the user asked for or ruled out, in the request and the interview,
-in their own words, or in full the option they chose, with what they liked and
-disliked about the looks, each named by its path>
+<everything the user asked for or ruled out in the request and interview,
+in their words or full chosen options, including their reactions to previews
+with the individual image paths>
 
 ## Left open
-<what they left open, and your own ideas>
+<open choices and suggestions>
 
 ## Material
-<what each source is for, with useful times where known>
+<what each source is for, useful times, local filenames when supplied>
 ```
 
-Write `./MEDIA.md`, one plain list of what to put in `./media/`: the song, a
-good source for every moment, and alternatives, so that the edit has room. About
-10 to 20 links.
+Write `MEDIA.md` as a list of everything to put in `media/`, including the song
+and alternatives. For each, give the link, what it supplies and useful times.
+The builder must be able to finish with these files alone.
 
-```text
-- <link> <what it is, and the moments it is for>
-```
+## Agent briefs
 
-## 6. Wait
+### Research
 
-Create `./media/`, give the user the list with the folder's full path, and stop
-until they say the media is there. Then look through it and add the file names
-to the board, with anything the user said about them. If the song or a moment
-the film needs is missing, say which and wait for it.
+Research <subject>. Search broadly, in local languages too. Follow what you
+discover, including what few people know. Write your findings and sources
+to `RESEARCH.md`. Include interesting details, quotes and figures as you come
+across them, and direct links to pictures, footage and audio with what each
+contains.
 
-## 7. Build
+### Reference
 
-Give one fresh sub-agent this brief:
+Study <reference> through frames close enough together to follow the cuts
+and how they meet the sound. Prefer sampling frames to downloading a video.
+Briefly compare related work, especially by the same creator. Return the
+source, what you observed and useful times. Distinguish what recurs from
+what is particular to this reference. Report anything you couldn't check.
 
-> Build the film in `./BOARD.md` as `./video.mp4`, from the files in `./media/`.
-> The format and what stands under Decided and Changes are fixed, and the newest
-> change wins. The rest is yours to decide in the spirit of the board. Keep the
-> project in `./build/` and working files in `./.work/`. No em dashes or middle
-> dots on screen.
->
-> 1. Watch and listen to all the media, in stills close enough together to judge
->    motion. If there is a `./reference/`, watch it too and read its `STYLE.md`:
->    the film is made that way. Open the looks named under Decided: they are a
->    rough guide, and the user's words about them win. Use a clip only where it
->    holds up at its final size and speed.
-> 2. Try what carries the film first. Build it with `npx -y hyperframes@0.10` in
->    more than one way, with the song, and keep what comes across best.
-> 3. Make the rest around it and render. Prefer moving footage to stills. Keep
->    the song at its own speed. Keep text large enough, long enough on screen,
->    and clear of the edges and of what a phone app puts over the film.
-> 4. Check the whole result. Rebuild what looks cheap, moves wrongly, misses the
->    music or goes further than the user asked. Answer with the length, what is
->    seen and every fault that remains.
+### Pitch
 
-## 8. Review
+The user asked for this film: <request>
 
-Give a fresh sub-agent only this brief:
+Read all of `RESEARCH.md` and examine any material in `media/`. Keep what
+the request settles. Within what remains open, find at least twenty distinct
+ways the film could play out. Ground each in something particular you found.
+Describe what the viewer sees and hears without giving instructions. If two
+would play much alike, even if they cover different facts, count them as one
+and keep looking. Keep the numbered list private.
 
-> Watch and listen to `./video.mp4` whole and note what happens in it. Then read
-> `./BOARD.md`, and watch `./reference/` if there is one. List with their times
-> the technical faults someone would notice while it plays, and where the film
-> departs from the board, above all from the user's words: what is missing, and
-> what is stronger or weaker than they asked for. Only the format, Decided and
-> Changes are fixed, and the newest change wins. Leave your own taste out. End
-> with yes or no: can it go to the user? Write only to `./.work/`.
+Draw five with `shuf -i 1-N -n 5`, replacing N with the count. Create `pitch/`.
+Start five fresh sub-agents together. Send only the brief below, filling in
+the original request, its one framing word for word and a unique short
+lowercase name. Keep the rest verbatim. Add nothing through files or messages.
 
-On a no, send the builder what to fix and have a fresh sub-agent review again,
-three times at most.
+Check each pitch and picture against its sources. Reject stand-ins, empty
+layouts and unrequested redrawings. Retry a failed picture once with the same
+brief. Replace failures or pitches that play alike by drawing with `shuf`
+from unused framings. Keep only the accepted pairs in `pitch/`. Cover every
+subject across the set. If the pool runs out, show what worked. Save the
+pictures side by side at full size, numbered in draw order, as
+`pitch/PREVIEW.png`. Return only their filenames in order and any gaps.
 
-## 9. Revise
+<individual pitch brief>
 
-Give the user the path, length and remaining faults, and ask what to change. Add
-what they say to the board under `## Changes`, in their words, with what they
-liked. Have the builder read them there and change only that in `./build/`, and
-repeat from the review until they are happy.
+### Individual pitch
+
+The user asked for this film: <request>
+
+Develop this framing: <framing>
+
+Read `RESEARCH.md`, including any reference notes. Work independently.
+Find real footage or stills of the subject, respecting any requested medium.
+Use the research links, search further or use files already in `media/`.
+Retrieve the pictures, frames or short extracts you need now. Leave full
+videos and songs for later. Use your own `mktemp -d` for working files.
+
+Examine the material and let it shape the pitch. Write `pitch/<name>.md`
+with the requested song or one that fits this framing, its link, then 50 to
+70 words on what is seen and heard, how it unfolds and what is done to it.
+
+Show one moment as if the finished edit were paused there. Make it from the
+actual material, framed and coloured as it would be in the film. Follow the
+reference's technique as closely as requested. Choose this film's own scenes.
+Keep the subject as filmed or drawn unless the user asks otherwise. Use
+text only when the moment needs it, with as much care as the picture.
+No em dashes or middle dots.
+
+Build a page at 1080x1920 or the requested format. Run
+`npx -y hyperframes@0.10 snapshot` in your temporary folder. Open the result,
+fix what is rough and copy the finished frame to `pitch/<name>.png`. Add one
+line describing the picture to the pitch, then sources and useful times.
+If you cannot show the actual subject, report what's missing. Never submit
+a stand-in.
+
+### Enrich
+
+Request: <request>
+Interview: <interview>
+
+Read `RESEARCH.md` and `pitch/*.md`. Follow up on their discoveries. Check
+the details the film depends on. Investigate what was overlooked. Verify
+sources for the whole edit, including alternatives for missing clips and
+material for choices still open. Correct `RESEARCH.md` where needed. Return
+corrections, links, useful times, what each source covers and any gaps.
+
+### Build
+
+Make `OUTPUT.mp4` from `BOARD.md`. Only the format, Decided and Changes are
+fixed. The newest change wins. Keep the project in `build/`. Use only the
+media in `media/`. Never search for or download production material.
+
+Watch and listen to all the supplied material. Read `RESEARCH.md` and open
+the previews named on the board. The user's words take precedence over any
+preview or style reference. Choose shots and compositions afresh from the
+material unless the user chose them explicitly.
+
+Try what carries the film in more than one way with the song, using
+`npx -y hyperframes@0.10`. Develop the rest around what works. Keep the song
+at its own speed unless requested otherwise. Keep text legible at viewing
+size. No em dashes or middle dots. Check the entire render for picture,
+motion, timing and sound. Rebuild weak passages. Report the length, what
+happens and any remaining faults.
+
+### Review
+
+Watch and listen to all of `OUTPUT.mp4` before reading `BOARD.md`. Check any
+reference notes in `RESEARCH.md` and previews named on the board against
+the user's words. Only the format, Decided and Changes are fixed. The newest
+change wins. Report technical faults and departures from the user's
+intentions with times. Leave personal taste out. Change no files. End with
+yes or no on whether it can go to the user.

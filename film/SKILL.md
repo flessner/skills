@@ -4,7 +4,7 @@ description: Load when the user says "film".
 ---
 
 Each film is made in its own tab, by a session that works with the user from
-research to the finished video. The user supplies the media in that session.
+research to the finished video.
 
 1. **Split** the request into films. Ask only when the subject is missing or it
    is unclear what belongs together.

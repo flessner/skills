@@ -1,4 +1,4 @@
-"""Sits beside a film's session and shows its looks, side by side."""
+"""Show the five pitches beside the film session."""
 
 import atexit
 import base64
@@ -6,6 +6,7 @@ import os
 import select
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import termios
@@ -13,7 +14,7 @@ import time
 import tty
 from pathlib import Path
 
-LOOKS = Path("drafts/all.png")
+PREVIEW = Path("pitch/PREVIEW.png")
 TOP = 3  # The row the picture starts on, below the name.
 
 
@@ -46,7 +47,7 @@ def on_screen():
 
 def address():
     """The picture's link: over SFTP when Herdr shows this from another machine."""
-    link = LOOKS.resolve().as_uri()
+    link = PREVIEW.resolve().as_uri()
     for process in Path("/proc").glob("[0-9]*"):
         try:
             if b"herdr-core\0connect" not in (process / "cmdline").read_bytes():
@@ -67,23 +68,30 @@ def shrink(data, width):
 
 
 def draw(title, size, data):
-    """Show the name, and below it the picture at full width, as a link.
+    """Show the name, and below it the picture fitted to the pane, as a link.
 
     Tells if it arrived, which takes seconds from another machine.
     """
-    copy = shrink(data, size.columns * 10)
+    if len(data) < 24:
+        return False
+    width, height = struct.unpack_from(">II", data, 16)
+    if not width or not height:
+        return False
+    # A cell is 1 by 2. A short pane or a single portrait can run out of height.
+    available = max(1, size.lines - TOP + 1)
+    columns = min(size.columns, max(1, available * 2 * width // height))
+    rows = max(1, min(available, round(columns * height / width / 2)))
+    copy = shrink(data, columns * 10)
     if not copy:
         return False
-    width, height = int.from_bytes(data[16:20]), int.from_bytes(data[20:24])
-    rows = round(size.columns * height / width / 2)  # A cell is 1 by 2.
     send("a=d,d=A,q=2")
     print(f"\x1b[2J\x1b[H{title}", end="")
     # The link is on the blank cells that the picture then covers.
     print(f"\x1b]8;;{address()}\x1b\\", end="")
-    for row in range(TOP, min(TOP + rows, size.lines + 1)):
-        print(f"\x1b[{row};1H{' ' * size.columns}", end="")
+    for row in range(TOP, TOP + rows):
+        print(f"\x1b[{row};1H{' ' * columns}", end="")
     print(f"\x1b]8;;\x1b\\\x1b[{TOP};1H", end="", flush=True)
-    send(f"i=1,a=T,f=100,c={size.columns},r={rows},C=1", copy)
+    send(f"i=1,a=T,f=100,c={columns},r={rows},C=1", copy)
     return answered(1, 30)
 
 
@@ -97,7 +105,7 @@ def main():
     while True:
         time.sleep(1)
         try:
-            data = LOOKS.read_bytes()
+            data = PREVIEW.read_bytes()
         except FileNotFoundError:
             continue
         if not data.endswith(b"IEND\xaeB`\x82"):

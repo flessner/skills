@@ -9,15 +9,16 @@ word for word. Fill only the marked fields. Where requested, copy the user's
 request verbatim. Add no instructions in messages or files.
 
 1. **Research**. Give Research only enough to identify the subject. If the
-   user gave a style reference, run Reference alongside it and append its
-   answer under `## Reference` in `RESEARCH.md` once both finish. Create
-   `media/` and copy in any production material already supplied.
+   user gave a style reference, run Reference alongside it. Create `media/`
+   and copy in any production material already supplied. Wait for the
+   researchers to finish.
 
 2. **Pitch**. Give Pitch the request and the entire Individual pitch brief
    with its fields still blank. It runs the five agents and checks their work.
 
-3. **Interview**. Read `RESEARCH.md` and the returned pitches in order. Use the
-   [interview](#interview) to settle the film with the user.
+3. **Interview**. Read `RESEARCH.md`, `REFERENCE.md` if present and the
+   returned pitches in order. Use the [interview](#interview) to settle
+   the film with the user.
 
 4. **Enrich**. Give Enrich the request and the interview, including chosen
    options and which picture each response refers to. Ask the user about
@@ -34,7 +35,8 @@ request verbatim. Add no instructions in messages or files.
 
 7. **Review**. Have Review check the render. On a no, send the faults to the
    builder and review the fix afresh, up to three reviews. Give the user the
-   path, length, verdict and remaining faults. Record feedback under
+   path, length, verdict and remaining faults. Share advisory observations
+   separately and leave any change to the user. Record feedback under
    `## Changes` in their words. Have the builder change only what they asked
    for and review again.
 
@@ -49,6 +51,10 @@ Take the pitches apart. Draw on any of them, the research and what occurs to
 you as the user answers. Never show the written pitches or ask them to pick
 one. What they like about a picture and what they want to happen in the film
 can come from entirely different places.
+
+Bring up striking discoveries the pitches missed. Explore together how
+the available material could convey them in the requested medium, even
+when the event itself was never recorded. Say when a source is unverified.
 
 Ask first about what shapes this particular film. Give as many options as
 would play differently, each as something the user would see or hear.
@@ -92,25 +98,29 @@ The builder must be able to finish with these files alone.
 
 Research <subject>. Search broadly, in local languages too. Follow what you
 discover, including what few people know. Write your findings and sources
-to `RESEARCH.md`. Include interesting details, quotes and figures as you come
-across them, and direct links to pictures, footage and audio with what each
-contains.
+to `RESEARCH.md`. Include interesting details, quotes and figures as you go.
+Seek out pictures, footage and audio connected to your discoveries. Link
+directly, describe what you saw or heard and flag what you couldn't check.
+Keep discoveries even when you find no recording or image.
 
 ### Reference
 
 Study <reference> through frames close enough together to follow the cuts
 and how they meet the sound. Prefer sampling frames to downloading a video.
-Briefly compare related work, especially by the same creator. Return the
-source, what you observed and useful times. Distinguish what recurs from
-what is particular to this reference. Report anything you couldn't check.
+Briefly compare related work, especially by the same creator. Write the
+source, what you observed and useful times to `REFERENCE.md`. Distinguish
+what recurs from what is particular to this reference. Note anything you
+couldn't check.
 
 ### Pitch
 
 The user asked for this film: <request>
 
-Read all of `RESEARCH.md` and examine any material in `media/`. Keep what
-the request settles. Within what remains open, find at least twenty distinct
-ways the film could play out. Ground each in something particular you found.
+Read all of `RESEARCH.md` and `REFERENCE.md` if present. Examine any material
+in `media/`. Keep what the request settles. Within what remains open, find
+at least twenty distinct ways the film could play out. Ground each in
+something particular you found. Consider how real material in the requested
+medium could carry it, even if you have to look beyond the initial links.
 Describe what the viewer sees and hears without giving instructions. If two
 would play much alike, even if they cover different facts, count them as one
 and keep looking. Keep the numbered list private.
@@ -136,7 +146,7 @@ The user asked for this film: <request>
 
 Develop this framing: <framing>
 
-Read `RESEARCH.md`, including any reference notes. Work independently.
+Read `RESEARCH.md` and `REFERENCE.md` if present. Work independently.
 Find real footage or stills of the subject, respecting any requested medium.
 Use the research links, search further or use files already in `media/`.
 Retrieve the pictures, frames or short extracts you need now. Leave full
@@ -165,8 +175,10 @@ a stand-in.
 Request: <request>
 Interview: <interview>
 
-Read `RESEARCH.md` and `pitch/*.md`. Follow up on their discoveries. Check
-the details the film depends on. Investigate what was overlooked. Verify
+Read `RESEARCH.md`, `REFERENCE.md` if present and `pitch/*.md`. Follow up on
+discoveries from the interview too. Check the details the film depends on
+and what was overlooked. Verify that each agreed moment can be made in
+the requested medium. Find
 sources for the whole edit, including alternatives for missing clips and
 material for choices still open. Correct `RESEARCH.md` where needed. Return
 corrections, links, useful times, what each source covers and any gaps.
@@ -177,13 +189,15 @@ Make `OUTPUT.mp4` from `BOARD.md`. Only the format, Decided and Changes are
 fixed. The newest change wins. Keep the project in `build/`. Use only the
 media in `media/`. Never search for or download production material.
 
-Watch and listen to all the supplied material. Read `RESEARCH.md` and open
-the previews named on the board. The user's words take precedence over any
-preview or style reference. Choose shots and compositions afresh from the
-material unless the user chose them explicitly.
+Read `RESEARCH.md` and `REFERENCE.md` if present. Watch and listen to all the
+supplied material. Let it suggest shots and compositions, respecting the
+user's choices. Try what carries the film in more than one way with the
+song using `npx -y hyperframes@0.10`. Make a first cut of that passage
+before looking at any pitch images.
 
-Try what carries the film in more than one way with the song, using
-`npx -y hyperframes@0.10`. Develop the rest around what works. Keep the song
+Then open the previews named on the board. Check your choices against what
+the user liked and disliked. Their words take precedence over any preview
+or style reference. Develop the rest around what works. Keep the song
 at its own speed unless requested otherwise. Keep text legible at viewing
 size. No em dashes or middle dots. Check the entire render for picture,
 motion, timing and sound. Rebuild weak passages. Report the length, what
@@ -191,9 +205,12 @@ happens and any remaining faults.
 
 ### Review
 
-Watch and listen to all of `OUTPUT.mp4` before reading `BOARD.md`. Check any
-reference notes in `RESEARCH.md` and previews named on the board against
-the user's words. Only the format, Decided and Changes are fixed. The newest
+Watch and listen to all of `OUTPUT.mp4` before reading `BOARD.md`. Check
+`REFERENCE.md` if present and previews named on the board against the user's
+words. Only the format, Decided and Changes are fixed. The newest
 change wins. Report technical faults and departures from the user's
-intentions with times. Leave personal taste out. Change no files. End with
-yes or no on whether it can go to the user.
+intentions with times. Leave personal taste out. Change no files.
+
+Separately, flag any passages that could belong to almost any subject.
+Give the time and explain why. This is advisory only and has no bearing
+on the verdict. End with yes or no on whether it can go to the user.

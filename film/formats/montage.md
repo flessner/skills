@@ -6,6 +6,9 @@ Pitch makes still images for private discussion from real sources it finds.
 An empty `media/` is expected. Only Build needs production files from the
 user. Ask for those after writing `MEDIA.md`.
 
+Keep early updates to a sentence about the subject or what you're finding.
+Mention a limitation when it affects the work and say what it changes.
+
 ## Steps
 
 Start each role as a fresh sub-agent. Copy its [brief](#agent-briefs) from
@@ -109,6 +112,7 @@ discover, including what few people know. Write your findings and sources
 to `RESEARCH.md`. Include interesting details, quotes and figures as you go.
 Seek out pictures, footage and audio connected to your discoveries. Link
 directly, describe what you saw or heard and flag what you couldn't check.
+Where possible, link full-size stills and give exact times for footage.
 Check sources through stills, captions or samples. Leave full videos and
 songs at their sources. Keep discoveries even when you find no recording
 or image.
@@ -141,10 +145,13 @@ the original request, its one framing word for word and a unique short
 lowercase name. Check each against the original before sending. Keep the
 rest verbatim. Add nothing through files or messages.
 
-Check each pitch and picture against its sources. Reject stand-ins, empty
-layouts and unrequested redrawings. Retry a rejected picture or technical
-failure once with the identical brief. Keep a good written pitch even if
-its picture is unavailable.
+Open the pictures together. What visual choice could the user respond to
+in each one without reading the pitch? Check it against the pitch, sources
+and any requested reference.
+If several rely on the same layout, check what earns it in each film.
+Reject generic treatments, stand-ins, empty layouts and unrequested
+redrawings. Retry a rejected picture or technical failure once with the
+identical brief. Keep a good written pitch even if its picture is unavailable.
 Replace weak or similar pitches by drawing with `shuf` from unused framings.
 Cover every subject across the set. If the pool runs out, show what worked.
 Save the available pictures side by side at full size, numbered in draw order,
@@ -160,10 +167,12 @@ The user asked for this film: <request>
 Develop this framing: <framing>
 
 Read `RESEARCH.md` and `REFERENCE.md` if present. Work independently.
-Make one still for private discussion of the look. Find real footage or
-stills of the subject in the requested medium. Start with the research links
-and search further if needed. Files in `media/` are optional. Work from the
-actual images in your own `mktemp -d`. Leave full videos and songs at source.
+Make one still for private discussion of the look. Find and open real
+frames or stills of the subject in the requested medium. Start with the
+research links and search further if needed. If footage is unavailable,
+look for published scene stills. Files in `media/` are optional.
+Choose a source with enough detail and room for the intended composition.
+Work in your own `mktemp -d`. Leave full videos and songs at source.
 
 Examine the material and let it shape the pitch. Always write `pitch/<name>.md`
 with the requested song or one that fits this framing, its link, then 50 to
@@ -173,17 +182,19 @@ source or moment faithful to the framing. If you still cannot show the
 actual subject, record what's missing and return the written pitch alone.
 Never submit a stand-in.
 
-Show one moment as if the finished edit were paused there. Make it from the
-actual material, framed and coloured as it would be in the film. Follow the
-reference's technique as closely as requested. Choose this film's own scenes.
-Keep the subject as filmed or drawn unless the user asks otherwise. Use
-text only when the moment needs it, with as much care as the picture.
-No em dashes or middle dots.
+Show the moment that best reveals this film's visual choices, as if the
+finished edit were paused there. Give the source image room to carry the
+frame. Compose and colour the actual material as you would in the cut.
+Follow the reference's technique as closely as requested, using this film's
+own scenes. Keep the subject as filmed or drawn unless the user asks
+otherwise. Use text only when the moment needs it, with as much care as
+the picture. No em dashes or middle dots.
 
 Build a page at 1080x1920 or the requested format. Run
-`npx -y hyperframes@0.10 snapshot` in your temporary folder. Open the result,
-fix what is rough and copy the finished frame to `pitch/<name>.png`. Add one
-line describing the picture to the pitch.
+`npx -y hyperframes@0.10 snapshot` in your temporary folder. Open the result
+beside the source. Refine it until the proposed look is visible in the
+picture itself. Copy it to `pitch/<name>.png`. Add one line to the pitch
+describing the visual choice and what it does for this moment.
 
 ### Enrich
 

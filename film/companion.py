@@ -31,7 +31,7 @@ def send(keys, data=b""):
 def answered(picture, seconds):
     """Wait for the terminal's word on a picture. Only a shown pane gets one."""
     reply = b""
-    while b"i=%d;" % picture not in reply:
+    while b"i=%d;OK" % picture not in reply:
         if not select.select([sys.stdin], [], [], seconds)[0]:
             return False
         reply += os.read(sys.stdin.fileno(), 4096)
@@ -58,21 +58,23 @@ def address():
     return link
 
 
-def shrink(width):
+def shrink(data, width):
     """A copy for the pane. Megabytes get lost on the way from another machine."""
-    size = f"scale='min(iw,{width})':-1"
-    command = ["ffmpeg", "-v", "error", "-i", LOOKS, "-vf", size]
-    command += ["-pix_fmt", "rgb24", "-c:v", "png", "-f", "image2pipe", "-"]
-    return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True).stdout
+    command = ["ffmpeg", "-v", "error", "-f", "png_pipe", "-i", "-"]
+    command += ["-vf", f"scale='min(iw,{width})':-1", "-pix_fmt", "rgb24"]
+    command += ["-c:v", "png", "-f", "image2pipe", "-"]
+    return subprocess.run(command, input=data, capture_output=True).stdout
 
 
-def draw(title, size):
+def draw(title, size, data):
     """Show the name, and below it the picture at full width, as a link.
 
     Tells if it arrived, which takes seconds from another machine.
     """
-    head = LOOKS.read_bytes()[:24]
-    width, height = int.from_bytes(head[16:20]), int.from_bytes(head[20:])
+    copy = shrink(data, size.columns * 10)
+    if not copy:
+        return False
+    width, height = int.from_bytes(data[16:20]), int.from_bytes(data[20:24])
     rows = round(size.columns * height / width / 2)  # A cell is 1 by 2.
     send("a=d,d=A,q=2")
     print(f"\x1b[2J\x1b[H{title}", end="")
@@ -81,7 +83,7 @@ def draw(title, size):
     for row in range(TOP, min(TOP + rows, size.lines + 1)):
         print(f"\x1b[{row};1H{' ' * size.columns}", end="")
     print(f"\x1b]8;;\x1b\\\x1b[{TOP};1H", end="", flush=True)
-    send(f"i=1,a=T,f=100,c={size.columns},r={rows},C=1", shrink(size.columns * 10))
+    send(f"i=1,a=T,f=100,c={size.columns},r={rows},C=1", copy)
     return answered(1, 30)
 
 
@@ -94,14 +96,17 @@ def main():
     seen = drawn = None
     while True:
         time.sleep(1)
-        data = LOOKS.read_bytes() if LOOKS.exists() else b""
+        try:
+            data = LOOKS.read_bytes()
+        except FileNotFoundError:
+            continue
         if not data.endswith(b"IEND\xaeB`\x82"):
             continue  # Not there yet, or still being written.
         before, seen = seen, (os.get_terminal_size(), data)
         if not on_screen():
             drawn = None
         elif seen != drawn and seen == before:  # The pane has its final size.
-            drawn = seen if draw(sys.argv[1], seen[0]) else None
+            drawn = seen if draw(sys.argv[1], *seen) else None
 
 
 main()

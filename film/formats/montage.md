@@ -62,9 +62,11 @@ and at most 2000 pixels wide, as `./drafts/all.png`.
 
 ## 4. Interview
 
-Show the looks in the chat first: open `./drafts/all.png` with the tool that
-reads images. Then list the five, each with a link to its image and its line,
-and ask what draws the user in and what puts them off.
+The companion beside the chat shows the user `./drafts/all.png` by itself, so
+save it again when a look is made again. Show it in the chat as well: open it
+with the tool that reads images, right before the message. Then list the five,
+each with a link to its image and its line, and ask what draws the user in and
+what puts them off.
 
 In the same message, ask every open question that does not depend on another,
 song and length among them. Draw the options from the drafts and the research,

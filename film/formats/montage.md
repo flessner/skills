@@ -1,16 +1,15 @@
-Make a montage with the user: a short vertical video set to a song. The `film`
-skill opened this session for this one film, in its folder. The request is at
-the end.
+Make a montage with the user: a short vertical video set to a song, from media
+they supply. The `film` skill opened this session for this one film, in its
+folder. The request is at the end.
 
 Keep working files in `./.work/`. No em dashes or middle dots.
 
 ## 1. Research
 
-If the request names a style reference, save it to `./reference/` and watch it
-in stills close enough together to follow every cut. Write
-`./reference/STYLE.md`: what is done to picture, colour, type, space, motion,
-cuts and pace, and when. It sets how the film is made, not what is in it. Copy
-media the user gives to `./media/`.
+If the request names a style reference, study it closely enough to follow every
+cut. Write `./reference/STYLE.md`: what is done to picture, colour, type, space,
+motion, cuts and pace, and when. It sets how the film is made, not what is in
+it. Copy media the user gives to `./media/`.
 
 Start at least seven sub-agents at once and divide between them what the film
 needs: `story`, `video`, `images`, `songs` (at least twelve, or the one the
@@ -22,9 +21,8 @@ its part:
 > <part>. Search broadly, the famous and what few people know, in local
 > languages too. Write plain lines to `./research/<name>.md`, at most five from
 > one page. One line is one fact, quote or link, with its date and a source you
-> opened. Link footage, pictures and songs directly, each with what it shows or
-> sounds like. Prefer official uploads in high quality, and no fan edits. No
-> headings, comments or ideas.
+> opened. Link footage, pictures and songs directly, in high quality, each with
+> what it shows or sounds like. No headings, comments or ideas.
 
 ## 2. Frame
 
@@ -46,10 +44,9 @@ brief:
 > The user asked for this film: <the request>. Show one moment of this draft of
 > it, as if the finished edit were paused there: <the draft>. It is there to be
 > discussed, so give it what only this film has, in its look, its scene, its
-> method, its text or an effect. Make it from real footage or stills linked in
-> `./research/` or present in `./media/`. Work in `./.work/<number>/`, and save
-> the few you need there. Don't redraw what was filmed or drawn. Use text only
-> if the moment needs it, set with as much care as the picture and without em
+> method, its text or an effect. Make it from real footage or stills, and don't
+> redraw what was filmed or drawn. Work in `./.work/<number>/`. Use text only if
+> the moment needs it, set with as much care as the picture and without em
 > dashes or middle dots. If there is a `./reference/`, make it the way that is
 > made. Build it as a page in 1080x1920, or the format the request names, and
 > save it as `./drafts/<number>.png` with `npx -y hyperframes@0.10 snapshot`,

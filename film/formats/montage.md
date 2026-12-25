@@ -1,30 +1,22 @@
-Make a montage with the user, a short video set to a song. The request is at
-the end. Work through to the interview without stopping. No em dashes or
-middle dots.
+Read the montage request at the end. Open with one sentence on what
+you're researching. Bring five visual pitches to the interview.
 
-Pitch makes still images for private discussion from real sources it finds.
-An empty `media/` is expected. Only Build needs production files from the
-user. Ask for those after writing `MEDIA.md`.
-
-Keep early updates to a sentence about the subject or what you're finding.
-Mention a limitation when it affects the work and say what it changes.
+No em dashes or middle dots.
 
 ## Steps
 
-Start each role as a fresh sub-agent. Copy its [brief](#agent-briefs) from
-below, excluding the heading. Fill only the marked fields. Where requested,
-copy the user's request verbatim. Check the text before sending. Never
-rewrite a brief or add instructions through fields, messages or files.
+Start each role as a fresh sub-agent with its exact [brief](#agent-briefs),
+excluding the heading. Fill only the marked fields. Copy the request
+verbatim wherever it appears. Check before sending. Add no instructions
+through fields, messages or files.
 
 1. **Research**. Give Research only enough to identify the subject. If the
-   user gave a style reference, run Reference alongside it. Create `media/`
-   and copy in any production material already supplied. Wait for the
-   researchers to finish.
+   user gave a style reference, run Reference alongside it. Copy any files
+   already supplied into `media/`. When research finishes, go straight to Pitch.
 
 2. **Pitch**. Give Pitch the request and the entire Individual pitch brief
-   with its fields still blank. Let it run the five agents and check their
-   work. If a source or picture is unavailable, continue with the rest of
-   Pitch and the interview.
+   with its fields still blank. Pitch runs the five agents and checks their
+   work. Take the results straight into the interview.
 
 3. **Interview**. Read `RESEARCH.md`, `REFERENCE.md` if present and the
    returned pitches in order. Use the [interview](#interview) to settle
@@ -33,12 +25,12 @@ rewrite a brief or add instructions through fields, messages or files.
 4. **Enrich**. Give Enrich the request and the interview, including chosen
    options and which picture each response refers to.
 
-5. **Draft**. Always write [the board](#board) and `MEDIA.md`, even if no
-   preview was possible or sources are missing. Give the user the list and
-   the full path to `media/`. Ask about any gaps that would change the film.
-   If files are still needed, wait for them. Check the actual files against
-   the board, including the song. Record filenames and uses there. If a
-   necessary part is missing even with the alternatives, ask for it and wait.
+5. **Draft**. Always write [the board](#board) and `MEDIA.md`. Include any
+   gaps and ask about those that would change the film. Create `media/` if
+   needed. Give the user the list and full folder path for supplying the
+   footage and song. Check their files against the board and alternatives.
+   Ask for anything still needed and wait for it. Record filenames and
+   uses on the board.
 
 6. **Build**. Start Build once the board and files agree. Keep the builder
    for changes.
@@ -130,9 +122,9 @@ couldn't check.
 
 The user asked for this film: <request>
 
-Read all of `RESEARCH.md` and `REFERENCE.md` if present. Examine any material
-in `media/`. Keep what the request settles. Within what remains open, find
-at least twenty distinct ways the film could play out. Ground each in
+Read all of `RESEARCH.md` and `REFERENCE.md` if present. Examine any supplied
+material in `media/`. Keep what the request settles. Within what remains
+open, find at least twenty distinct ways the film could play out. Ground each in
 something particular you found. Consider how real material in the requested
 medium could carry it, even if you have to look beyond the initial links.
 Describe what the viewer sees and hears without giving instructions. If two
@@ -145,13 +137,12 @@ the original request, its one framing word for word and a unique short
 lowercase name. Check each against the original before sending. Keep the
 rest verbatim. Add nothing through files or messages.
 
-Open the pictures together. What visual choice could the user respond to
-in each one without reading the pitch? Check it against the pitch, sources
-and any requested reference.
-If several rely on the same layout, check what earns it in each film.
-Reject generic treatments, stand-ins, empty layouts and unrequested
-redrawings. Retry a rejected picture or technical failure once with the
-identical brief. Keep a good written pitch even if its picture is unavailable.
+Open the pictures together before reading the pitches. Identify the visual
+choice each one offers the user. If a layout repeats, what earns it each time?
+Then check each picture against its pitch, sources and any style reference.
+Accept only finished frames that show the proposed treatment of the actual
+subject. Retry a rejected picture or technical failure once with the
+identical brief. Keep good written pitches even when a picture is missing.
 Replace weak or similar pitches by drawing with `shuf` from unused framings.
 Cover every subject across the set. If the pool runs out, show what worked.
 Save the available pictures side by side at full size, numbered in draw order,
@@ -162,39 +153,35 @@ picture filenames in order and explain any gaps.
 
 ### Individual pitch
 
-The user asked for this film: <request>
+Request: <request>
+Framing: <framing>
 
-Develop this framing: <framing>
+Develop this pitch independently. Show its look in one frame, as if someone
+paused the finished edit at the moment that best expresses it.
 
-Read `RESEARCH.md` and `REFERENCE.md` if present. Work independently.
-Make one still for private discussion of the look. Find and open real
-frames or stills of the subject in the requested medium. Start with the
-research links and search further if needed. If footage is unavailable,
-look for published scene stills. Files in `media/` are optional.
-Choose a source with enough detail and room for the intended composition.
-Work in your own `mktemp -d`. Leave full videos and songs at source.
+Read `RESEARCH.md` and `REFERENCE.md` if present. Open full-size stills or
+sample frames of the subject in the requested medium. Follow the research
+links, look for published scene stills, or use material already in `media/`.
+Search further as needed. Choose a shot with the detail and space to carry
+the composition. Leave full videos and songs at source.
 
-Examine the material and let it shape the pitch. Always write `pitch/<name>.md`
-with the requested song or one that fits this framing, its link, then 50 to
-70 words on what is seen and heard, how it unfolds and what is done to it.
-Include sources and useful times. If one moment is unavailable, try another
-source or moment faithful to the framing. If you still cannot show the
-actual subject, record what's missing and return the written pitch alone.
-Never submit a stand-in.
+Compose and colour the shot as you would in the cut. Let the source image
+carry the frame. Follow the reference's technique as closely as requested
+with scenes from this subject. Keep the subject as filmed or drawn unless
+asked otherwise. Give any necessary text the same care as the picture.
 
-Show the moment that best reveals this film's visual choices, as if the
-finished edit were paused there. Give the source image room to carry the
-frame. Compose and colour the actual material as you would in the cut.
-Follow the reference's technique as closely as requested, using this film's
-own scenes. Keep the subject as filmed or drawn unless the user asks
-otherwise. Use text only when the moment needs it, with as much care as
-the picture. No em dashes or middle dots.
+Build the frame at 1080x1920 or the requested format in your own `mktemp -d`.
+Run `npx -y hyperframes@0.10 snapshot`. Open the result beside the source.
+Refine it until the visual choice reads at a glance. Save `pitch/<name>.png`.
 
-Build a page at 1080x1920 or the requested format. Run
-`npx -y hyperframes@0.10 snapshot` in your temporary folder. Open the result
-beside the source. Refine it until the proposed look is visible in the
-picture itself. Copy it to `pitch/<name>.png`. Add one line to the pitch
-describing the visual choice and what it does for this moment.
+Write `pitch/<name>.md` with the requested song or one that fits, its link,
+then 50 to 70 words on how the edit unfolds in picture and sound. Add a
+line on what the visual choice does for this moment, sources and useful
+times. No em dashes or middle dots.
+
+If a shot is unavailable, try another source or moment true to the framing.
+If none works, keep the written pitch and omit the picture. Never submit
+a stand-in. Return only file paths and any gaps.
 
 ### Enrich
 

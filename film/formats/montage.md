@@ -57,8 +57,8 @@ brief:
 > line on what is seen and what was done to it.
 
 Look at the five together. Have one made again if two share an idea, or if
-someone the film is about is in none of them. Save them side by side, numbered
-and at most 2000 pixels wide, as `./drafts/all.png`.
+someone the film is about is in none of them. Save them side by side at full
+size, numbered, as `./drafts/all.png`.
 
 ## 4. Interview
 
@@ -68,27 +68,34 @@ with the tool that reads images, right before the message. Then list the five,
 each with a link to its image and its line, and ask what draws the user in and
 what puts them off.
 
-In the same message, ask every open question that does not depend on another,
-song and length among them. Draw the options from the drafts and the research,
-as many as are worth weighing, but don't show the written drafts or ask the user
-to pick one. Build the next questions on the answers, and leave out what they
-settled or chose to leave open. Go on until nothing else changes the film.
-Recommend only when asked. Then say back in two sentences what will be made.
+In the same message, ask what shapes the film, as far as the request leaves it
+open: the song or which part of it, the length, what carries the film, how it
+ends, and whether there is text. Draw the options from the drafts and the
+research, each as something the user would see or hear, but don't show the
+written drafts or ask the user to pick one.
+
+Then go deeper into what they chose: how it looks, when it happens, what else is
+heard. Build every question on their answers and on what they liked in the
+looks, about five to a message. Leave out what they settled or chose to leave
+open. Two or three messages in all are usually enough, and finer details are for
+the build. Recommend only when asked. Then say back in two sentences what will
+be made.
 
 Ask in plain messages, without a question tool:
 
 ```text
 **Q<n>: <the question, short and plain>?**
-<what they need to know to decide>
+<a line they need to decide, if any>
 
-`A.` <option, and what it costs or rules out>
+`A.` <option, in one short line>
 `B.` Leave it open
 
-**Also possible:** <an idea that answers none of the questions>
+**Also possible:** <an idea or a striking detail that answers none of the
+questions>
 ```
 
 Numbers run on across messages. `Also possible` may be left out. Give songs with
-a link.
+a link. Name a downside only if the user would regret not knowing it.
 
 ## 5. Write
 

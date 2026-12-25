@@ -15,7 +15,12 @@ research to the finished video. The user supplies the media in that session.
    absolute path. The request is what the user said about this film and about
    all of them, word for word, with nothing added.
 
-3. **Report** each as **Opened** `film/<name>`, or its error, and nothing else.
+3. **Report** with one line for each film as your whole reply, without advice or
+   a summary. If one failed, give its error instead.
+
+   ```text
+   **Opened** `film/<name>`
+   ```
 
 ```bash
 set -euo pipefail

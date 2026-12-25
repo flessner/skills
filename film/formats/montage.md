@@ -2,7 +2,8 @@ Make a montage with the user: a short vertical video set to a song, from media
 they supply. The `film` skill opened this session for this one film, in its
 folder. The request is at the end.
 
-Keep working files in `./.work/`. No em dashes or middle dots.
+Work through to the interview without stopping. Keep working files in
+`./.work/`. No em dashes or middle dots.
 
 ## 1. Research
 

@@ -98,36 +98,6 @@ def checklist():
         yield mark.lower(), row, url and url[0]
 
 
-def wait_for_media(urls):
-    """Wake the session on a requested decision, or on a late file arrival."""
-    if urls:
-        # Match the raw row even when automatic downloads are disabled for it.
-        pending = set(urls)
-        while True:
-            for mark, (line, _), _ in checklist():
-                if mark in ("x", "!") and line.strip().split(maxsplit=2)[-1] in pending:
-                    print(line)
-                    return
-            time.sleep(1)
-
-    # A user may tick a row before copying its file. Bound the wait in case
-    # the copy finished between the session's last check and this call.
-    def files():
-        state = {}
-        for path in (MEDIA, *FILES.rglob("*")):
-            try:
-                state[path] = path.stat().st_mtime_ns
-            except FileNotFoundError:
-                pass
-        return state
-
-    before = files()
-    for _ in range(60):
-        time.sleep(1)
-        if files() != before:
-            break
-
-
 def supply(rows, path, source, folder):
     """Edit only still-pending original rows, including duplicates."""
     with MEDIA.open("rb") as current:
@@ -683,7 +653,4 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--wait"]:
-        wait_for_media(sys.argv[2:])
-    else:
-        main()
+    main()

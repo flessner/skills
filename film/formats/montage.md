@@ -36,9 +36,9 @@ sending. Add no instructions through fields, files or messages.
 
 ## Media
 
-Only the main session adds download requests to `MEDIA.md`. The companion
-acts immediately. Agents use remote descriptions and metadata only.
-Reuse files in `media/` without listing them again.
+Only the main session appends download requests to `MEDIA.md`.
+Leave existing rows and markers intact. Use remote descriptions and
+metadata only. Reuse files in `media/` without listing them again.
 
 After selecting framings, request only a handful of missing stills across
 all five pitches. Use a short clip only when essential. Defer songs and
@@ -55,23 +55,22 @@ chosen song and its `Song` note together so the user supplies it.
   Song
 ```
 
-Leave markers to the user and companion.
-
 - `[ ]` Outstanding, even if the file has arrived.
 - `[x]` Supplied. Verify the matching local file opens.
 - `[!]` Unavailable or unwanted. Skip it. Request an alternative if needed.
 
-When blocked, run `python3 "$FILM_COMPANION" --wait 'URL'` in Bash with
-`run_in_background: true`. Quote each required pending URL separately.
-Omit URLs for checked but missing files. Say only “Waiting for the
-reference, <title>.” or “Waiting for <item>.” On completion recheck files
-and markers. Resume automatically or repeat the wait silently.
+When blocked, watch the required rows yourself in Bash with
+`run_in_background: true`. For each pending URL, substitute it in
+`while grep -Fqx -- '- [ ] URL' MEDIA.md; do sleep 3; done`.
+Say once “Waiting for the reference, <title>.” or “Waiting for <item>.”
+On completion, reread `MEDIA.md` and resume ready work automatically.
+If a checked file is missing, silently recheck after a background delay.
 
 ## Interview
 
-The companion already shows the numbered pitches. Refer to them by
-number without reposting or listing them. Ask what appeals and what
-puts the user off. Keep written pitches private. Never ask for a winner.
+Refer to pitches by number without reposting or listing them. Ask what
+appeals and what puts the user off. Keep written pitches private.
+Never ask for a winner.
 
 Combine freely. The user can love a picture and want a different story.
 Bring up discoveries the pitches missed. Explore how the requested

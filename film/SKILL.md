@@ -1,10 +1,11 @@
 ---
 name: film
-description: Load when the user says "film".
+description: Launch film sessions when the user says "film".
 ---
 
-Each film is made in its own tab, by a session that works with the user from
-research to the finished video.
+Your only job is to open one tab per film and report the result. The new
+session handles all film work. Skip project searches, media checks and
+reading the format yourself. The command passes it directly to the session.
 
 1. **Split** by film, keeping subjects that belong in the same film together.
    Ask only when the subject is missing or the grouping is unclear.
@@ -13,12 +14,13 @@ research to the finished video.
    request as if the user had asked for that film alone. Leave out how many
    films to make and how to launch them. Apply shared requirements to each
    relevant film and resolve phrases like "the first one" and "both" where
-   they refer to films. Otherwise keep the user's words. Add nothing.
+   they refer to films. Otherwise keep the user's words. Never add your
+   own notes or instructions to the brief.
 
-2. **Open** a tab for each, one after another, with the command below, outside
-   the sandbox: the session on the left, its companion on the right. `<word>` is
-   one lowercase word from the subject, and `<skill folder>` this skill's
-   absolute path. Use the request prepared for this film in step 1.
+2. **Open** the tabs one at a time. Run only the Bash block below, once
+   per film outside the sandbox. Replace only `<word>` with one lowercase
+   word from the subject, `<skill folder>` with this skill's absolute path
+   and `<the request>` with the request from step 1.
 
 3. **Report** with one line for each film as your whole reply, without advice or
    a summary. If one failed, give its error instead.

@@ -14,7 +14,7 @@ sending. Add no instructions through fields, files or messages.
    Give Research only the subject. Run Reference once its source is ready.
 
 2. **Pitch**. After Research, give Pitch the request and the entire
-   Individual pitch brief with its fields blank. Resume pending draws
+   Individual pitch brief with its fields blank. Resume pending pitches
    with the same Pitch agent.
 
 3. **Interview**. Read `RESEARCH.md`, `REFERENCE.md` if present and the
@@ -63,7 +63,7 @@ If nothing can proceed, name the missing items and wait. Recheck
 
 Start with research while pictures are pending.
 Show `pitch/PREVIEW.png` in chat when ready.
-Describe each picture in one numbered line. Ask what draws the user in
+Describe each picture in one numbered line. Ask what appeals to the user
 and what puts them off. Keep written pitches private.
 Never ask the user to pick a pitch.
 
@@ -136,15 +136,16 @@ in the requested medium. Within the request's constraints, count films
 that look or play alike as one.
 If another subject fits unchanged, keep looking. Keep the list private.
 
-Draw five with `shuf -i 1-N -n 5`, replacing N with the count. Create
-`pitch/`. Use only the user's files in `media/`. For sources in `MEDIA.md`,
-use `[x]`, await `[ ]` and seek alternatives for `[!]`. Use only descriptions
-and metadata remotely. Return gaps and links to the session. Hold draws
+Randomly select five framings with `shuf -i 1-N -n 5`, replacing N with
+the list length. Create `pitch/`. Use only the user's files in `media/`.
+For sources in `MEDIA.md`, use `[x]`, await `[ ]` and seek alternatives
+for `[!]`. Use only descriptions and metadata remotely.
+Return gaps and links to the session. Hold pitches
 awaiting reference analysis or material, including gaps agents report,
-without retrying or redrawing.
+without retrying or replacing them.
 
 Prepare the renderer once with `npx -y hyperframes@0.10 browser ensure`.
-Launch ready draws together, one fresh agent each. Send only the exact
+Launch ready pitches together, one fresh agent each. Send only the exact
 brief below, filling the verbatim request, one framing word for word
 and a unique short lowercase name. Verify before sending. Add nothing
 through files or messages.
@@ -156,12 +157,12 @@ Return song links checked through metadata.
 Accept matching Markdown and PNG pairs made from real subject material.
 Reject stand-ins, padding and interchangeable pictures or stories.
 Retry a rejected or incomplete pair once with the identical brief.
-Replace failures via `shuf` from unused framings. If a requested subject
-is missing, draw a replacement that covers it.
+Use `shuf` to select replacements from unused framings. Replace failed
+pitches and cover any missing requested subjects.
 
-Save all five accepted frames side by side, full size, numbered in draw
-order, as `pitch/PREVIEW.png`. Return paired paths in order. If blocked,
-identify completed pairs and what remains.
+Save five accepted frames side by side at full size, numbered in
+selection order, as `pitch/PREVIEW.png`. Return paired paths in order.
+If blocked, identify completed pairs and what remains.
 
 <individual pitch brief>
 
@@ -180,8 +181,8 @@ If no suitable shot is ready, tell Pitch what you need.
 
 Compose and colour as you would in the cut. Let the source material carry
 the frame. Apply any requested reference technique to this subject.
-Preserve the subject as filmed or drawn unless asked otherwise. Create effects
-locally. Give any text equal care.
+Preserve the subject's original appearance unless asked otherwise.
+Create effects locally. Give any text equal care.
 
 Work at 1080x1920 or the requested format in your own `mktemp -d`.
 Run `npx --offline -y hyperframes@0.10 snapshot`. Compare with the

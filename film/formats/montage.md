@@ -89,8 +89,14 @@ Number questions across rounds. Use this format throughout:
 `B.` Leave it open
 ```
 
-Offer alternatives that play differently. End with "Leave it open".
-Link songs. Recommend only when asked.
+Offer every alternative worth considering. Look beyond the pitches and
+your first instincts. Seek choices that would make genuinely different
+films. End with "Leave it open". Recommend only when asked.
+
+When the song is open, look beyond the pitches. Aim for twelve distinct
+songs, exploring widely across genres, eras, languages and moods. Include
+unexpected fits. Link each song and describe in one short line what it
+would bring to the edit.
 
 Summarise the agreed film in two sentences.
 

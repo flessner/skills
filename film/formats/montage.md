@@ -10,14 +10,17 @@ excluding the heading. Fill only the marked fields. Copy the request
 verbatim wherever it appears. Check before sending. Add no instructions
 through fields, messages or files.
 
-1. **Research**. Create `media/` and copy in any files already supplied.
-   Give Research only enough to identify the subject. If the user gave a
-   style reference, run Reference alongside it. Go straight to Pitch when
-   they finish.
+1. **Research**. Create `media/` and the [checklist](#media) in `MEDIA.md`.
+   Copy in any files already supplied locally. List requested sources and
+   style references first. Give Research only enough to identify the subject.
+   Share the full paths to `MEDIA.md` and `media/` once so the user can start
+   collecting files. Run Reference as soon as its file arrives. Go straight
+   from Research to Pitch.
 
 2. **Pitch**. Give Pitch the request and the entire Individual pitch brief
    with its fields still blank. Pitch runs the five agents and checks their
-   work. Take the results into the interview.
+   work. Start the interview with what you have. Resume pending visuals
+   with the same Pitch agent as images arrive.
 
 3. **Interview**. Read `RESEARCH.md`, `REFERENCE.md` if present and the
    returned pitches in order. Use the [interview](#interview) to settle
@@ -26,14 +29,13 @@ through fields, messages or files.
 4. **Enrich**. Give Enrich the request and the interview, including chosen
    options and which picture each response refers to.
 
-5. **Draft**. Always write [the board](#board) and `MEDIA.md`. Check everything
-   in `media/` against the board, including the song and alternatives. Record
-   filenames and uses on the board. Give the user the list and full folder
-   path. Ask about gaps that would change the film. Request only what's
-   missing and wait for it. Check new files and update the board.
+5. **Draft**. Always write [the board](#board) and finish the checklist.
+   Check the files in `media/` against the board, including the song. Record
+   filenames and uses on the board. Point out any remaining gaps and ask
+   about those that would change the film.
 
-6. **Build**. Start Build once the board and files agree. Keep the builder
-   for changes.
+6. **Build**. Start Build as soon as usable local files cover the board.
+   Keep the builder for changes.
 
 7. **Review**. Have Review check the render. On a no, send the faults to the
    builder and review the fix afresh, up to three reviews. Give the user the
@@ -44,10 +46,11 @@ through fields, messages or files.
 
 ## Interview
 
-Open `pitch/PREVIEW.png` in chat. The companion displays the same image.
-Describe each picture in one numbered line. Ask what draws the user in and
-what puts them off. If Pitch is blocked, report the specific failure and
-use the research to continue through the interview, Enrich and Draft.
+Use the research to start the conversation. Open `pitch/PREVIEW.png` in
+chat when ready. The companion displays the same image. Describe each
+picture in one numbered line. Ask what draws the user in and what puts
+them off. Keep working through the interview, Enrich and Draft as media
+arrives.
 
 Take the pitches apart. Draw on any of them, the research and what occurs to
 you as the user answers. Never show the written pitches or ask them to pick
@@ -67,6 +70,44 @@ ending with "Leave it open".
 
 When the choices that matter are clear, say back in two sentences what will
 be made.
+
+## Media
+
+You find links. The user handles all media downloads, including references
+and effects. Every role works from user-provided files in `media/`. Start
+`MEDIA.md` with this short guide.
+
+```markdown
+# Media
+
+Save files in `media/` as we work. Tick each box when the file is there.
+Type `!` after the box and add a note for a broken link, a problem with
+the file or a choice you dislike.
+```
+
+Use one checkbox per item. Group interchangeable options under one box.
+
+```markdown
+- [ ] [<item>](<link>) for <use>, <useful times>
+- [x] `<filename>` for <use>
+- [ ] ! [<item>](<link>) (link broken)
+- [x] ! `<filename>` (prefer a different shot)
+```
+
+Research appends links as it finds them. Take over when it finishes and
+add leads from the other agents. Recheck the list and folder at each step
+and with each user reply. Use new files right away. Edit the latest version
+in place, preserving user changes. Tick verified files and add their names.
+If a tick has no matching file, ask where it is.
+
+`!` overrides a tick. Find another link for a failed download or faulty
+file, or a different choice for unwanted material. Keep the flagged line
+and put its replacement below it. Continue working while files arrive.
+
+As the interview settles the film, retire unused suggestions and add what
+Enrich finds. By Draft, cover the whole edit including the song. Give direct
+links and useful times where available. Note uncertainty and describe
+anything still missing precisely. Update the board as new files arrive.
 
 ## Board
 
@@ -90,12 +131,6 @@ with the individual image paths>
 <what each source is for, useful times, local filenames when supplied>
 ```
 
-List everything the edit needs in `MEDIA.md`, including the song and
-alternatives. Give the local filename for material already in `media/`
-and a link for anything still needed. Explain each use and useful times.
-Flag unverified details. Where no source was found, describe exactly what's
-needed. The builder must be able to finish with the listed files alone.
-
 ## Agent briefs
 
 ### Research
@@ -103,20 +138,22 @@ needed. The builder must be able to finish with the listed files alone.
 Research <subject>. Search broadly, in local languages too. Follow what you
 discover, including what few people know. Write your findings and sources
 to `RESEARCH.md`. Include interesting details, quotes and figures as you go.
-Seek out pictures, footage and audio connected to your discoveries. Link
-directly, describe what you saw or heard and flag what you couldn't check.
-Keep discoveries even when you find no recording or image.
+Distinguish what you verified from what you couldn't check. Keep discoveries
+even when you find no recording or image.
 
-Save a generous, varied selection of full-size stills and sampled frames
-directly in `media/`. Open each image to check it. Leave full videos and
-songs at their sources.
+Find pictures, footage and audio for the user to download. As you go,
+append `- [ ]` tasks to `MEDIA.md` with direct links, what each contains
+and useful times. Include a variety of images early. Use descriptions and
+metadata for remote items. Inspect media only in `media/`. Skip duplicates
+and files already there. Preserve user edits.
 
 ### Reference
 
-Study <reference> through frames close enough together to follow the cuts
-and how they meet the sound. Prefer sampling frames to downloading a video.
-Briefly compare related work, especially by the same creator. Write the
-source, what you observed and useful times to `REFERENCE.md`. Distinguish
+Study <reference> from the user's file in `media/`. Sample frames close
+enough together to follow the cuts and how they meet the sound. Briefly
+compare related work, especially by the same creator. Use local media only.
+Return links for anything else the user could supply. Write the source,
+what you observed and useful times to `REFERENCE.md`. Distinguish
 what recurs from what is particular to this reference. Note anything you
 couldn't check.
 
@@ -125,21 +162,25 @@ couldn't check.
 The user asked for this film: <request>
 
 Read all of `RESEARCH.md` and `REFERENCE.md` if present. Examine `media/`.
-Leave image sourcing to Research. Keep what the request settles. Within
-what remains open, find at least twenty distinct ways the film could play
-out. Ground each in something particular you found. Consider how real
-material in the requested medium could carry it. Describe what the viewer
-sees and hears without giving instructions. If two would play much alike,
-even if they cover different facts, count them as one and keep looking.
-Keep the numbered list private.
+Respect `!` notes in `MEDIA.md`. The user supplies all media. Keep what the
+request settles. Within what remains open, find at least twenty distinct
+ways the film could play out. Ground each in something particular you found.
+Consider how real material in the requested medium could carry it. Describe
+what the viewer sees and hears without giving instructions. If two would
+play much alike, even if they cover different facts, count them as one and
+keep looking. Keep the numbered list private.
 
 Draw five with `shuf -i 1-N -n 5`, replacing N with the count. Create `pitch/`.
+Use only files in `media/` for the pictures. For draws that need more
+material, return the relevant links for `MEDIA.md` and keep those draws
+ready to resume.
 
 Prepare the renderer once with `npx -y hyperframes@0.10 browser ensure`.
-Start five fresh sub-agents together. Send only the brief below. Fill in
-the original request, one framing word for word and a unique short lowercase
-name. Check each brief against the original before sending. Keep the rest
-verbatim. Add nothing through files or messages.
+Start one fresh sub-agent per draw, launching ready ones together. Send
+only the brief below. Fill in the original request, one framing word for
+word and a unique short lowercase name. Check each brief against the
+original before sending. Keep the rest verbatim. Add nothing through
+files or messages.
 
 Open the pictures together before reading the pitches. Identify the visual
 choice each one offers the user. If a layout repeats, what earns it each time?
@@ -167,11 +208,10 @@ Framing: <framing>
 Deliver a finished visual composition and its written pitch. Show the look
 in one frame, as if the edit were paused at the moment that best expresses it.
 
-Read `RESEARCH.md` and `REFERENCE.md` if present. Explore `media/` yourself.
-Use it as the sole source of subjects, scenes and backgrounds. Choose a
-shot in the requested medium with the detail and space to carry the frame.
-You may fetch verified public-domain images solely for visual effects.
-Keep them in your temporary folder.
+Read `RESEARCH.md` and `REFERENCE.md` if present. Skip items marked `!`
+in `MEDIA.md`. Choose your own shot from `media/` with the detail and space
+to carry the frame in the requested medium. Use only those local files
+and create effects locally.
 
 Compose and colour the shot as you would in the cut. Let the source image
 carry the frame. Follow the reference's technique as closely as requested
@@ -195,22 +235,24 @@ Verify both files. Return only their paths. Never submit a stand-in.
 Request: <request>
 Interview: <interview>
 
-Read `RESEARCH.md`, `REFERENCE.md` if present and `pitch/*.md`. Follow up on
+Read `RESEARCH.md`, `REFERENCE.md` if present and `pitch/*.md`. Check
+`MEDIA.md` for `!` notes and find alternatives that address them. Follow up on
 discoveries from the interview too. Check the details the film depends on
 and what was overlooked. Verify that each agreed moment can be made in
-the requested medium. Find links for the whole edit without collecting
-production files. Include alternatives for missing clips and
-material for choices still open. Correct `RESEARCH.md` where needed. Return
+the requested medium. Inspect only user-provided media. Find links for
+the user to download, including alternatives for missing clips and material
+for choices still open. Correct `RESEARCH.md` where needed. Return
 corrections, links, useful times, what each source covers and any gaps.
 
 ### Build
 
 Make `OUTPUT.mp4` from `BOARD.md`. Only the format, Decided and Changes are
 fixed. The newest change wins. Keep the project in `build/`. Use only the
-media in `media/`. Never search for or download production material.
+user's files in `media/`. Exclude items marked `!` in `MEDIA.md`. Create
+effects locally.
 
-Read `RESEARCH.md` and `REFERENCE.md` if present. Watch and listen to everything
-in `media/`. Let it suggest shots and compositions, respecting the
+Read `RESEARCH.md` and `REFERENCE.md` if present. Watch and listen to the
+available material. Let it suggest shots and compositions, respecting the
 user's choices. Try what carries the film in more than one way with the
 song using `npx -y hyperframes@0.10`. Make a first cut of that passage
 before looking at any pitch images.
@@ -225,11 +267,11 @@ happens and any remaining faults.
 
 ### Review
 
-Watch and listen to all of `OUTPUT.mp4` before reading `BOARD.md`. Check
-`REFERENCE.md` if present and previews named on the board against the user's
-words. Only the format, Decided and Changes are fixed. The newest
-change wins. Report technical faults and departures from the user's
-intentions with times. Leave personal taste out. Change no files.
+Use local files only. Watch and listen to all of `OUTPUT.mp4` before reading
+`BOARD.md`. Check `REFERENCE.md` if present and previews named on the board
+against the user's words. Only the format, Decided and Changes are fixed.
+The newest change wins. Report technical faults and departures from the
+user's intentions with times. Leave personal taste out. Change no files.
 
 Separately, flag any passages that could belong to almost any subject.
 Give the time and explain why. This is advisory only and has no bearing

@@ -58,8 +58,8 @@ the next step depends on. Recheck `MEDIA.md` and `media/` before resuming.
 - `[x]` Supplied. Check the matching file opens. Report any mismatch.
 - `[!]` Unavailable or unwanted. Skip it. Request an alternative if needed.
 
-Keep requests in the checklist. When blocked, say only
-“Waiting for <item or reference title>.”
+Keep requests in the checklist. When blocked by a reference, say only
+“Waiting for the reference, <title>.” For other media, say “Waiting for <item>.”
 Omit paths, links and instructions unless asked.
 
 ## Interview

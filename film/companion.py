@@ -109,7 +109,7 @@ def supply(rows, path, source, folder):
             body, note = request(lines, i)
             if (body, note) in rows:
                 ending = line[len(body):]
-                lines[i] = body.replace("[ ]", "[x]", 1) + (ending or "\n") + f"  `{path}`" + ending
+                lines[i] = body.replace("[ ]", "[x]", 1) + f" (`{path}`)" + ending
                 changed = True
         if not changed:
             return

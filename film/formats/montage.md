@@ -15,8 +15,9 @@ through fields, messages or files.
    already supplied into `media/`. When research finishes, go straight to Pitch.
 
 2. **Pitch**. Give Pitch the request and the entire Individual pitch brief
-   with its fields still blank. Pitch prepares the source images, runs the
-   five agents and checks their work. Take the results into the interview.
+   with its fields still blank. Pitch fills gaps in the research images,
+   runs the five agents offline and checks their work. Take the results
+   into the interview.
 
 3. **Interview**. Read `RESEARCH.md`, `REFERENCE.md` if present and the
    returned pitches in order. Use the [interview](#interview) to settle
@@ -104,10 +105,12 @@ discover, including what few people know. Write your findings and sources
 to `RESEARCH.md`. Include interesting details, quotes and figures as you go.
 Seek out pictures, footage and audio connected to your discoveries. Link
 directly, describe what you saw or heard and flag what you couldn't check.
-Where possible, link full-size stills and give exact times for footage.
-Check sources through stills, captions or samples. Leave full videos and
-songs at their sources. Keep discoveries even when you find no recording
-or image.
+Keep discoveries even when you find no recording or image.
+
+Collect a generous, varied selection of full-size stills and sampled frames
+in a shared `mktemp -d`. Open each image. Record its absolute path beside
+the source link and any timecode in `RESEARCH.md`. Keep the images available.
+Leave full videos and songs at their sources.
 
 ### Reference
 
@@ -133,13 +136,14 @@ and keep looking. Keep the numbered list private.
 
 Draw five with `shuf -i 1-N -n 5`, replacing N with the count. Create `pitch/`.
 
-Gather real source images for the five framings in a shared `mktemp -d`.
-Use full-size published stills, sampled frames or supplied images in the
-requested medium. Follow the research links and search further as needed.
-Open the files. If a framing has no usable image, draw a replacement
-with `shuf` from the unused framings and check its sources too.
-Leave full videos and songs at source. Keep `media/` for user-supplied files.
+Open the local images listed in `RESEARCH.md`. For each draw, check that
+the images support the framing in the requested medium. Fill gaps yourself
+with published stills or sampled frames. Open each addition and record its
+temporary path, source and timecode in `RESEARCH.md`. Leave full videos and
+songs at source. Keep `media/` for user-supplied files. If a framing still
+lacks a usable image, draw from unused framings with `shuf` and check again.
 
+Prepare the renderer once with `npx -y hyperframes@0.10 browser ensure`.
 Start five fresh sub-agents together. Send only the brief below. Fill in
 the original request, one framing word for word, a unique short lowercase
 name and the absolute paths and source links for that framing's images.
@@ -149,6 +153,7 @@ before sending. Keep the rest verbatim. Add nothing through files or messages.
 Open the pictures together before reading the pitches. Identify the visual
 choice each one offers the user. If a layout repeats, what earns it each time?
 Then check each picture against its pitch, sources and any style reference.
+Verify the song links and supply missing ones for the interview.
 Accept only a matching Markdown and PNG pair whose finished composition
 shows the proposed treatment of the actual subject. Reject stand-ins and
 layouts padded to fill space. Retry an incomplete or rejected pair once
@@ -171,11 +176,11 @@ Source images: <sources>
 Deliver a finished visual composition and its written pitch. Show the look
 in one frame, as if the edit were paused at the moment that best expresses it.
 
-Read `RESEARCH.md` and `REFERENCE.md` if present. Open the source images.
-Choose independently. Find a shot in the requested medium with the detail
-and space to carry the composition. Look further for a better still or
-sampled frame if needed. If a shot is unavailable, choose another moment
-true to the framing.
+Work entirely offline. Read `RESEARCH.md` and `REFERENCE.md` if present.
+Open the local source images and choose independently. Pick a shot in
+the requested medium with the detail and space to carry the composition.
+Use only local files, including fonts and scripts. Cite links without
+opening them.
 
 Compose and colour the shot as you would in the cut. Let the source image
 carry the frame. Follow the reference's technique as closely as requested
@@ -183,13 +188,14 @@ with scenes from this subject. Keep the subject as filmed or drawn unless
 asked otherwise. Give any necessary text the same care as the picture.
 
 Build the frame at 1080x1920 or the requested format in your own `mktemp -d`.
-Run `npx -y hyperframes@0.10 snapshot`. Open the result beside the source.
-Refine it until the visual choice reads at a glance. Save `pitch/<name>.png`.
+Run `npx --offline -y hyperframes@0.10 snapshot`. Open the result beside
+the source. Refine it until the visual choice reads at a glance. Save
+`pitch/<name>.png`.
 
-Write `pitch/<name>.md` with the requested song or one that fits, its link,
-then 50 to 70 words on how the edit unfolds in picture and sound. Add a
-line on what the visual choice does for this moment, sources and useful
-times. No em dashes or middle dots.
+Write `pitch/<name>.md` with the requested song or one that fits, its link
+if provided, then 50 to 70 words on how the edit unfolds in picture and
+sound. Add a line on what the visual choice does for this moment, sources
+and useful times. No em dashes or middle dots.
 
 Verify both files. Return only their paths. Never submit a stand-in.
 

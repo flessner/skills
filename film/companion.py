@@ -33,6 +33,8 @@ PREVIEW = PITCH / "PREVIEW.png"
 OUTPUT = Path("OUTPUT.mp4")
 HOME = "\x1b[H"
 RESET = "\x1b[0m"
+SPINNER = "·✢✳✶✻✽✻✶✳✢"
+CLAY = "\x1b[38;2;217;119;87m"
 
 
 @lru_cache(maxsize=1)
@@ -200,41 +202,32 @@ class Downloads:
     def __init__(self):
         self.stop = threading.Event()
         self.active = False
-        self.percent = ""
         self.retry = self.failed = 0
 
     def status(self, now):
         if self.active:
-            return "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[int(now * 10) % 10] + self.percent
+            return CLAY, SPINNER[int(now * 10) % len(SPINNER)]
         if self.retry > now:
             minutes, seconds = divmod(math.ceil(self.retry - now), 60)
-            return f"◷ {minutes:02}:{seconds:02}"
-        return f"{self.failed} failed" if self.failed else ""
+            return "\x1b[33m", f"◷ {minutes:02}:{seconds:02}"
+        if self.failed:
+            return "\x1b[31m", f"{self.failed} failed"
+        return "", ""
 
     def command(self, folder, args):
         """Keep subprocesses off the terminal and stop the whole group on exit."""
-        self.percent = ""
-        with (folder / "progress").open("w+b") as log, (folder / "output").open("wb") as out:
-            # yt-dlp sends download progress to stdout, curl to stderr.
-            stdout = log if "--load-info-json" in args else out
-            process = subprocess.Popen(args, cwd=folder, stdin=subprocess.DEVNULL,
-                                       stdout=stdout, stderr=log, start_new_session=True)
-            try:
-                while process.poll() is None:
-                    if self.stop.wait(0.1):
+        with subprocess.Popen(args, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True, errors="replace",
+                              start_new_session=True) as process:
+            while True:
+                try:
+                    output, error = process.communicate(timeout=0.1)
+                    break
+                except subprocess.TimeoutExpired:
+                    if self.stop.is_set():
+                        os.killpg(process.pid, signal.SIGKILL)
                         raise InterruptedError
-                    size = os.fstat(log.fileno()).st_size
-                    tail = os.pread(log.fileno(), 2048, max(0, size - 2048))
-                    values = re.findall(rb"(\d{1,3})(?:\.\d+)?%", tail)
-                    if values:
-                        self.percent = f" {min(100, int(values[-1]))}%"
-            finally:
-                if process.poll() is None:
-                    os.killpg(process.pid, signal.SIGKILL)
-                    process.wait()
-        output = (folder / "output").read_text(errors="replace")
         if process.returncode:
-            error = (folder / "progress").read_text(errors="replace")
             if args[0] == "curl":
                 status, _, delay = output.partition("\n")
                 delay = delay.split("\n")[0].strip()
@@ -265,7 +258,7 @@ class Downloads:
         if not platform:
             response = self.command(folder, [
                 "curl", "--disable", "--proto", "=http,https", "--globoff", "--fail",
-                "--location", "--progress-bar", "--connect-timeout", "20", "--speed-limit", "1",
+                "--location", "--no-progress-meter", "--connect-timeout", "20", "--speed-limit", "1",
                 "--speed-time", "60", "--output", "source", "--write-out",
                 "%{response_code}\n%header{retry-after}\n%{content_type}", "--", url,
             ])
@@ -286,8 +279,8 @@ class Downloads:
             if path:
                 return supply(rows, path, path, folder)
             (folder / "info.json").write_text(metadata)
-            self.command(folder, ytdlp + ["--load-info-json", "info.json", "--newline",
-                                         "--progress-delta", "0.5", "-o", "video.%(ext)s"])
+            self.command(folder, ytdlp + ["--load-info-json", "info.json", "--no-progress",
+                                         "-o", "video.%(ext)s"])
             source, = folder.glob("video.*")
 
         kind, ext, resolution = probe(source)
@@ -333,7 +326,6 @@ class Downloads:
                 self.stop.wait(1)
                 continue
 
-            self.percent = ""
             self.active = True
             try:
                 with tempfile.TemporaryDirectory(dir=".") as tmp:
@@ -385,15 +377,16 @@ def wrap(text, width):
         yield line[start:]
 
 
-def header(title, width, tasks, activity, size):
+def header(title, width, tasks, status, size):
     title = title.removeprefix("film/")
     done = sum(mark == "x" for mark, *_ in tasks)
     total = sum(mark != "!" for mark, *_ in tasks)
     count = f"{done}/{total}"
     room = width - len(count)
+    color, activity = status
     if activity and room >= len(activity) + 2:
-        activity += "  "
-        room -= len(activity)
+        room -= len(activity) + 2
+        activity = color + activity + "\x1b[39m  "
     else:
         activity = ""
     if room >= 7:
@@ -403,7 +396,10 @@ def header(title, width, tasks, activity, size):
     left = max(0, room - len(size))
     title = next(wrap(title, left - 1), "") if left > 1 else ""
     padding = " " * max(0, left - sum(map(cells, title)))
-    return "\x1b[1m" + title + padding + activity + link(count[:width], MEDIA) + size + RESET
+    counter = link(count[:width], MEDIA)
+    if total and done == total:
+        counter = "\x1b[32m" + counter
+    return "\x1b[1m" + title + padding + activity + counter + RESET + "\x1b[2m" + size + RESET
 
 
 @lru_cache(maxsize=24)

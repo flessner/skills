@@ -1,6 +1,10 @@
 """Follow a film's files in a scrollable terminal beside the session."""
 
 import base64
+import fcntl
+import hashlib
+import json
+import math
 import os
 import re
 import select
@@ -9,16 +13,20 @@ import socket
 import struct
 import subprocess
 import sys
+import tempfile
 import termios
 import textwrap
+import threading
 import time
 import tty
 import unicodedata
-from collections import Counter
+from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 MEDIA = Path("MEDIA.md")
+FILES = Path("media")
 BOARD = Path("BOARD.md")
 PITCH = Path("pitch")
 PREVIEW = PITCH / "PREVIEW.png"
@@ -58,19 +66,304 @@ def read(path):
     return re.sub(r"[\x00-\x09\x0b-\x1f\x7f-\x9f]", " ", text)
 
 
+def request(lines, i):
+    note = lines[i + 1] if i + 1 < len(lines) and lines[i + 1].startswith("  ") else ""
+    endings = "\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+    return lines[i].rstrip(endings), note.rstrip(endings)
+
+
 def checklist():
-    for line in read(MEDIA).splitlines():
+    try:
+        lines = MEDIA.read_bytes().decode().splitlines(keepends=True)
+    except (OSError, UnicodeError):
+        return
+    for i, line in enumerate(lines):
         task = re.fullmatch(r"- \[([ xX!])\]\s+(.+)", line.strip())
-        if task:
-            mark, label = task.groups()
-            # Earlier checklists put ! after the box and used Markdown links.
-            if label.startswith("! "):
-                mark, label = "!", label[2:]
-            label = re.sub(r"\[([^]]+)\]\((https?://\S+)\)", r"\1 \2", label)
-            url = re.search(r"https?://\S+", label)
-            if url:
-                label = " ".join(label.replace(url[0], "").split()) or url[0]
-            yield mark.lower(), label, url and url[0]
+        if not task:
+            continue
+        mark, label = task.groups()
+        # Earlier checklists put ! after the box and used Markdown links.
+        if label.startswith("! "):
+            mark = "!"
+        label = re.sub(r"\[([^]]+)\]\((https?://\S+)\)", r"\1 \2", label)
+        url = re.search(r"https?://[^\s>]+", label)
+        # Song requests are for the user to supply.
+        row = request(lines, i)
+        if url:
+            description = label.replace(url[0], "")
+            if any(re.match(r"[^\w]*(song|music|soundtrack|ost|track)\b", text, re.I)
+                   for text in (description, row[1])):
+                url = None
+        yield mark.lower(), row, url and url[0]
+
+
+def supply(rows, path, source, folder):
+    """Edit only still-pending original rows, including duplicates."""
+    with MEDIA.open("rb") as current:
+        fcntl.flock(current, fcntl.LOCK_EX)
+        original = current.read()
+        lines = original.decode().splitlines(keepends=True)
+        changed = False
+        for i, line in enumerate(lines):
+            body, note = request(lines, i)
+            if (body, note) in rows:
+                ending = line[len(body):]
+                lines[i] = body.replace("[ ]", "[x]", 1) + (ending or "\n") + f"  `{path}`" + ending
+                changed = True
+        if not changed:
+            return
+        update = folder / "MEDIA.md"
+        update.write_bytes("".join(lines).encode())
+        update.chmod(MEDIA.stat().st_mode)
+        if not os.path.samefile(MEDIA, current.fileno()) or MEDIA.read_bytes() != original:
+            return
+        if source != path:
+            os.link(source, path)
+        if MEDIA.read_bytes() == original:
+            update.replace(MEDIA)
+
+
+def probe(path):
+    """Require a decodable frame, and derive the extension from the actual media."""
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("not a regular file")
+    result = subprocess.run([
+        "ffprobe", "-v", "error", "-protocol_whitelist", "file",
+        "-read_intervals", "%+#64", "-count_frames", "-show_entries",
+        "format=format_name:format_tags=major_brand:stream_disposition=attached_pic:"
+        "stream=codec_type,codec_name,nb_read_frames,width,height",
+        "-of", "json", path,
+    ], capture_output=True, timeout=10)
+    if result.returncode or result.stderr:
+        raise ValueError("invalid media")
+    info = json.loads(result.stdout)
+    streams = info.get("streams", [])
+    fmt = info["format"]["format_name"].split(",")[0]
+    stream = next((s for s in streams if s.get("codec_type") == "video"
+                   and not s.get("disposition", {}).get("attached_pic")), None)
+    if not stream:
+        if any(s.get("codec_type") == "audio" and int(s.get("nb_read_frames", 0)) for s in streams):
+            return "audio", {"mov": "m4a", "matroska": "webm"}.get(fmt, fmt), 0
+        raise ValueError("no media")
+    if not int(stream.get("nb_read_frames", 0)):
+        raise ValueError("no picture")
+    brand = info["format"].get("tags", {}).get("major_brand")
+    if brand in ("avif", "avis"):
+        return "image", "avif", 0
+    if fmt.endswith("_pipe") or fmt in ("gif", "image2", "apng", "avif"):
+        codec = stream["codec_name"]
+        ext = {"mjpeg": "jpg", "av1": "avif", "apng": "png"}.get(codec, codec)
+        return "image", ext, 0
+    ext = {"mov": "mp4", "matroska": "mkv", "mpegts": "ts"}.get(fmt, fmt)
+    if brand == "qt  ":
+        ext = "mov"
+    if ext == "mkv" and path.suffix == ".webm":
+        ext = "webm"
+    return "video", ext, min(stream["width"], stream["height"])
+
+
+def cached(stem, kind):
+    for path in FILES.glob(stem + ".*"):
+        if path.stem != stem or path.suffix in (".tmp", ".part"):
+            continue
+        try:
+            actual, ext, resolution = probe(path)
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            continue
+        if actual == kind and resolution <= 1080 and path.suffix == "." + ext:
+            return path
+
+
+def service(url):
+    host = (urlsplit(url).hostname or "").removeprefix("www.")
+    if host == "youtu.be" or host == "youtube.com" or host.endswith(".youtube.com"):
+        return "youtube.com"
+    return host
+
+
+class Retry(Exception):
+    def __init__(self, limited, delay=0):
+        self.limited, self.delay = limited, delay
+
+
+def retry_after(value):
+    if value.isdecimal():
+        return int(value)
+    try:
+        return max(0, parsedate_to_datetime(value).timestamp() - time.time())
+    except (ValueError, TypeError, OverflowError):
+        return 0
+
+
+class Downloads:
+    """One worker owns the queue. The terminal only reads its activity."""
+    def __init__(self):
+        self.stop = threading.Event()
+        self.active = False
+        self.percent = ""
+        self.retry = self.failed = 0
+
+    def status(self, now):
+        if self.active:
+            return "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[int(now * 10) % 10] + self.percent
+        if self.retry > now:
+            minutes, seconds = divmod(math.ceil(self.retry - now), 60)
+            return f"◷ {minutes:02}:{seconds:02}"
+        return f"{self.failed} failed" if self.failed else ""
+
+    def command(self, folder, args):
+        """Keep subprocesses off the terminal and stop the whole group on exit."""
+        self.percent = ""
+        with (folder / "progress").open("w+b") as log, (folder / "output").open("wb") as out:
+            # yt-dlp sends download progress to stdout, curl to stderr.
+            stdout = log if "--load-info-json" in args else out
+            process = subprocess.Popen(args, cwd=folder, stdin=subprocess.DEVNULL,
+                                       stdout=stdout, stderr=log, start_new_session=True)
+            try:
+                while process.poll() is None:
+                    if self.stop.wait(0.1):
+                        raise InterruptedError
+                    size = os.fstat(log.fileno()).st_size
+                    tail = os.pread(log.fileno(), 2048, max(0, size - 2048))
+                    values = re.findall(rb"(\d{1,3})(?:\.\d+)?%", tail)
+                    if values:
+                        self.percent = f" {min(100, int(values[-1]))}%"
+            finally:
+                if process.poll() is None:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
+        output = (folder / "output").read_text(errors="replace")
+        if process.returncode:
+            error = (folder / "progress").read_text(errors="replace")
+            if args[0] == "curl":
+                status, _, delay = output.partition("\n")
+                delay = delay.split("\n")[0].strip()
+                if status in ("401", "403") and "text/html" in output.lower():
+                    return output  # A platform extractor may still handle this page.
+                transient = process.returncode in (5, 6, 7, 18, 28, 52, 55, 56, 92)
+            else:
+                codes = re.findall(r"HTTP Error (\d{3})", error)
+                status = codes[-1] if codes else ""
+                header = re.search(r"(?im)^retry-after:\s*(.+)$", error)
+                delay = header[1].strip() if header else ""
+                transient = re.search(r"timed? ?out|connection reset|temporar|incomplete read", error, re.I)
+            limited = status == "429" or re.search(r"rate.limit|too many requests", error, re.I)
+            if limited or transient or status in ("408", "500", "502", "503", "504"):
+                raise Retry(bool(limited), retry_after(delay))
+            raise ValueError("download failed")
+        return output
+
+    def download(self, url, rows, folder):
+        digest = hashlib.sha256(url.encode()).hexdigest()[:12]
+        for kind in ("image", "video", "audio"):
+            path = cached(f"{kind}-{digest}", kind)
+            if path:
+                return supply(rows, path, path, folder)
+
+        platform = service(url) == "youtube.com"
+        source = folder / "source"
+        if not platform:
+            response = self.command(folder, [
+                "curl", "--disable", "--proto", "=http,https", "--globoff", "--fail",
+                "--location", "--progress-bar", "--connect-timeout", "20", "--speed-limit", "1",
+                "--speed-time", "60", "--output", "source", "--write-out",
+                "%{response_code}\n%header{retry-after}\n%{content_type}", "--", url,
+            ])
+            platform = "text/html" in response.lower()
+
+        if platform:
+            ytdlp = ["uvx", "yt-dlp", "--ignore-config", "--no-playlist", "--playlist-items", "1",
+                     "--abort-on-unavailable-fragments", "--socket-timeout", "30",
+                     "--retries", "0", "--fragment-retries", "0", "--extractor-retries", "0",
+                     "-f", "bv+ba/b", "-S", "res:1080"]
+            metadata = self.command(folder, ytdlp + ["--ies", "default,-generic", "-J", "--", url])
+            info = json.loads(metadata)
+            if (info.get("entries") is not None or info.get("is_live")
+                    or "Music" in (info.get("categories") or [])):
+                raise ValueError("expected a single non-music recording")
+            stem = re.sub(r"[^a-zA-Z0-9_-]", "_", info["extractor"].lower() + "-" + info["id"])
+            path = cached(stem, "video")
+            if path:
+                return supply(rows, path, path, folder)
+            (folder / "info.json").write_text(metadata)
+            self.command(folder, ytdlp + ["--load-info-json", "info.json", "--newline",
+                                         "--progress-delta", "0.5", "-o", "video.%(ext)s"])
+            source, = folder.glob("video.*")
+
+        kind, ext, resolution = probe(source)
+        if platform and kind != "video":
+            raise ValueError("expected video")
+        if not platform:
+            stem = f"{kind}-{digest}"
+        if resolution > 1080:
+            # 1080p refers to the short edge, including portrait footage.
+            scale = "scale='if(gt(iw,ih),-2,1080)':'if(gt(iw,ih),1080,-2)'"
+            self.command(folder, ["ffmpeg", "-v", "error", "-nostdin", "-protocol_whitelist", "file",
+                                  "-i", source.name, "-vf", scale, "scaled.mp4"])
+            source = folder / "scaled.mp4"
+            kind, ext, resolution = probe(source)
+        FILES.mkdir(exist_ok=True)
+        supply(rows, FILES / f"{stem}.{ext}", source, folder)
+
+    def work(self):
+        attempts, ready, cooldown = {}, {}, {}
+        while not self.stop.is_set():
+            pending = {}
+            for mark, row, url in checklist():
+                if mark == " " and url:
+                    pending.setdefault(url, set()).add(row)
+            now = time.monotonic()
+            failed = retry = 0
+            for url, rows in pending.items():
+                try:
+                    host = service(url)
+                except ValueError:
+                    failed += 1
+                    continue
+                when = max(ready.get(url, 0), cooldown.get(host, 0))
+                if when == math.inf:
+                    failed += 1
+                elif when > now:
+                    retry = min(retry or when, when)
+                else:
+                    break
+            else:
+                self.retry, self.failed = retry, failed
+                self.active = False
+                self.stop.wait(1)
+                continue
+
+            self.percent = ""
+            self.active = True
+            try:
+                with tempfile.TemporaryDirectory(dir=".") as tmp:
+                    self.download(url, rows, Path(tmp))
+            except Retry as error:
+                waits = (600, 1200, 2400, 3600) if error.limited else (5, 30, 120)
+                counts = attempts.setdefault(url, [0, 0])
+                n = counts[error.limited]
+                counts[error.limited] += 1
+                delay = max(error.delay, waits[min(n, len(waits) - 1)])
+                when = time.monotonic() + delay
+                if error.limited:
+                    cooldown[host] = when
+                ready[url] = when if n < len(waits) and sum(counts) < 5 else math.inf
+            except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+                ready[url] = math.inf
+
+
+def media_size():
+    size = 0
+    for path in FILES.rglob("*"):
+        try:
+            if not path.is_symlink() and path.is_file():
+                size += path.stat().st_size
+        except OSError:
+            pass
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if size < 1000 or unit == "TB":
+            return f"{size:g} B" if unit == "B" else f"{size:.1f} {unit}"
+        size /= 1000
 
 
 def cells(char):
@@ -92,16 +385,25 @@ def wrap(text, width):
         yield line[start:]
 
 
-def header(title, width, tasks):
+def header(title, width, tasks, activity, size):
     title = title.removeprefix("film/")
     done = sum(mark == "x" for mark, *_ in tasks)
     total = sum(mark != "!" for mark, *_ in tasks)
     count = f"{done}/{total}"
-    progress = f"Media  {count}" if width >= len(count) + 15 else count
-    left = max(0, width - len(progress))
+    room = width - len(count)
+    if activity and room >= len(activity) + 2:
+        activity += "  "
+        room -= len(activity)
+    else:
+        activity = ""
+    if room >= 7:
+        count = "Media  " + count
+        room -= 7
+    size = "  " + size if room >= len(size) + 2 else ""
+    left = max(0, room - len(size))
     title = next(wrap(title, left - 1), "") if left > 1 else ""
-    padding = " " * (left - sum(map(cells, title)))
-    return "\x1b[1m" + title + padding + link(progress[:width], MEDIA) + RESET
+    padding = " " * max(0, left - sum(map(cells, title)))
+    return "\x1b[1m" + title + padding + activity + link(count[:width], MEDIA) + size + RESET
 
 
 @lru_cache(maxsize=24)
@@ -130,9 +432,8 @@ def thumbnail(path, stamp):
     return data, h / w / 2, duration
 
 
-def document(title, width, height):
+def document(width, height):
     """Lay out the whole list. Row keys keep a reader in place as files arrive."""
-    tasks = list(checklist())
     lines, pictures = [], []
 
     def section(number, name):
@@ -185,14 +486,6 @@ def document(title, width, height):
         intro = re.split(r"\n\s*\n", intro.split("## ", 1)[0].strip(), maxsplit=1)[0]
         for i, line in enumerate(wrap(intro, width)):
             lines.append((("intro", i), line))
-        lines.append(("media", ""))
-        occurrences = Counter()
-        for mark, label, url in tasks:
-            occurrences[label, url] += 1
-            symbol = {"x": "\x1b[32m✓", " ": "\x1b[2m□", "!": "\x1b[33m!"}[mark]
-            for i, line in enumerate(wrap(label, width - 3)):
-                prefix = "   " if i else symbol + RESET + "  "
-                lines.append(((label, url, occurrences[label, url], i), prefix + link(line, url)))
     if Path("build").is_dir() or OUTPUT.is_file():
         section(5, "Build & Review")
         if Path("build").is_dir():
@@ -200,7 +493,7 @@ def document(title, width, height):
         if OUTPUT.is_file():
             duration = gallery([OUTPUT])
             lines.append((OUTPUT, link((OUTPUT.name + duration)[:width], OUTPUT)))
-    return header(title, width, tasks), lines, pictures
+    return lines, pictures
 
 
 def send(keys, data=b""):
@@ -254,7 +547,7 @@ def draw(lines, pictures, uploaded):
 EVENT = re.compile(rb"\x1b(?:[\[O]([0-9;<]*[A-Za-z~])|_Gi=(\d+)[^\x1b]*?;([^\x1b]*)\x1b\\)")
 
 
-def run(title):
+def run(title, downloads):
     offset, follow = 0, True
     lines, pending, uploaded = [], set(), {}
     buffer = b""
@@ -272,7 +565,8 @@ def run(title):
             root = file_root()
             size = current
             height = max(1, size.lines - 2)
-            heading, lines, pictures = document(title, max(1, size.columns), height)
+            tasks, space = list(checklist()), media_size()
+            lines, pictures = document(max(1, size.columns), height)
             bottom = max(0, len(lines) - height)
             if follow:
                 offset = bottom
@@ -290,6 +584,7 @@ def run(title):
                     pending.clear()
                     last_view = None
 
+        heading = header(title, size.columns, tasks, downloads.status(now), space)
         if last_header != (size, heading):
             print(HOME + "\x1b[2K" + heading + "\x1b[2;1H\x1b[2m" +
                   "─" * size.columns + RESET, end="", flush=True)
@@ -301,7 +596,8 @@ def run(title):
             retry = time.monotonic() + 30
             last_view = view
 
-        if not select.select([sys.stdin], [], [], max(0, poll - time.monotonic()))[0]:
+        wait = max(0, poll - time.monotonic())
+        if not select.select([sys.stdin], [], [], min(wait, 0.1) if downloads.active else wait)[0]:
             continue
         chunk = os.read(sys.stdin.fileno(), 4096)
         if not chunk:
@@ -331,15 +627,21 @@ def run(title):
 
 
 def main():
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit())
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, lambda *_: sys.exit())
     old = termios.tcgetattr(sys.stdin)
+    downloads = Downloads()
+    worker = threading.Thread(target=downloads.work)
+    worker.start()
     try:
         tty.setcbreak(sys.stdin, termios.TCSANOW)
         print("\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[?1000h\x1b[?1006h\x1b[2J", end="", flush=True)
-        run(sys.argv[1])
+        run(sys.argv[1], downloads)
     except KeyboardInterrupt:
         pass
     finally:
+        downloads.stop.set()
+        worker.join()
         termios.tcsetattr(sys.stdin, termios.TCSANOW, old)
         print("\x1b[?1006l\x1b[?1000l\x1b[?7h\x1b[?25h\x1b[?1049l", end="", flush=True)
 

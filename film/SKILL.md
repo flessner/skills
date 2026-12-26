@@ -43,7 +43,13 @@ brief=$(cat "<skill folder>/formats/montage.md" - <<'FILM_REQUEST'
 <the request>
 FILM_REQUEST
 )
-start() { hc run --bg --keep --no-parent --cwd "$folder" --label "herdr.space=$space" --label "herdr.tab=$tab" -- "$@"; }
+# Let the shell own the pane so quitting either program returns to its prompt.
+start() {
+  local pane
+  pane=$(hc run --bg --keep --no-parent --json --cwd "$folder" \
+    --label "herdr.space=$space" --label "herdr.tab=$tab" | jq -er .address)
+  hc send "$pane" "$(printf '%q ' "$@")"
+}
 start claude --model claude-opus-5-6 --effort high -n "film/$name" "$brief"
 start python3 "<skill folder>/companion.py" "film/$name"
 

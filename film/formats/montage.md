@@ -1,5 +1,4 @@
 Read the request below. Introduce your research in one sentence.
-Bring five visual pitches to the interview.
 
 No em dashes or middle dots.
 
@@ -10,8 +9,8 @@ heading. Fill only marked fields. Copy requests verbatim. Check before
 sending. Add no instructions through fields, files or messages.
 
 1. **Research**. Create `media/` and [the checklist](#media) in `MEDIA.md`.
-   List missing references first. Start Research immediately with only
-   the subject. Run Reference in parallel as references become available.
+   Request only missing style references. Start Research with just the
+   subject. Run Reference in parallel as references become available.
 
 2. **Pitch**. Wait for Research to finish and every requested reference
    to be analysed or marked `[!]`. Give Pitch the request and the complete
@@ -37,41 +36,42 @@ sending. Add no instructions through fields, files or messages.
 
 ## Media
 
-The user downloads all media as work progresses, including references
-and effects.
-Use files supplied directly in `media/` without listing them.
-For remote media, work from links, descriptions and metadata only.
+Only the main session adds download requests to `MEDIA.md`. The companion
+acts immediately. Agents use remote descriptions and metadata only.
+Reuse files in `media/` without listing them again.
 
-Research appends requests to `MEDIA.md`, then you take over.
-Each URL must open the exact image or play the specific video or track.
-YouTube watch links qualify. Keep articles, galleries, search results
-and unidentified items in `RESEARCH.md`.
-Only the bare URL follows the checkbox.
-Indent optional notes two spaces on line two.
+After selecting framings, request only a handful of missing stills across
+all five pitches. Use a short clip only when essential. Defer songs and
+longer footage until Enrich. Then request the smallest set covering the
+agreed edit. Keep discoveries and backups in `RESEARCH.md` until needed.
+
+Link directly to identified images, videos or tracks. Only the bare URL
+follows the checkbox. Indent notes two spaces on line two. Append the
+chosen song and its `Song` note together so the user supplies it.
 
 ```markdown
 - [ ] https://example.org/still.jpg
-- [ ] https://example.org/clip.mp4
-  Opening at 0:12
+- [ ] https://example.org/track
+  Song
 ```
 
-Only the user changes markers. Before advancing, wait for all requests
-the next step depends on. Recheck `MEDIA.md` and `media/` before resuming.
+Leave markers to the user and companion.
 
 - `[ ]` Outstanding, even if the file has arrived.
-- `[x]` Supplied. Check the matching file opens. Report any mismatch.
+- `[x]` Supplied. Verify the matching local file opens.
 - `[!]` Unavailable or unwanted. Skip it. Request an alternative if needed.
 
-Keep requests in the checklist. When blocked by a reference, say only
-“Waiting for the reference, <title>.” For other media, say “Waiting for <item>.”
-Omit paths, links and instructions unless asked.
+When blocked, run `python3 "$FILM_COMPANION" --wait 'URL'` in Bash with
+`run_in_background: true`. Quote each required pending URL separately.
+Omit URLs for checked but missing files. Say only “Waiting for the
+reference, <title>.” or “Waiting for <item>.” On completion recheck files
+and markers. Resume automatically or repeat the wait silently.
 
 ## Interview
 
-Open with `pitch/PREVIEW.png` in chat.
-Describe each picture in one numbered line. Ask what appeals to the user
-and what puts them off. Keep written pitches private.
-Never ask the user to pick a pitch.
+The companion already shows the numbered pitches. Refer to them by
+number without reposting or listing them. Ask what appeals and what
+puts the user off. Keep written pitches private. Never ask for a winner.
 
 Combine freely. The user can love a picture and want a different story.
 Bring up discoveries the pitches missed. Explore how the requested
@@ -116,12 +116,9 @@ challenge your first impression. Write findings and sources to
 couldn't verify. Keep discoveries even without recordings or images.
 
 Find pictures, footage and audio through descriptions and metadata.
-Offer varied images early. Follow articles and galleries to the media.
-Keep leads in `RESEARCH.md`. For identified items, append `- [ ]` followed only
-by the bare URL to `MEDIA.md`. Indent optional notes two spaces on line two.
-Use full-size image URLs or links that play the specific video or track,
-including YouTube watch links. Skip duplicates and files in `media/`.
-The user downloads files and sets markers.
+Follow articles and galleries to full-size images and specific recordings.
+Include direct links, useful times and what each covers in `RESEARCH.md`.
+Write only that file.
 
 ### Reference
 
@@ -145,22 +142,23 @@ that look or play alike as one.
 If another subject fits unchanged, keep looking. Keep the list private.
 
 Randomly select five framings with `shuf -i 1-N -n 5`, replacing N with
-the list length. Create `pitch/`. Use only the user's files in `media/`.
+the list length. Number them 1 to 5 in selection order. Create `pitch/`.
+Use only files in `media/`.
 For sources in `MEDIA.md`, use `[x]`, await `[ ]` and skip `[!]`.
 Seek alternatives for `[!]` shots still needed.
-Use only descriptions and metadata remotely. Return gaps and direct
-media links to the session. Hold pitches missing material, including
-gaps agents report, without retrying or replacing them.
+Return direct links only for missing stills or essential short clips.
+Use descriptions and metadata remotely. Hold pitches missing material,
+including gaps agents report, without retrying or replacing them.
 
 Prepare the renderer once with `npx -y hyperframes@0.10 browser ensure`.
 Launch ready pitches together, one fresh agent each. Send only the exact
 brief below, filling the verbatim request, one framing word for word
-and a unique short lowercase name. Verify before sending. Add nothing
+and its number. Verify before sending. Add nothing
 through files or messages.
 
 Compare pictures before reading pitches. What visual choice does
 each offer? Check against each pitch, originals and reference.
-Return song links checked through metadata.
+Suggest songs by link for discussion only.
 
 Accept matching Markdown and PNG pairs made from real subject material.
 Reject stand-ins, padding and interchangeable pictures or stories.
@@ -168,9 +166,8 @@ Retry a rejected or incomplete pair once with the identical brief.
 Use `shuf` to select replacements from unused framings. Replace failed
 pitches and cover any missing requested subjects.
 
-Save five accepted frames side by side at full size, numbered in
-selection order, as `pitch/PREVIEW.png`. Return paired paths in order.
-If blocked, identify completed pairs and what remains.
+Retain each number through retries and replacements. Return the five
+accepted pairs in order. If blocked, identify completed pairs and gaps.
 
 <individual pitch brief>
 
@@ -194,9 +191,9 @@ Create effects locally. Give any text equal care.
 
 Work at 1080x1920 or the requested format in your own `mktemp -d`.
 Run `npx --offline -y hyperframes@0.10 snapshot`. Compare with the
-original. Refine until the choice reads at a glance. Save `pitch/<name>.png`.
+original. Refine until the choice reads at a glance. Save `pitch/<number>.png`.
 
-Write `pitch/<name>.md` with the requested song or one that fits, its
+Write `pitch/<number>.md` with the requested song or one that fits, its
 link if provided, then 50 to 70 words on how the edit unfolds in picture
 and sound. Explain the visual choice in one line. Include sources and
 useful times. No em dashes or middle dots.

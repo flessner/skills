@@ -5,9 +5,9 @@ description: Launch film sessions when the user says "film".
 
 Your only task is to open one tab per film and report the result.
 
-The command starts each session in an empty project folder. The session
-is already briefed to create `media/` and list direct links in `MEDIA.md`.
-Only the user downloads and adds source files to `media/` as work progresses.
+Each session starts in an empty project folder. It creates `media/` and
+requests missing files through `MEDIA.md`. The user and companion supply
+the files. No media is needed to launch.
 
 1. **Split** by film, keeping subjects that belong in the same film together.
    Ask only when the subject is missing or the grouping is unclear.
@@ -54,7 +54,7 @@ start() {
     --label "herdr.space=$space" --label "herdr.tab=$tab" | jq -er .address)
   hc send "$pane" "$(printf '%q ' "$@")"
 }
-start claude --model claude-opus-5-6 --effort high -n "film/$name" "$brief"
+start env FILM_COMPANION="<skill folder>/companion.py" claude --model claude-opus-5-6 --effort high -n "film/$name" "$brief"
 start python3 "<skill folder>/companion.py" "film/$name"
 
 # Core has no command for a tab's name, so set it in its stored layout.

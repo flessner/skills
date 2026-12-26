@@ -29,7 +29,6 @@ MEDIA = Path("MEDIA.md")
 FILES = Path("media")
 BOARD = Path("BOARD.md")
 PITCH = Path("pitch")
-PREVIEW = PITCH / "PREVIEW.png"
 OUTPUT = Path("OUTPUT.mp4")
 HOME = "\x1b[H"
 RESET = "\x1b[0m"
@@ -97,6 +96,36 @@ def checklist():
                    for text in (description, row[1])):
                 url = None
         yield mark.lower(), row, url and url[0]
+
+
+def wait_for_media(urls):
+    """Wake the session on a requested decision, or on a late file arrival."""
+    if urls:
+        # Match the raw row even when automatic downloads are disabled for it.
+        pending = set(urls)
+        while True:
+            for mark, (line, _), _ in checklist():
+                if mark in ("x", "!") and line.strip().split(maxsplit=2)[-1] in pending:
+                    print(line)
+                    return
+            time.sleep(1)
+
+    # A user may tick a row before copying its file. Bound the wait in case
+    # the copy finished between the session's last check and this call.
+    def files():
+        state = {}
+        for path in (MEDIA, *FILES.rglob("*")):
+            try:
+                state[path] = path.stat().st_mtime_ns
+            except FileNotFoundError:
+                pass
+        return state
+
+    before = files()
+    for _ in range(60):
+        time.sleep(1)
+        if files() != before:
+            break
 
 
 def supply(rows, path, source, folder):
@@ -424,7 +453,7 @@ def thumbnail(path, stamp):
             png.seek(-8, os.SEEK_END)
             if png.read() != b"IEND\xaeB`\x82":
                 raise ValueError("unfinished PNG")
-    width = 1000 if path == PREVIEW else 480 if path == OUTPUT else 200
+    width = 480 if path == OUTPUT else 200
     command += ["-i", path, "-frames:v", "1", "-vf", f"scale='min(iw,{width})':-1",
                 "-pix_fmt", "rgb24", "-c:v", "png", "-f", "image2pipe", "-"]
     data = subprocess.check_output(command)
@@ -448,6 +477,9 @@ def document(width, height):
         cell = max(1, (width + 1) // columns - 1)
         for start in range(0, len(paths), columns):
             group = paths[start:start + columns]
+            if group[0].parent == PITCH and group[0].stem.isdecimal():
+                labels = [path.stem.center(cell) for path in group]
+                lines.append((("labels", start), " ".join(labels)))
             top = len(lines)
             tallest = 0
             for index, path in enumerate(group):
@@ -475,19 +507,20 @@ def document(width, height):
 
     if PITCH.is_dir():
         section(2, "Pitch")
-        gallery(sorted(path for path in PITCH.glob("*.png") if path != PREVIEW), 5)
-    if PREVIEW.is_file():
-        section(3, "Interview")
-        gallery([PREVIEW])
+        numbered = [PITCH / f"{n}.png" for n in range(1, 6)]
+        if any(path.is_file() for path in numbered):
+            gallery(numbered, 5)
+        else:
+            gallery(sorted(p for p in PITCH.glob("*.png") if p.name != "PREVIEW.png"), 5)
     if BOARD.is_file():
-        section(4, "Draft")
+        section(3, "Draft")
         lines.append((BOARD, link(BOARD.name, BOARD)))
         intro = re.sub(r"^(?:# |Format:).*\n?", "", read(BOARD), flags=re.M)
         intro = re.split(r"\n\s*\n", intro.split("## ", 1)[0].strip(), maxsplit=1)[0]
         for i, line in enumerate(wrap(intro, width)):
             lines.append((("intro", i), line))
     if Path("build").is_dir() or OUTPUT.is_file():
-        section(5, "Build & Review")
+        section(4, "Build & Review")
         if Path("build").is_dir():
             lines.append(("build", link("build/", Path("build"))))
         if OUTPUT.is_file():
@@ -650,4 +683,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--wait"]:
+        wait_for_media(sys.argv[2:])
+    else:
+        main()

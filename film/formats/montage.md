@@ -46,9 +46,13 @@ Research appends requests to `MEDIA.md`, then you take over.
 Each URL must open the exact image or play the specific video or track.
 YouTube watch links qualify. Keep articles, galleries, search results
 and unidentified items in `RESEARCH.md`.
+Only the bare URL follows the checkbox.
+Indent optional notes two spaces on line two.
 
 ```markdown
-- [ ] <item and useful times> <direct URL>
+- [ ] https://example.org/still.jpg
+- [ ] https://example.org/clip.mp4
+  Opening at 0:12
 ```
 
 Only the user changes markers. Before advancing, wait for all requests
@@ -113,10 +117,10 @@ couldn't verify. Keep discoveries even without recordings or images.
 
 Find pictures, footage and audio through descriptions and metadata.
 Offer varied images early. Follow articles and galleries to the media.
-Keep leads in `RESEARCH.md`. Append `- [ ]` requests to `MEDIA.md` only
-for identified items. Give a description, useful times and the full-size
-image URL or a link that plays the specific video or track, such as a
-YouTube watch link. Skip duplicates and files already in `media/`.
+Keep leads in `RESEARCH.md`. For identified items, append `- [ ]` followed only
+by the bare URL to `MEDIA.md`. Indent optional notes two spaces on line two.
+Use full-size image URLs or links that play the specific video or track,
+including YouTube watch links. Skip duplicates and files in `media/`.
 The user downloads files and sets markers.
 
 ### Reference

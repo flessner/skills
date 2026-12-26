@@ -15,8 +15,8 @@ through fields, messages or files.
    already supplied into `media/`. When research finishes, go straight to Pitch.
 
 2. **Pitch**. Give Pitch the request and the entire Individual pitch brief
-   with its fields still blank. Pitch runs the five agents and checks their
-   work. Take the results straight into the interview.
+   with its fields still blank. Pitch prepares the source images, runs the
+   five agents and checks their work. Take the results into the interview.
 
 3. **Interview**. Read `RESEARCH.md`, `REFERENCE.md` if present and the
    returned pitches in order. Use the [interview](#interview) to settle
@@ -44,10 +44,10 @@ through fields, messages or files.
 
 ## Interview
 
-Open `pitch/PREVIEW.png` in chat if available. The companion displays
-the same image. Describe each picture in one numbered line. Ask what draws
-the user in and what puts them off. If a preview is missing, say why and
-continue with what you have.
+Open `pitch/PREVIEW.png` in chat. The companion displays the same image.
+Describe each picture in one numbered line. Ask what draws the user in and
+what puts them off. If Pitch is blocked, report the specific failure and
+use the research to continue through the interview, Enrich and Draft.
 
 Take the pitches apart. Draw on any of them, the research and what occurs to
 you as the user answers. Never show the written pitches or ask them to pick
@@ -132,22 +132,33 @@ would play much alike, even if they cover different facts, count them as one
 and keep looking. Keep the numbered list private.
 
 Draw five with `shuf -i 1-N -n 5`, replacing N with the count. Create `pitch/`.
-Start five fresh sub-agents together. Send only the brief below, filling in
-the original request, its one framing word for word and a unique short
-lowercase name. Check each against the original before sending. Keep the
-rest verbatim. Add nothing through files or messages.
+
+Gather real source images for the five framings in a shared `mktemp -d`.
+Use full-size published stills, sampled frames or supplied images in the
+requested medium. Follow the research links and search further as needed.
+Open the files. If a framing has no usable image, draw a replacement
+with `shuf` from the unused framings and check its sources too.
+Leave full videos and songs at source. Keep `media/` for user-supplied files.
+
+Start five fresh sub-agents together. Send only the brief below. Fill in
+the original request, one framing word for word, a unique short lowercase
+name and the absolute paths and source links for that framing's images.
+Leave the choice of shot to the agent. Check each brief against the original
+before sending. Keep the rest verbatim. Add nothing through files or messages.
 
 Open the pictures together before reading the pitches. Identify the visual
 choice each one offers the user. If a layout repeats, what earns it each time?
 Then check each picture against its pitch, sources and any style reference.
-Accept only finished frames that show the proposed treatment of the actual
-subject. Retry a rejected picture or technical failure once with the
-identical brief. Keep good written pitches even when a picture is missing.
-Replace weak or similar pitches by drawing with `shuf` from unused framings.
-Cover every subject across the set. If the pool runs out, show what worked.
-Save the available pictures side by side at full size, numbered in draw order,
-as `pitch/PREVIEW.png`. Skip the sheet if none worked. Return the pitch and
-picture filenames in order and explain any gaps.
+Accept only a matching Markdown and PNG pair whose finished composition
+shows the proposed treatment of the actual subject. Reject stand-ins and
+layouts padded to fill space. Retry an incomplete or rejected pair once
+with the identical brief. Replace failed or similar pitches with another
+draw as above. Cover every subject across the set.
+
+Save the five accepted frames side by side at full size, numbered in draw
+order, as `pitch/PREVIEW.png`. Return the paired filenames in order. If a
+shared failure or an exhausted pool prevents five, report the blocker and
+identify the completed pairs.
 
 <individual pitch brief>
 
@@ -155,15 +166,16 @@ picture filenames in order and explain any gaps.
 
 Request: <request>
 Framing: <framing>
+Source images: <sources>
 
-Develop this pitch independently. Show its look in one frame, as if someone
-paused the finished edit at the moment that best expresses it.
+Deliver a finished visual composition and its written pitch. Show the look
+in one frame, as if the edit were paused at the moment that best expresses it.
 
-Read `RESEARCH.md` and `REFERENCE.md` if present. Open full-size stills or
-sample frames of the subject in the requested medium. Follow the research
-links, look for published scene stills, or use material already in `media/`.
-Search further as needed. Choose a shot with the detail and space to carry
-the composition. Leave full videos and songs at source.
+Read `RESEARCH.md` and `REFERENCE.md` if present. Open the source images.
+Choose independently. Find a shot in the requested medium with the detail
+and space to carry the composition. Look further for a better still or
+sampled frame if needed. If a shot is unavailable, choose another moment
+true to the framing.
 
 Compose and colour the shot as you would in the cut. Let the source image
 carry the frame. Follow the reference's technique as closely as requested
@@ -179,9 +191,7 @@ then 50 to 70 words on how the edit unfolds in picture and sound. Add a
 line on what the visual choice does for this moment, sources and useful
 times. No em dashes or middle dots.
 
-If a shot is unavailable, try another source or moment true to the framing.
-If none works, keep the written pitch and omit the picture. Never submit
-a stand-in. Return only file paths and any gaps.
+Verify both files. Return only their paths. Never submit a stand-in.
 
 ### Enrich
 

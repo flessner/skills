@@ -10,22 +10,22 @@ heading. Fill only marked fields. Copy requests verbatim. Check before
 sending. Add no instructions through fields, files or messages.
 
 1. **Research**. Create `media/` and [the checklist](#media) in `MEDIA.md`.
-   Prioritise requested media and references.
-   Give Research only the subject. Run Reference once its source is ready.
+   List missing references first. Start Research immediately with only
+   the subject. Run Reference in parallel as references become available.
 
-2. **Pitch**. After Research, give Pitch the request and the entire
-   Individual pitch brief with its fields blank. Resume pending pitches
-   with the same Pitch agent.
+2. **Pitch**. Wait for Research to finish and every requested reference
+   to be analysed or marked `[!]`. Give Pitch the request and the complete
+   unfilled Individual pitch brief. Resume pending pitches with Pitch.
 
-3. **Interview**. Read `RESEARCH.md`, `REFERENCE.md` if present and the
-   pitches in order. [Interview](#interview) the user.
+3. **Interview**. Wait for all five finished visual pitches. Read
+   `RESEARCH.md`, `REFERENCE.md` if present and the pitches in order.
+   [Interview](#interview) the user.
 
 4. **Enrich**. Pass the request and interview, including chosen options,
    picture reactions and accepted pitch paths.
 
-5. **Draft**. Write [the board](#board). Cover the entire edit, including
-   the song, with available files and outstanding requests. Ask about
-   gaps that would change the film. Update filenames as files arrive.
+5. **Draft**. Wait until requests for agreed media, including the song,
+   are resolved. Ask about gaps that change the film. Write [the board](#board).
 
 6. **Build**. Start when all required sources are ready locally.
    Keep the builder for changes.
@@ -37,12 +37,12 @@ sending. Add no instructions through fields, files or messages.
 
 ## Media
 
-The user downloads all media, including references and effects.
-Share media paths or explain collection only when asked.
+The user downloads all media as work progresses, including references
+and effects.
 Use files supplied directly in `media/` without listing them.
 For remote media, work from links, descriptions and metadata only.
 
-Research appends requests to `MEDIA.md`. Then take over.
+Research appends requests to `MEDIA.md`, then you take over.
 Each URL must open the exact image or play the specific video or track.
 YouTube watch links qualify. Keep articles, galleries, search results
 and unidentified items in `RESEARCH.md`.
@@ -51,20 +51,20 @@ and unidentified items in `RESEARCH.md`.
 - [ ] <item and useful times> <direct URL>
 ```
 
-Only the user changes markers. For each task, wait until all requests
-it depends on are resolved. Continue independent work.
+Only the user changes markers. Before advancing, wait for all requests
+the next step depends on. Recheck `MEDIA.md` and `media/` before resuming.
 
 - `[ ]` Outstanding, even if the file has arrived.
 - `[x]` Supplied. Check the matching file opens. Report any mismatch.
 - `[!]` Unavailable or unwanted. Skip it. Request an alternative if needed.
 
-If nothing can proceed, name only the blocking items and wait. Recheck
-`MEDIA.md` and `media/` before resuming.
+Keep requests in the checklist. When blocked, say only
+“Waiting for <item or reference title>.”
+Omit paths, links and instructions unless asked.
 
 ## Interview
 
-Start with research while pictures are pending.
-Show `pitch/PREVIEW.png` in chat when ready.
+Open with `pitch/PREVIEW.png` in chat.
 Describe each picture in one numbered line. Ask what appeals to the user
 and what puts them off. Keep written pitches private.
 Never ask the user to pick a pitch.
@@ -142,11 +142,11 @@ If another subject fits unchanged, keep looking. Keep the list private.
 
 Randomly select five framings with `shuf -i 1-N -n 5`, replacing N with
 the list length. Create `pitch/`. Use only the user's files in `media/`.
-For sources in `MEDIA.md`, use `[x]`, await `[ ]` and seek alternatives
-for `[!]`. Use only descriptions and metadata remotely.
-Return gaps and direct media links to the session. Hold pitches
-awaiting reference analysis or material, including gaps agents report,
-without retrying or replacing them.
+For sources in `MEDIA.md`, use `[x]`, await `[ ]` and skip `[!]`.
+Seek alternatives for `[!]` shots still needed.
+Use only descriptions and metadata remotely. Return gaps and direct
+media links to the session. Hold pitches missing material, including
+gaps agents report, without retrying or replacing them.
 
 Prepare the renderer once with `npx -y hyperframes@0.10 browser ensure`.
 Launch ready pitches together, one fresh agent each. Send only the exact

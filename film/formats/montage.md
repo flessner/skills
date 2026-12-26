@@ -10,7 +10,7 @@ heading. Fill only marked fields. Copy requests verbatim. Check before
 sending. Add no instructions through fields, files or messages.
 
 1. **Research**. Create `media/` and [the checklist](#media) in `MEDIA.md`.
-   Share both full paths once. List missing sources and references first.
+   Prioritise requested media and references.
    Give Research only the subject. Run Reference once its source is ready.
 
 2. **Pitch**. After Research, give Pitch the request and the entire
@@ -38,15 +38,17 @@ sending. Add no instructions through fields, files or messages.
 ## Media
 
 The user downloads all media, including references and effects.
+Share media paths or explain collection only when asked.
 Use files supplied directly in `media/` without listing them.
 For remote media, work from links, descriptions and metadata only.
 
-Research adds links to `MEDIA.md` as it goes. Then take over, adding
-leads from every step. Append only new requests, with useful times
-where available.
+Research appends requests to `MEDIA.md`. Then take over.
+Each URL must open the exact image or play the specific video or track.
+YouTube watch links qualify. Keep articles, galleries, search results
+and unidentified items in `RESEARCH.md`.
 
 ```markdown
-- [ ] <description> <URL>
+- [ ] <item and useful times> <direct URL>
 ```
 
 Only the user changes markers. For each task, wait until all requests
@@ -56,7 +58,7 @@ it depends on are resolved. Continue independent work.
 - `[x]` Supplied. Check the matching file opens. Report any mismatch.
 - `[!]` Unavailable or unwanted. Skip it. Request an alternative if needed.
 
-If nothing can proceed, name the missing items and wait. Recheck
+If nothing can proceed, name only the blocking items and wait. Recheck
 `MEDIA.md` and `media/` before resuming.
 
 ## Interview
@@ -109,18 +111,20 @@ challenge your first impression. Write findings and sources to
 `RESEARCH.md`, including unusual details, quotes, figures and what you
 couldn't verify. Keep discoveries even without recordings or images.
 
-Find links to pictures, footage and audio through descriptions and
-metadata. The user downloads the files. Offer varied images early.
-Append `- [ ]` entries to `MEDIA.md` with descriptions, useful times
-and direct links. Only the user changes markers.
-Skip duplicates and material already in `media/`. Preserve user edits.
+Find pictures, footage and audio through descriptions and metadata.
+Offer varied images early. Follow articles and galleries to the media.
+Keep leads in `RESEARCH.md`. Append `- [ ]` requests to `MEDIA.md` only
+for identified items. Give a description, useful times and the full-size
+image URL or a link that plays the specific video or track, such as a
+YouTube watch link. Skip duplicates and files already in `media/`.
+The user downloads files and sets markers.
 
 ### Reference
 
 Study <reference> in `media/`. Sample frames closely enough to follow
 cuts against sound. Briefly compare related work, especially by the same
 creator. Use local media and remote descriptions only. For sources in
-`MEDIA.md`, study only `[x]` files. Return other leads as links.
+`MEDIA.md`, study only `[x]` files. Return links to specific media.
 Write observations, source and useful times to `REFERENCE.md`. Distinguish
 recurring choices from those particular to this reference. Flag gaps.
 
@@ -140,7 +144,7 @@ Randomly select five framings with `shuf -i 1-N -n 5`, replacing N with
 the list length. Create `pitch/`. Use only the user's files in `media/`.
 For sources in `MEDIA.md`, use `[x]`, await `[ ]` and seek alternatives
 for `[!]`. Use only descriptions and metadata remotely.
-Return gaps and links to the session. Hold pitches
+Return gaps and direct media links to the session. Hold pitches
 awaiting reference analysis or material, including gaps agents report,
 without retrying or replacing them.
 
@@ -204,8 +208,8 @@ Read the accepted pitches, `MEDIA.md`, `RESEARCH.md` and `REFERENCE.md`
 if present. Follow up on interview discoveries. Check facts, omissions
 and feasibility in the requested medium. Correct
 `RESEARCH.md`. Use remote descriptions and local files only. Inspect
-listed files only when marked `[x]`. Return corrections, gaps and links
-for the user, including alternatives for `[!]` items still needed.
+listed files only when marked `[x]`. Return corrections, gaps and direct
+media links, including alternatives for `[!]` items still needed.
 Describe coverage and useful times.
 
 ### Build

@@ -3,9 +3,11 @@ name: film
 description: Launch film sessions when the user says "film".
 ---
 
-Your only job is to open one tab per film and report the result. The new
-session handles all film work. Skip project searches, media checks and
-reading the format yourself. The command passes it directly to the session.
+Your only task is to open one tab per film and report the result.
+
+The command starts each session in an empty project folder. The session
+is already briefed to create `media/` and list direct links in `MEDIA.md`.
+Only the user downloads and adds source files to `media/` as work progresses.
 
 1. **Split** by film, keeping subjects that belong in the same film together.
    Ask only when the subject is missing or the grouping is unclear.

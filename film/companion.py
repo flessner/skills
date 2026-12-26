@@ -93,6 +93,7 @@ def wrap(text, width):
 
 
 def header(title, width, tasks):
+    title = title.removeprefix("film/")
     done = sum(mark == "x" for mark, *_ in tasks)
     total = sum(mark != "!" for mark, *_ in tasks)
     count = f"{done}/{total}"

@@ -33,8 +33,8 @@ PREVIEW = PITCH / "PREVIEW.png"
 OUTPUT = Path("OUTPUT.mp4")
 HOME = "\x1b[H"
 RESET = "\x1b[0m"
-SPINNER = "·✢✳✶✻✽✻✶✳✢"
-CLAY = "\x1b[38;2;217;119;87m"
+SPINNER = "·✢*✶✻✽"
+CLAY = "\x1b[38;2;215;119;87m"
 
 
 @lru_cache(maxsize=1)
@@ -201,12 +201,15 @@ class Downloads:
     """One worker owns the queue. The terminal only reads its activity."""
     def __init__(self):
         self.stop = threading.Event()
-        self.active = False
+        self.started = None
         self.retry = self.failed = 0
 
     def status(self, now):
-        if self.active:
-            return CLAY, SPINNER[int(now * 10) % len(SPINNER)]
+        started = self.started
+        if started is not None:
+            # Ease into the smallest and largest glyphs over a two-second cycle.
+            phase = (1 - math.cos(math.pi * (now - started))) / 2
+            return CLAY, SPINNER[round(phase * (len(SPINNER) - 1))]
         if self.retry > now:
             minutes, seconds = divmod(math.ceil(self.retry - now), 60)
             return "\x1b[33m", f"◷ {minutes:02}:{seconds:02}"
@@ -322,11 +325,12 @@ class Downloads:
                     break
             else:
                 self.retry, self.failed = retry, failed
-                self.active = False
+                self.started = None
                 self.stop.wait(1)
                 continue
 
-            self.active = True
+            if self.started is None:
+                self.started = now
             try:
                 with tempfile.TemporaryDirectory(dir=".") as tmp:
                     self.download(url, rows, Path(tmp))
@@ -386,7 +390,7 @@ def header(title, width, tasks, status, size):
     color, activity = status
     if activity and room >= len(activity) + 2:
         room -= len(activity) + 2
-        activity = color + activity + "\x1b[39m  "
+        activity = RESET + color + activity + "\x1b[1;39m  "
     else:
         activity = ""
     if room >= 7:
@@ -582,8 +586,9 @@ def run(title, downloads):
 
         heading = header(title, size.columns, tasks, downloads.status(now), space)
         if last_header != (size, heading):
-            print(HOME + "\x1b[2K" + heading + "\x1b[2;1H\x1b[2m" +
-                  "─" * size.columns + RESET, end="", flush=True)
+            if last_header is None or last_header[0] != size:
+                print("\x1b[2;1H\x1b[2m" + "─" * size.columns + RESET, end="")
+            print(HOME + heading, end="", flush=True)
             last_header = size, heading
         images = tuple(visible(pictures, offset, height)) if pending or now - last_reply <= 3 else ()
         view = (tuple(text for _, text in lines[offset:offset + height]), images)
@@ -593,7 +598,9 @@ def run(title, downloads):
             last_view = view
 
         wait = max(0, poll - time.monotonic())
-        if not select.select([sys.stdin], [], [], min(wait, 0.1) if downloads.active else wait)[0]:
+        if downloads.started is not None:
+            wait = min(wait, 0.05)
+        if not select.select([sys.stdin], [], [], wait)[0]:
             continue
         chunk = os.read(sys.stdin.fileno(), 4096)
         if not chunk:

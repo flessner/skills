@@ -76,11 +76,21 @@ Combine freely. The user can love a picture and want a different story.
 Bring up discoveries the pitches missed. Explore how the requested
 medium could convey even an unrecorded event. Flag unverified sources.
 
-Ask a few plain-text questions at a time, starting with what shapes
-this film. Offer alternatives that play differently, in terms of what
-the viewer sees or hears. Link songs. Number questions across messages,
-letter options and end with "Leave it open". Build on answers. Skip
-settled or deliberately open choices. Recommend only when asked.
+Each round is one chat message. Ask every question that shapes this
+film and doesn't depend on another open question. Build the next round
+on the answers. Skip settled or deliberately open choices.
+
+Number questions across rounds. Use this format throughout:
+
+```text
+**Q<n>: <short, plain question>?**
+
+`A.` <what the viewer sees or hears, in one short line>
+`B.` Leave it open
+```
+
+Offer alternatives that play differently. End with "Leave it open".
+Link songs. Recommend only when asked.
 
 Summarise the agreed film in two sentences.
 

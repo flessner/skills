@@ -88,18 +88,13 @@ def checklist():
             mark = "!"
         label = re.sub(r"\[([^]]+)\]\((https?://\S+)\)", r"\1 \2", label)
         url = re.search(r"https?://[^\s>]+", label)
-        # Song requests are for the user to supply.
-        row = request(lines, i)
-        if url:
-            description = label.replace(url[0], "")
-            if any(re.match(r"[^\w]*(song|music|soundtrack|ost|track)\b", text, re.I)
-                   for text in (description, row[1])):
-                url = None
-        yield mark.lower(), row, url and url[0]
+        yield mark.lower(), request(lines, i), url and url[0]
 
 
-def supply(rows, path, source, folder):
+def resolve(rows, folder, path=None, source=None):
     """Edit only still-pending original rows, including duplicates."""
+    mark = "[x]" if path is not None else "[!]"
+    suffix = f" (`{path}`)" if path is not None else ""
     with MEDIA.open("rb") as current:
         fcntl.flock(current, fcntl.LOCK_EX)
         original = current.read()
@@ -109,7 +104,7 @@ def supply(rows, path, source, folder):
             body, note = request(lines, i)
             if (body, note) in rows:
                 ending = line[len(body):]
-                lines[i] = body.replace("[ ]", "[x]", 1) + f" (`{path}`)" + ending
+                lines[i] = body.replace("[ ]", mark, 1) + suffix + ending
                 changed = True
         if not changed:
             return
@@ -118,7 +113,7 @@ def supply(rows, path, source, folder):
         update.chmod(MEDIA.stat().st_mode)
         if not os.path.samefile(MEDIA, current.fileno()) or MEDIA.read_bytes() != original:
             return
-        if source != path:
+        if source is not None and source != path:
             os.link(source, path)
         if MEDIA.read_bytes() == original:
             update.replace(MEDIA)
@@ -208,10 +203,11 @@ class Downloads:
         if started is not None:
             # Ease into the smallest and largest glyphs over a two-second cycle.
             phase = (1 - math.cos(math.pi * (now - started))) / 2
-            return CLAY, SPINNER[round(phase * (len(SPINNER) - 1))]
-        if self.retry > now:
-            minutes, seconds = divmod(math.ceil(self.retry - now), 60)
-            return "\x1b[33m", f"◷ {minutes:02}:{seconds:02}"
+            activity = SPINNER[round(phase * (len(SPINNER) - 1))]
+            if self.retry > now:
+                minutes, seconds = divmod(math.ceil(self.retry - now), 60)
+                activity += f" ◷ {minutes:02}:{seconds:02}"
+            return CLAY, activity
         if self.failed:
             return "\x1b[31m", f"{self.failed} failed"
         return "", ""
@@ -253,7 +249,7 @@ class Downloads:
         for kind in ("image", "video", "audio"):
             path = cached(f"{kind}-{digest}", kind)
             if path:
-                return supply(rows, path, path, folder)
+                return resolve(rows, folder, path)
 
         platform = service(url) == "youtube.com"
         source = folder / "source"
@@ -273,13 +269,12 @@ class Downloads:
                      "-f", "bv+ba/b", "-S", "res:1080"]
             metadata = self.command(folder, ytdlp + ["--ies", "default,-generic", "-J", "--", url])
             info = json.loads(metadata)
-            if (info.get("entries") is not None or info.get("is_live")
-                    or "Music" in (info.get("categories") or [])):
-                raise ValueError("expected a single non-music recording")
+            if info.get("entries") is not None or info.get("is_live"):
+                raise ValueError("expected a single recording")
             stem = re.sub(r"[^a-zA-Z0-9_-]", "_", info["extractor"].lower() + "-" + info["id"])
             path = cached(stem, "video")
             if path:
-                return supply(rows, path, path, folder)
+                return resolve(rows, folder, path)
             (folder / "info.json").write_text(metadata)
             self.command(folder, ytdlp + ["--load-info-json", "info.json", "--no-progress",
                                          "-o", "video.%(ext)s"])
@@ -298,39 +293,44 @@ class Downloads:
             source = folder / "scaled.mp4"
             kind, ext, resolution = probe(source)
         FILES.mkdir(exist_ok=True)
-        supply(rows, FILES / f"{stem}.{ext}", source, folder)
+        resolve(rows, folder, FILES / f"{stem}.{ext}", source)
 
     def work(self):
         attempts, ready, cooldown = {}, {}, {}
+        failed = set()
         while not self.stop.is_set():
             pending = {}
-            for mark, row, url in checklist():
+            tasks = list(checklist())
+            failed.intersection_update(url for mark, _, url in tasks if mark == "!")
+            for mark, row, url in tasks:
                 if mark == " " and url:
                     pending.setdefault(url, set()).add(row)
             now = time.monotonic()
-            failed = retry = 0
+            retry = 0
             for url, rows in pending.items():
                 try:
                     host = service(url)
                 except ValueError:
-                    failed += 1
-                    continue
+                    host = None
+                    break
                 when = max(ready.get(url, 0), cooldown.get(host, 0))
-                if when == math.inf:
-                    failed += 1
-                elif when > now:
+                if when > now:
                     retry = min(retry or when, when)
                 else:
                     break
             else:
-                self.retry, self.failed = retry, failed
-                self.started = None
+                self.retry, self.failed = retry, len(failed)
+                if not retry:
+                    self.started = None
                 self.stop.wait(1)
                 continue
 
+            self.retry = 0
             if self.started is None:
                 self.started = now
             try:
+                if host is None:
+                    raise ValueError("invalid URL")
                 with tempfile.TemporaryDirectory(dir=".") as tmp:
                     self.download(url, rows, Path(tmp))
             except Retry as error:
@@ -342,9 +342,32 @@ class Downloads:
                 when = time.monotonic() + delay
                 if error.limited:
                     cooldown[host] = when
-                ready[url] = when if n < len(waits) and sum(counts) < 5 else math.inf
+                if n < len(waits) and sum(counts) < 5:
+                    ready[url] = when
+                    continue
             except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
-                ready[url] = math.inf
+                pass
+            else:
+                attempts.pop(url, None)
+                ready.pop(url, None)
+                continue
+
+            # A final failure must also release the session watching the checkbox.
+            attempts.pop(url, None)
+            ready.pop(url, None)
+            while not self.stop.is_set():
+                try:
+                    with tempfile.TemporaryDirectory(dir=".") as tmp:
+                        resolve(rows, Path(tmp))
+                    failed.add(url)
+                    break
+                except FileNotFoundError:
+                    break
+                except (OSError, UnicodeError):
+                    # Retry only the checklist write, never the exhausted download.
+                    self.started = None
+                    self.failed = len(failed) + 1
+                    self.stop.wait(1)
 
 
 def media_size():

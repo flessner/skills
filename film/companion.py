@@ -168,6 +168,14 @@ def service(url):
     return host
 
 
+BACKOFF = (600, 1200, 2400, 3600)
+
+
+class VerificationRequired(Exception):
+    def __init__(self, delay):
+        self.delay = delay
+
+
 class Retry(Exception):
     def __init__(self, limited, delay=0):
         self.limited, self.delay = limited, delay
@@ -187,21 +195,24 @@ class Downloads:
     def __init__(self):
         self.stop = threading.Event()
         self.started = None
-        self.retry = self.failed = 0
+        self.issues = 0, 0, 0
 
     def status(self, now):
+        waiting, failed, retry = self.issues
+        parts = []
+        if waiting:
+            parts.append(f"~{waiting}")
+        if failed:
+            parts.append(f"!{failed}")
         started = self.started
         if started is not None:
             # Ease into the smallest and largest glyphs over a two-second cycle.
             phase = (1 - math.cos(math.pi * (now - started))) / 2
-            activity = SPINNER[round(phase * (len(SPINNER) - 1))]
-            if self.retry > now:
-                minutes, seconds = divmod(math.ceil(self.retry - now), 60)
-                activity += f" ◷ {minutes:02}:{seconds:02}"
-            return CLAY, activity
-        if self.failed:
-            return "\x1b[31m", f"{self.failed} failed"
-        return "", ""
+            parts.append(SPINNER[round(phase * (len(SPINNER) - 1))])
+        elif now < retry < math.inf:
+            minutes, seconds = divmod(math.ceil(retry - now), 60)
+            parts.append(f"◷ {minutes:02}:{seconds:02}")
+        return ("\x1b[31m" if failed and not waiting else CLAY), " ".join(parts)
 
     def command(self, folder, args):
         """Keep subprocesses off the terminal and stop the whole group on exit."""
@@ -230,6 +241,12 @@ class Downloads:
                 delay = header[1].strip() if header else ""
                 transient = re.search(r"timed? ?out|connection reset|temporar|incomplete read", error, re.I)
             limited = status == "429" or re.search(r"rate.limit|too many requests", error, re.I)
+            if args[0] == "uvx" and "[youtube]" in error:
+                message = error.lower().replace("’", "'")
+                if "sign in to confirm you're not a bot" in message:
+                    raise VerificationRequired(retry_after(delay))
+                if "this content isn't available, try again later" in message:
+                    limited = True
             if limited or transient or status in ("408", "500", "502", "503", "504"):
                 raise Retry(bool(limited), retry_after(delay))
             raise ValueError("download failed")
@@ -288,44 +305,47 @@ class Downloads:
 
     def work(self):
         attempts, ready, cooldown = {}, {}, {}
-        failed = set()
+        challenges = 0
         while not self.stop.is_set():
             pending = {}
-            tasks = list(checklist())
-            failed.intersection_update(url for mark, _, url in tasks if mark == "!")
-            for mark, row, url in tasks:
-                if mark == " " and url:
-                    pending.setdefault(url, set()).add(row)
             now = time.monotonic()
-            retry = 0
-            for url, rows in pending.items():
+            waiting = failed = retry = 0
+            for mark, row, url in checklist():
+                if mark == "!":
+                    failed += 1
+                if mark != " " or not url:
+                    continue
                 try:
                     host = service(url)
                 except ValueError:
                     host = None
-                    break
                 when = max(ready.get(url, 0), cooldown.get(host, 0))
                 if when > now:
+                    waiting += 1
                     retry = min(retry or when, when)
                 else:
-                    break
-            else:
-                self.retry, self.failed = retry, len(failed)
-                if not retry:
-                    self.started = None
+                    pending.setdefault(url, set()).add(row)
+            self.issues = waiting, failed, retry
+            if not pending:
+                self.started = None
                 self.stop.wait(1)
                 continue
 
-            self.retry = 0
+            url, rows = next(iter(pending.items()))
             if self.started is None:
                 self.started = now
             try:
-                if host is None:
-                    raise ValueError("invalid URL")
+                host = service(url)
                 with tempfile.TemporaryDirectory(dir=".") as tmp:
                     self.download(url, rows, Path(tmp))
+            except VerificationRequired as error:
+                # Check once per interval for the whole service, then leave it paused.
+                delay = BACKOFF[challenges] if challenges < len(BACKOFF) else math.inf
+                cooldown[host] = time.monotonic() + max(error.delay, delay)
+                challenges += 1
+                continue
             except Retry as error:
-                waits = (600, 1200, 2400, 3600) if error.limited else (5, 30, 120)
+                waits = BACKOFF if error.limited else (5, 30, 120)
                 counts = attempts.setdefault(url, [0, 0])
                 n = counts[error.limited]
                 counts[error.limited] += 1
@@ -339,6 +359,8 @@ class Downloads:
             except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
                 pass
             else:
+                if host == "youtube.com":
+                    challenges = 0
                 attempts.pop(url, None)
                 ready.pop(url, None)
                 continue
@@ -350,14 +372,13 @@ class Downloads:
                 try:
                     with tempfile.TemporaryDirectory(dir=".") as tmp:
                         resolve(rows, Path(tmp))
-                    failed.add(url)
                     break
                 except FileNotFoundError:
                     break
                 except (OSError, UnicodeError):
                     # Retry only the checklist write, never the exhausted download.
                     self.started = None
-                    self.failed = len(failed) + 1
+                    self.issues = waiting, failed + 1, retry
                     self.stop.wait(1)
 
 
@@ -401,6 +422,8 @@ def header(title, width, tasks, status, size):
     count = f"{done}/{total}"
     room = width - len(count)
     color, activity = status
+    if len(activity) + 2 > room:
+        activity = activity.partition(" ◷")[0]
     if activity and room >= len(activity) + 2:
         room -= len(activity) + 2
         activity = RESET + color + activity + "\x1b[1;39m  "

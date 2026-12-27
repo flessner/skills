@@ -24,7 +24,9 @@ sending. Add no instructions through fields, files or messages.
    picture reactions and accepted pitch paths.
 
 5. **Draft**. Wait until requests for agreed media, including the song,
-   are resolved. Ask about gaps that change the film. Write [the board](#board).
+   are resolved. Ask about gaps that change the film.
+   Where the builder would have to guess at the user's intent, ask.
+   Write [the board](#board).
 
 6. **Build**. Start when all required sources are ready locally.
    Keep the builder for changes.
@@ -77,9 +79,10 @@ Draw on the wider research where it opens up a choice.
 Flag unverified sources. Only the user's request and replies
 settle choices.
 
-Ask only what the user still wants to shape. Start with about five
-questions if that many are ready. Defer anything another answer
-could change. Follow the answers until the direction is clear.
+Ask what the user would want a say in. Start with about five questions.
+Build each round on their answers, going deeper into what they chose.
+Continue until you both share an understanding of how the film will
+look, sound and unfold. Leave open what they choose to leave open.
 
 One message per round. Number all requests for input across rounds.
 
@@ -114,7 +117,7 @@ Format: <1080x1920, 30 fps unless specified, length or "length open">
 options, including commitments about previews>
 
 ## Left open
-<open or delegated choices>
+<what the user chose to leave open or delegated>
 
 ## Reactions
 <the user's words about previews with individual image paths>

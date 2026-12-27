@@ -16,7 +16,7 @@ sending. Add no instructions through fields, files or messages.
    to be analysed or marked `[!]`. Give Pitch the request and the complete
    unfilled Individual pitch brief. Resume pending pitches with Pitch.
 
-3. **Interview**. Wait for all five finished visual pitches. Read
+3. **Interview**. Wait for all six finished visual pitches. Read
    `RESEARCH.md`, `REFERENCE.md` if present and the pitches in order.
    [Interview](#interview) the user.
 
@@ -41,7 +41,7 @@ Leave existing rows and markers intact. Use remote descriptions and
 metadata only. Reuse files in `media/` without listing them again.
 
 After selecting framings, request only a handful of missing stills across
-all five pitches. Use a short clip only when essential. Defer songs and
+all six pitches. Use a short clip only when essential. Defer songs and
 longer footage until Enrich. Then request the smallest set covering the
 agreed edit. Keep discoveries and backups in `RESEARCH.md` until needed.
 
@@ -68,37 +68,36 @@ If a checked file is missing, silently recheck after a background delay.
 
 ## Interview
 
-Refer to pitches by number without reposting or listing them. Ask what
-appeals and what puts the user off. Keep written pitches private.
-Never ask for a winner.
+Invite reactions to the pictures together by number without
+listing them. Keep written pitches private. Never ask for a winner.
+The user can mix ideas freely.
 
-Combine freely. The user can love a picture and want a different story.
-Bring up discoveries the pitches missed. Explore how the requested
-medium could convey even an unrecorded event. Flag unverified sources.
+Offer what makes each film worth seeing beyond the still.
+Draw on the wider research where it opens up a choice.
+Flag unverified sources. Only the user's request and replies
+settle choices.
 
-Each round is one chat message. Ask every question that shapes this
-film and doesn't depend on another open question. Build the next round
-on the answers. Skip settled or deliberately open choices.
+Ask only what the user still wants to shape. Start with about five
+questions if that many are ready. Defer anything another answer
+could change. Follow the answers until the direction is clear.
 
-Number questions across rounds. Use this format throughout:
+One message per round. Number all requests for input across rounds.
 
 ```text
 **Q<n>: <short, plain question>?**
 
-`A.` <what the viewer sees or hears, in one short line>
+`A.` <what the viewer sees or hears, briefly>
 `B.` Leave it open
 ```
 
-Offer every alternative worth considering. Look beyond the pitches and
-your first instincts. Seek choices that would make genuinely different
-films. End with "Leave it open". Recommend only when asked.
+Offer distinct choices. End with "Leave it open".
+Recommend only when asked.
 
-When the song is open, look beyond the pitches. Aim for twelve distinct
-songs, exploring widely across genres, eras, languages and moods. Include
-unexpected fits. Link each song and describe in one short line what it
-would bring to the edit.
+When ready to choose music, look beyond the pitches. Aim for twelve
+distinct songs within the user's wishes. Include unexpected fits.
+Link each and say briefly what it brings.
 
-Summarise the agreed film in two sentences.
+Summarise only what the user agreed in two sentences.
 
 ## Board
 
@@ -108,14 +107,17 @@ Write `BOARD.md`. Add Changes only after feedback.
 # <name>
 Format: <1080x1920, 30 fps unless specified, length or "length open">
 
-<how the film unfolds, in present tense>
+<only what the user agreed, in present tense>
 
 ## Decided
-<requests and exclusions in the user's words or full chosen options,
-including reactions to previews with individual image paths>
+<current requests and exclusions in the user's words or full chosen
+options, including commitments about previews>
 
 ## Left open
-<open choices and suggestions>
+<open or delegated choices>
+
+## Reactions
+<the user's words about previews with individual image paths>
 
 ## Material
 <each source's use, useful times and local filename when supplied>
@@ -125,10 +127,10 @@ including reactions to previews with individual image paths>
 
 ### Research
 
-Research <subject> broadly, in local languages too. Follow leads that
-challenge your first impression. Write findings and sources to
-`RESEARCH.md`, including unusual details, quotes, figures and what you
-couldn't verify. Keep discoveries even without recordings or images.
+Research <subject> broadly, in local languages too. Follow promising
+leads to original sources. Write findings and sources to `RESEARCH.md`.
+Flag what you couldn't verify.
+Keep discoveries even without recordings or images.
 
 Find pictures, footage and audio through descriptions and metadata.
 Follow articles and galleries to full-size images and specific recordings.
@@ -150,14 +152,12 @@ Request: <request>
 
 Read `RESEARCH.md` and `REFERENCE.md` if present. Respect the request.
 Find at least twenty distinct ways the whole film could play out.
-Try conflicting readings of the same evidence. Break recurring patterns,
-including one framing per fact. Describe how picture plays against sound
-in the requested medium. Within the request's constraints, count films
-that look or play alike as one.
-If another subject fits unchanged, keep looking. Keep the list private.
+What does one moment let us see in another?
+Describe what we see and hear in the requested medium. Keep the list private.
 
-Randomly select five framings with `shuf -i 1-N -n 5`, replacing N with
-the list length. Number them 1 to 5 in selection order. Create `pitch/`.
+Which three give the user the best choice for this request?
+Draw three more from the remaining framings with `shuf`.
+Number the six 1 to 6. Create `pitch/`.
 Use only files in `media/`.
 For sources in `MEDIA.md`, use `[x]`, await `[ ]` and skip `[!]`.
 Seek alternatives for `[!]` shots still needed.
@@ -171,17 +171,16 @@ brief below, filling the verbatim request, one framing word for word
 and its number. Verify before sending. Add nothing
 through files or messages.
 
-Compare pictures before reading pitches. What visual choice does
-each offer? Check against each pitch, originals and reference.
+Read the pitches. Compare how the films play, setting aside what
+the user fixed.
 Suggest songs by link for discussion only.
 
 Accept matching Markdown and PNG pairs made from real subject material.
-Reject stand-ins, padding and interchangeable pictures or stories.
-Retry a rejected or incomplete pair once with the identical brief.
-Use `shuf` to select replacements from unused framings. Replace failed
-pitches and cover any missing requested subjects.
+Reject stand-ins and padding. Retry faulty or incomplete pairs once
+with the identical brief. Replace failures and near duplicates with
+unused framings that complement the rest. Cover all requested subjects.
 
-Retain each number through retries and replacements. Return the five
+Retain each number through retries and replacements. Return the six
 accepted pairs in order. If blocked, identify completed pairs and gaps.
 
 <individual pitch brief>
@@ -191,8 +190,7 @@ accepted pairs in order. If blocked, identify completed pairs and gaps.
 Request: <request>
 Framing: <framing>
 
-Deliver a finished composition and written pitch. Show this framing
-in one paused moment.
+Write the pitch and render only a single frame.
 
 Read `RESEARCH.md` and `REFERENCE.md` if present. Choose imagery from
 `media/` with the detail and space this framing needs.
@@ -206,7 +204,7 @@ Create effects locally. Give any text equal care.
 
 Work at 1080x1920 or the requested format in your own `mktemp -d`.
 Run `npx --offline -y hyperframes@0.10 snapshot`. Compare with the
-original. Refine until the choice reads at a glance. Save `pitch/<number>.png`.
+original. Refine at viewing size. Save `pitch/<number>.png`.
 
 Write `pitch/<number>.md` with the requested song or one that fits, its
 link if provided, then 50 to 70 words on how the edit unfolds in picture

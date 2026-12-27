@@ -58,15 +58,6 @@ def link(label, target):
     return f"\x1b]8;;{target}\x1b\\{label}\x1b]8;;\x1b\\"
 
 
-def read(path):
-    try:
-        text = path.read_text(errors="replace")
-    except OSError:
-        return ""
-    # Only the companion gets to send terminal commands.
-    return re.sub(r"[\x00-\x09\x0b-\x1f\x7f-\x9f]", " ", text)
-
-
 def request(lines, i):
     note = lines[i + 1] if i + 1 < len(lines) and lines[i + 1].startswith("  ") else ""
     endings = "\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029"
@@ -422,10 +413,28 @@ def header(title, width, tasks, status, size):
     left = max(0, room - len(size))
     title = next(wrap(title, left - 1), "") if left > 1 else ""
     padding = " " * max(0, left - sum(map(cells, title)))
-    counter = link(count[:width], MEDIA)
+    counter = count[:width]
     if total and done == total:
         counter = "\x1b[32m" + counter
     return "\x1b[1m" + title + padding + activity + counter + RESET + "\x1b[2m" + size + RESET
+
+
+def file_links(width):
+    """Wrap filenames before adding terminal styling and link targets."""
+    rows = []
+    remaining = 0
+    for path in (MEDIA, Path("RESEARCH.md"), Path("REFERENCE.md"), BOARD, OUTPUT):
+        if not path.is_file():
+            continue
+        name = path.name[:width]
+        if len(name) > remaining:
+            rows.append("")
+            remaining = width
+        else:
+            rows[-1] += "  "
+        rows[-1] += link("\x1b[4m" + name + RESET, path)
+        remaining -= len(name) + 2
+    return rows
 
 
 @lru_cache(maxsize=24)
@@ -458,17 +467,18 @@ def document(width, height):
     """Lay out the whole list. Row keys keep a reader in place as files arrive."""
     lines, pictures = [], []
 
-    def section(number, name):
+    def gallery(name, paths, columns=1):
         if lines:
             lines.append((name + "-gap", ""))
-        lines.append((name, f"\x1b[2m{number:02}  {RESET}\x1b[1m{name}{RESET}"))
-        lines.append((name + "-pad", ""))
-
-    def gallery(paths, columns=1):
+        heading = len(lines)
+        lines.extend([(name, ""), (name + "-pad", "")])
+        limit = max(1, (height - 5) // 2 if columns > 1 else height - 2)
         columns = min(columns, max(1, width // 2))
         duration = ""
         cell = max(1, (width + 1) // columns - 1)
         for start in range(0, len(paths), columns):
+            if start:
+                lines.append((("pitch-gap", start), ""))
             group = paths[start:start + columns]
             if group[0].parent == PITCH and group[0].stem.isdecimal():
                 labels = [path.stem.center(cell) for path in group]
@@ -482,8 +492,6 @@ def document(width, height):
                     data, aspect, duration = thumbnail(path, stamp)
                 except (OSError, ValueError, struct.error, subprocess.CalledProcessError):
                     continue  # Still being written. Try again on the next poll.
-                # Fit even portrait films in the pane, leaving room for the label.
-                limit = max(1, height - 4)
                 cols = min(cell, max(1, int(limit / aspect)))
                 rows = min(limit, max(1, round(cols * aspect)))
                 col = index * (cell + 1) + (cell - cols) // 2
@@ -491,34 +499,18 @@ def document(width, height):
                 tallest = max(tallest, rows)
             for row in range(tallest):
                 lines.append(((group[0], row), ""))
-        return duration
-
-    section(1, "Research")
-    for path in (Path("RESEARCH.md"), Path("REFERENCE.md")):
-        if path.is_file():
-            lines.append((path, link(path.name, path)))
+        room = width - len(name)
+        if room < len(duration) + 2:
+            duration = ""
+        rule = " " + "─" * (room - len(duration) - 1) if room > 0 else ""
+        lines[heading] = (name, f"\x1b[1m{name[:width]}{RESET}\x1b[2m{rule}{duration}{RESET}")
 
     if PITCH.is_dir():
-        section(2, "Pitch")
-        numbered = [PITCH / f"{n}.png" for n in range(1, 6)]
-        if any(path.is_file() for path in numbered):
-            gallery(numbered, 5)
-        else:
-            gallery(sorted(p for p in PITCH.glob("*.png") if p.name != "PREVIEW.png"), 5)
-    if BOARD.is_file():
-        section(3, "Draft")
-        lines.append((BOARD, link(BOARD.name, BOARD)))
-        intro = re.sub(r"^(?:# |Format:).*\n?", "", read(BOARD), flags=re.M)
-        intro = re.split(r"\n\s*\n", intro.split("## ", 1)[0].strip(), maxsplit=1)[0]
-        for i, line in enumerate(wrap(intro, width)):
-            lines.append((("intro", i), line))
-    if Path("build").is_dir() or OUTPUT.is_file():
-        section(4, "Build & Review")
-        if Path("build").is_dir():
-            lines.append(("build", link("build/", Path("build"))))
-        if OUTPUT.is_file():
-            duration = gallery([OUTPUT])
-            lines.append((OUTPUT, link((OUTPUT.name + duration)[:width], OUTPUT)))
+        paths = [p for p in PITCH.glob("*.png") if p.name != "PREVIEW.png"]
+        numbered = [p for p in paths if p.stem.isdecimal()]
+        gallery("Pitch", sorted(numbered, key=lambda p: int(p.stem)) or sorted(paths), 3)
+    if OUTPUT.is_file():
+        gallery("Build", [OUTPUT])
     return lines, pictures
 
 
@@ -532,7 +524,7 @@ def send(keys, data=b""):
     sys.stdout.buffer.flush()
 
 
-def visible(pictures, offset, height):
+def visible(pictures, offset, height, pinned):
     """Clip both the image and its clickable area at the viewport edges."""
     for top, col, width, rows, path, data in pictures:
         start = max(0, offset - top)
@@ -542,7 +534,7 @@ def visible(pictures, offset, height):
         w, h = struct.unpack_from(">II", data, 16)
         y = start * h // rows
         crop = f"w={w},h={end * h // rows - y},y={y}"
-        yield top + start - offset + 3, col + 1, width, end - start, path, crop, data
+        yield top + start - offset + 3 + pinned, col + 1, width, end - start, path, crop, data
 
 
 def draw(lines, pictures, uploaded):
@@ -590,9 +582,14 @@ def run(title, downloads):
                 last_view = None
             root = file_root()
             size = current
-            height = max(1, size.lines - 2)
+            width = max(1, size.columns)
+            pinned = file_links(width)
+            if pinned:
+                pinned.append("")
+            pinned = pinned[:max(0, size.lines - 3)]
+            height = max(1, size.lines - 2 - len(pinned))
             tasks, space = list(checklist()), media_size()
-            lines, pictures = document(max(1, size.columns), height)
+            lines, pictures = document(width, height)
             bottom = max(0, len(lines) - height)
             if follow:
                 offset = bottom
@@ -616,8 +613,10 @@ def run(title, downloads):
                 print("\x1b[2;1H\x1b[2m" + "─" * size.columns + RESET, end="")
             print(HOME + heading, end="", flush=True)
             last_header = size, heading
-        images = tuple(visible(pictures, offset, height)) if pending or now - last_reply <= 3 else ()
-        view = (tuple(text for _, text in lines[offset:offset + height]), images)
+        images = ()
+        if pending or now - last_reply <= 3:
+            images = tuple(visible(pictures, offset, height, len(pinned)))
+        view = (pinned + [text for _, text in lines[offset:offset + height]], images)
         if view != last_view:
             pending = draw(*view, uploaded)
             retry = time.monotonic() + 30

@@ -3,7 +3,7 @@ name: film
 description: Launch film sessions when the user says "film".
 ---
 
-Your only task is to open one tab per film and report the result.
+Your only task is to open one workspace per film and report the result.
 
 The command starts each session in an empty project folder. The session
 is already briefed to create `media/` and list direct links in `MEDIA.md`.
@@ -19,7 +19,7 @@ Only the user downloads and adds source files to `media/` as work progresses.
    they refer to films. Otherwise keep the user's words. Never add your
    own notes or instructions to the brief.
 
-2. **Open** the tabs one at a time. Run only the Bash block below, once
+2. **Open** the workspaces one at a time. Run only the Bash block below, once
    per film outside the sandbox. Replace only `<word>` with one lowercase
    word from the subject, `<skill folder>` with this skill's absolute path
    and `<the request>` with the request from step 1.
@@ -28,17 +28,27 @@ Only the user downloads and adds source files to `media/` as work progresses.
    a summary. If one failed, give its error instead.
 
    ```text
-   **Opened** `film/<name>`
+   **Opened** `<parent>/<word>-<id>`
    ```
 
 ```bash
 set -euo pipefail
-space=$(hc get "$HC_TERMINAL_ID" --json | jq -er '.labels["herdr.space"]')
+current=$(hc get "$HC_TERMINAL_ID" --json | jq -er '.labels["herdr.space"] // ""')
+# Match the sidebar's first slash and keep films out of disposable worktrees.
+parent=$(jq -nc '{jsonrpc:"2.0", id:1, method:"doc.get", params:{name:"herdr-app"}}' | hc connect |
+  jq -ec --arg current "$current" --arg cwd "$PWD" '
+    def title: if (.name // "") == "" then .folder | split("/") | last else .name end;
+    if .error then error(.error.message) else .result.value.spaces // [] end
+    | (map(select(.id == $current)) | first // {folder: $cwd} | title | split("/") | first) as $name
+    | {name: $name, folder: (map(select(title == $name)) | first.folder // $cwd)}')
+space="sp$(uuidgen | tr -d -)"
 tab="tb$(uuidgen | tr -d -)"
 name="<word>-$(uuidgen | head -c 4)"
-folder="$PWD/.film/$name"
-mkdir -p .film
-echo '*' > .film/.gitignore
+workspace="$(jq -r .name <<<"$parent")/$name"
+films="$(jq -r .folder <<<"$parent")/.film"
+folder="$films/$name"
+mkdir -p "$films"
+echo '*' > "$films/.gitignore"
 mkdir "$folder"
 brief=$(cat "<skill folder>/formats/montage.md" - <<'FILM_REQUEST'
 
@@ -47,21 +57,21 @@ brief=$(cat "<skill folder>/formats/montage.md" - <<'FILM_REQUEST'
 <the request>
 FILM_REQUEST
 )
-# Let the shell own the pane so quitting either program returns to its prompt.
-start() {
-  local pane
-  pane=$(hc run --bg --keep --no-parent --json --cwd "$folder" \
-    --label "herdr.space=$space" --label "herdr.tab=$tab" | jq -er .address)
-  hc send "$pane" "$(printf '%q ' "$@")"
+# Name the first pane's workspace before Herdr adopts the second pane.
+open_pane() {
+  hc run --bg --keep --no-parent --json --cwd "$folder" \
+    --label "herdr.space=$space" --label "herdr.tab=$tab" | jq -er .address
 }
-start claude --model claude-opus-5-6 --effort high -n "film/$name" "$brief"
-start python3 "<skill folder>/companion.py" "film/$name"
+agent=$(open_pane)
+node "<skill folder>/../herdr/scripts/name.mjs" "$space" "$workspace"
+companion=$(open_pane)
+hc ls --json --label "herdr.space=$space" --label "herdr.tab=$tab" |
+  jq -e --arg a "$agent" --arg b "$companion" '
+    if (.terminals | map(.address) | sort) == ([$a, $b] | sort)
+    then true else error("Expected both film panes") end' >/dev/null
 
-# Core has no command for a tab's name, so set it in its stored layout.
-sleep 2
-jq -nc '{jsonrpc: "2.0", id: 1, method: "doc.get", params: {name: "herdr-app"}}' | hc connect |
-  jq -c --arg tab "$tab" --arg name "film/$name" '{jsonrpc: "2.0", id: 1, method: "doc.set",
-    params: ({name: "herdr-app"} + (.result | (.value.spaces[].tabs[] | select(.id == $tab)).name = $name))}' |
-  hc connect
-echo "film/$name"
+# Let the shell own each pane so quitting either program returns to its prompt.
+hc send "$agent" "$(printf '%q ' claude --model claude-opus-5-6 --effort high -n "film/$name" "$brief")"
+hc send "$companion" "$(printf '%q ' python3 "<skill folder>/companion.py" "film/$name")"
+echo "$workspace"
 ```

@@ -52,9 +52,8 @@ Add no instructions through fields, files or messages.
 If production would change the approved story or narration, return to
 Script and get approval for the revision before continuing.
 
-Between steps and before finishing, check `.scratch/` for abandoned
-work, including failed agents and retries. Remove only this session's
-unused scratch. Leave active tasks, sources, editable work and results alone.
+Between steps and before delivery, clean up only abandoned temporary
+directories from this session and its agents.
 
 ## Working rules
 
@@ -64,14 +63,9 @@ For example, `[1:12](https://youtu.be/<id>?t=72)`. If seeking isn't
 supported, give the time beside the recording link. For local-only
 recordings give the file and time. Never guess a timestamp.
 
-Keep temporary work in a private directory under the project's
-`.scratch/`. Create it with `mkdir -p .scratch` and
-`mktemp -d "$PWD/.scratch/XXXXXXXX"`. Set `TMPDIR` for your tools
-to that directory. Keep extracted frames, disposable environments,
-models and temporary caches there too. Remove your directory as soon
-as the work is done, including on failure. Use an exit trap for
-single-command jobs. Never clear a shared cache or another task's
-directory.
+Reuse installed tools and existing caches. Avoid system-wide installs.
+Keep temporary work in your own `mktemp -d` directory. Remove it as
+soon as you no longer need it, even after a failed attempt.
 
 ## Media
 
@@ -339,7 +333,7 @@ the script. Treat a declared placeholder as a timing guide.
 The approved script, Format, Decided and Changes are fixed.
 Newest changes win. Report technical faults and departures from intent
 with paths and times where applicable. Leave personal taste out.
-Change no project files outside your scratch directory.
+Change no project files.
 
 Separately flag passages that could belong to almost any subject.
 Give times and reasons. This is advisory and doesn't affect the verdict.

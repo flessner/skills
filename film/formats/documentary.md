@@ -52,8 +52,8 @@ Add no instructions through fields, files or messages.
 If production would change the approved story or narration, return to
 Script and get approval for the revision before continuing.
 
-Between steps and before delivery, clean up only abandoned temporary
-directories from this session and its agents.
+Between steps and before delivery, check temporary directories with
+this film's prefix. Remove only those this session or its agents abandoned.
 
 ## Working rules
 
@@ -64,8 +64,9 @@ supported, give the time beside the recording link. For local-only
 recordings give the file and time. Never guess a timestamp.
 
 Reuse installed tools and existing caches. Avoid system-wide installs.
-Keep temporary work in your own `mktemp -d` directory. Remove it as
-soon as you no longer need it, even after a failed attempt.
+For temporary work, run `mktemp -d --tmpdir "film.${PWD##*/}.XXXXXXXX"`
+from the project root. Remove your directory as soon as you no longer
+need it, even after a failed attempt.
 
 ## Media
 
@@ -243,7 +244,7 @@ the frame. Apply any requested reference technique to this subject.
 Preserve the subject's original appearance unless asked otherwise.
 Create effects locally. Give any text equal care.
 
-Work at 1920x1080 or the requested format in your scratch directory.
+Work at 1920x1080 or the requested format in your temporary directory.
 Run `npx --offline -y hyperframes@0.10 snapshot`. Compare with the
 original. Refine at viewing size. Save `pitch/<number>.png`.
 

@@ -57,6 +57,10 @@ this film's prefix. Remove only those this session or its agents abandoned.
 
 ## Working rules
 
+Only use files in `capture/` when the user explicitly names them.
+Such files can be used directly wherever `media/` is allowed.
+Leave them in place and out of `MEDIA.md`.
+
 When discussing a particular moment in a song, make the time a link
 to that point in the exact recording. Link each moment separately.
 For example, `[1:12](https://youtu.be/<id>?t=72)`. If seeking isn't
@@ -199,7 +203,7 @@ Describe what we see and hear in the requested medium. Keep the list private.
 
 Which three give the user the best choice for this request?
 Draw three more from the remaining framings with `shuf`.
-Number the six 1 to 6. Create `pitch/`.
+Number the six 1 to 6. Create `preview/`.
 Use only files in `media/`.
 For sources in `MEDIA.md`, use `[x]`, await `[ ]` and skip `[!]`.
 Seek alternatives for `[!]` shots still needed.
@@ -246,9 +250,9 @@ Create effects locally. Give any text equal care.
 
 Work at 1920x1080 or the requested format in your temporary directory.
 Run `npx --offline -y hyperframes@0.10 snapshot`. Compare with the
-original. Refine at viewing size. Save `pitch/<number>.png`.
+original. Refine at viewing size. Save `preview/<number>.png`.
 
-Write `pitch/<number>.md`. Show how this material could sustain a
+Write `preview/<number>.md`. Show how this material could sustain a
 YouTube documentary of about twenty minutes or the requested length.
 Describe how the story unfolds in picture and sound, what we learn
 and why we keep watching. Explain the visual choice in one line.

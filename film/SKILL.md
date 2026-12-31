@@ -5,9 +5,8 @@ description: Launch film sessions when the user says "film".
 
 Your only task is to open one workspace per film and report the result.
 
-The command starts each session in an empty project folder. The session
-is already briefed to create `media/` and list direct links in `MEDIA.md`.
-Only the user downloads and adds source files to `media/` as work progresses.
+Each session lists direct links in `MEDIA.md`. The monitor downloads
+them into `media/` and shows the film's previews, outputs and captures.
 
 1. **Split** by film, keeping subjects that belong in the same film together.
    Infer each format from the request. Use `short` for short-form films
@@ -68,7 +67,7 @@ films="$(jq -r .folder <<<"$parent")/.film"
 folder="$films/$name"
 mkdir -p "$films"
 echo '*' > "$films/.gitignore"
-mkdir "$folder"
+mkdir "$folder" "$folder/capture"
 
 # Pass arguments directly. Wait for Enter so a failed launch starts no work.
 open_pane() {
@@ -78,13 +77,13 @@ open_pane() {
 }
 agent=$(open_pane claude --model claude-opus-5-6 --effort high -n "film/$name" "$brief")
 node "$skill/../herdr/scripts/name.mjs" "$space" "$workspace"
-companion=$(open_pane python3 "$skill/companion.py" "film/$name")
+monitor=$(open_pane python3 "$skill/monitor.py")
 hc ls --json --label "herdr.space=$space" --label "herdr.tab=$tab" |
-  jq -e --arg a "$agent" --arg b "$companion" '
+  jq -e --arg a "$agent" --arg b "$monitor" '
     if (.terminals | map(.address) | sort) == ([$a, $b] | sort)
     then true else error("Expected both film panes") end' >/dev/null
 
-hc keys "$companion" enter >/dev/null
+hc keys "$monitor" enter >/dev/null
 hc keys "$agent" enter >/dev/null
 echo "$workspace"
 ```

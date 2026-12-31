@@ -1,4 +1,4 @@
-"""Follow a film's files in a scrollable terminal beside the session."""
+"""Monitor a film workspace from its project directory."""
 
 import base64
 import fcntl
@@ -10,16 +10,18 @@ import re
 import select
 import signal
 import socket
+import stat
 import struct
 import subprocess
 import sys
 import tempfile
 import termios
-import textwrap
 import threading
 import time
 import tty
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from pathlib import Path
@@ -27,13 +29,12 @@ from urllib.parse import urlsplit
 
 MEDIA = Path("MEDIA.md")
 FILES = Path("media")
-BOARD = Path("BOARD.md")
-PITCH = Path("pitch")
-OUTPUT = Path("OUTPUT.mp4")
-HOME = "\x1b[H"
+PREVIEW = Path("preview")
+OUTPUT = Path("output")
+CAPTURE = Path("capture")
+TABS = (PREVIEW, OUTPUT, CAPTURE)
 RESET = "\x1b[0m"
-SPINNER = "·✢*✶✻✽"
-CLAY = "\x1b[38;2;215;119;87m"
+DIM = "\x1b[2m"
 
 
 @lru_cache(maxsize=1)
@@ -194,25 +195,7 @@ class Downloads:
     """One worker owns the queue. The terminal only reads its activity."""
     def __init__(self):
         self.stop = threading.Event()
-        self.started = None
-        self.issues = 0, 0, 0
-
-    def status(self, now):
-        waiting, failed, retry = self.issues
-        parts = []
-        if waiting:
-            parts.append(f"~{waiting}")
-        if failed:
-            parts.append(f"!{failed}")
-        started = self.started
-        if started is not None:
-            # Ease into the smallest and largest glyphs over a two-second cycle.
-            phase = (1 - math.cos(math.pi * (now - started))) / 2
-            parts.append(SPINNER[round(phase * (len(SPINNER) - 1))])
-        elif now < retry < math.inf:
-            minutes, seconds = divmod(math.ceil(retry - now), 60)
-            parts.append(f"◷ {minutes:02}:{seconds:02}")
-        return ("\x1b[31m" if failed and not waiting else CLAY), " ".join(parts)
+        self.issues = 0, 0
 
     def command(self, folder, args):
         """Keep subprocesses off the terminal and stop the whole group on exit."""
@@ -309,7 +292,7 @@ class Downloads:
         while not self.stop.is_set():
             pending = {}
             now = time.monotonic()
-            waiting = failed = retry = 0
+            waiting = failed = 0
             for mark, row, url in checklist():
                 if mark == "!":
                     failed += 1
@@ -322,18 +305,14 @@ class Downloads:
                 when = max(ready.get(url, 0), cooldown.get(host, 0))
                 if when > now:
                     waiting += 1
-                    retry = min(retry or when, when)
                 else:
                     pending.setdefault(url, set()).add(row)
-            self.issues = waiting, failed, retry
+            self.issues = waiting, failed
             if not pending:
-                self.started = None
                 self.stop.wait(1)
                 continue
 
             url, rows = next(iter(pending.items()))
-            if self.started is None:
-                self.started = now
             try:
                 host = service(url)
                 with tempfile.TemporaryDirectory(dir=".") as tmp:
@@ -377,164 +356,312 @@ class Downloads:
                     break
                 except (OSError, UnicodeError):
                     # Retry only the checklist write, never the exhausted download.
-                    self.started = None
-                    self.issues = waiting, failed + 1, retry
+                    self.issues = waiting, failed + 1
                     self.stop.wait(1)
 
 
-def media_size():
-    size = 0
-    for path in FILES.rglob("*"):
-        try:
-            if not path.is_symlink() and path.is_file():
-                size += path.stat().st_size
-        except OSError:
-            pass
+def format_size(size):
     for unit in ("B", "KB", "MB", "GB", "TB"):
         if size < 1000 or unit == "TB":
-            return f"{size:g} B" if unit == "B" else f"{size:.1f} {unit}"
+            return f"{size} B" if unit == "B" else f"{size:.1f} {unit}"
         size /= 1000
 
 
-def cells(char):
-    if unicodedata.combining(char):
-        return 0
-    return 2 if unicodedata.east_asian_width(char) in "WF" else 1
+def workspace_size():
+    size = 0
+    for folder, _, names in os.walk("."):
+        for name in names:
+            try:
+                info = os.lstat(os.path.join(folder, name))
+            except OSError:
+                continue
+            if stat.S_ISREG(info.st_mode):
+                size += info.st_size
+    return format_size(size)
 
 
-def wrap(text, width):
-    """Wrap words, allowing two terminal cells for wide characters."""
-    for line in textwrap.wrap(" ".join(text.split()), max(1, width)):
-        start = used = 0
-        for i, char in enumerate(line):
-            n = cells(char)
-            if used and used + n > width:
-                yield line[start:i]
-                start, used = i, 0
-            used += n
-        yield line[start:]
+@dataclass(frozen=True)
+class File:
+    path: Path
+    size: int
+    modified: int
+    inode: int
+
+    @property
+    def name(self):
+        # Show nested files relative to their tab, including duplicate basenames.
+        return str(self.path).partition("/")[2] or self.path.name
 
 
-def header(title, width, tasks, status, size):
-    title = title.removeprefix("film/")
-    done = sum(mark == "x" for mark, *_ in tasks)
-    total = sum(mark != "!" for mark, *_ in tasks)
-    count = f"{done}/{total}"
-    room = width - len(count)
-    color, activity = status
-    if len(activity) + 2 > room:
-        activity = activity.partition(" ◷")[0]
-    if activity and room >= len(activity) + 2:
-        room -= len(activity) + 2
-        activity = RESET + color + activity + "\x1b[1;39m  "
-    else:
-        activity = ""
-    if room >= 7:
-        count = "Media  " + count
-        room -= 7
-    size = "  " + size if room >= len(size) + 2 else ""
-    left = max(0, room - len(size))
-    title = next(wrap(title, left - 1), "") if left > 1 else ""
-    padding = " " * max(0, left - sum(map(cells, title)))
-    counter = count[:width]
-    if total and done == total:
-        counter = "\x1b[32m" + counter
-    return "\x1b[1m" + title + padding + activity + counter + RESET + "\x1b[2m" + size + RESET
-
-
-def file_links(width):
-    """Wrap filenames before adding terminal styling and link targets."""
-    rows = []
-    remaining = 0
-    for path in (MEDIA, Path("RESEARCH.md"), Path("REFERENCE.md"), BOARD, OUTPUT):
-        if not path.is_file():
+def files(tab):
+    """Old projects stay readable until the corresponding new folder appears."""
+    folder = tab
+    if not tab.exists() and not tab.is_symlink():
+        if tab == PREVIEW:
+            folder = Path("pitch")
+        elif tab == OUTPUT:
+            folder = Path("OUTPUT.mp4")
+    if folder.is_symlink():
+        return []
+    paths = [folder] if folder.name == "OUTPUT.mp4" else folder.rglob("*")
+    result = []
+    for path in paths:
+        if any(part.startswith(".") for part in path.parts):
             continue
-        name = path.name[:width]
-        if len(name) > remaining:
-            rows.append("")
-            remaining = width
+        if tab == PREVIEW and (path.suffix.lower() == ".md" or
+                               (folder.name == "pitch" and path.name == "PREVIEW.png")):
+            continue
+        try:
+            info = path.lstat()
+        except OSError:
+            continue
+        if stat.S_ISREG(info.st_mode):
+            result.append(File(path, info.st_size, info.st_mtime_ns, info.st_ino))
+
+    def natural(item):
+        return [int(s) if s.isdecimal() else s for s in re.split(r"(\d+)", item.name.casefold())]
+
+    return sorted(result, key=natural)
+
+
+@dataclass(frozen=True)
+class Info:
+    width: int = 0
+    height: int = 0
+    seconds: float = 0
+
+    @property
+    def duration(self):
+        if not self.seconds:
+            return ""
+        minutes, seconds = divmod(round(self.seconds), 60)
+        return f"{minutes:02}:{seconds:02}"
+
+
+def inspect(item):
+    """Read stream headers only. Unknown files still get a link and size."""
+    try:
+        raw = subprocess.check_output([
+            "ffprobe", "-v", "quiet", "-protocol_whitelist", "file",
+            "-show_entries", "format=format_name,duration:format_tags=major_brand:"
+            "stream=codec_type,width,height:"
+            "stream_disposition=attached_pic:stream_side_data=rotation",
+            "-of", "json", item.path,
+        ], timeout=5, stdin=subprocess.DEVNULL)
+        info = json.loads(raw)
+        streams = info.get("streams", [])
+        video = next((s for s in streams if s.get("codec_type") == "video"
+                      and not s.get("disposition", {}).get("attached_pic")), {})
+        w, h = video.get("width", 0), video.get("height", 0)
+        if any(s.get("rotation", 0) % 180 for s in video.get("side_data_list", [])):
+            w, h = h, w
+        fmt = info.get("format", {})
+        # image2 assigns a one-frame duration. Seeking would skip the frame.
+        kind = fmt.get("format_name", "")
+        if kind == "tty":
+            return Info()  # FFmpeg interprets some plain text files as ANSI video.
+        if (kind == "image2" or kind.endswith("_pipe")
+                or fmt.get("tags", {}).get("major_brand") in ("avif", "avis")):
+            return Info(w, h)
+        seconds = float(fmt.get("duration", 0))
+        return Info(w, h, seconds if math.isfinite(seconds) and seconds > 0 else 0)
+    except (OSError, ValueError, TypeError, subprocess.CalledProcessError):
+        return Info()
+
+
+def thumbnail(item, seconds):
+    """Decode only visible images, at most 480 pixels on either axis."""
+    seek = ["-ss", str(seconds / 2)] if seconds else []
+    try:
+        data = subprocess.check_output([
+            "ffmpeg", "-v", "quiet", "-nostdin", "-protocol_whitelist", "file", *seek,
+            "-i", item.path, "-map", "0:V:0", "-frames:v", "1",
+            "-vf", "scale=480:480:force_original_aspect_ratio=decrease",
+            "-pix_fmt", "rgb24", "-c:v", "png", "-f", "image2pipe", "-",
+        ], timeout=8)
+        if len(data) >= 24:
+            return data
+    except subprocess.CalledProcessError:
+        pass
+    except OSError:
+        return None
+    if seek:
+        return thumbnail(item, 0)
+
+
+class Media:
+    """Keep FFmpeg off the input loop. Drop work that went out of view."""
+    def __init__(self, pool):
+        self.pool = pool
+        self.jobs = {}
+        self.used = set()
+        self.previous = {}
+
+    def get(self, function, *args):
+        key = (function, args)
+        self.used.add(key)
+        job = self.jobs.pop(key, None) or self.pool.submit(function, *args)
+        self.jobs[key] = job
+        if not job.done():
+            return None
+        try:
+            return job.result()
+        except subprocess.TimeoutExpired:
+            # The subprocess already waited several seconds. Retry on the next pass.
+            del self.jobs[key]
+            return None
+
+    def metadata(self, item):
+        info = self.get(inspect, item)
+        if info is None:
+            self.loading = True
         else:
-            rows[-1] += "  "
-        rows[-1] += link("\x1b[4m" + name + RESET, path)
-        remaining -= len(name) + 2
-    return rows
+            self.previous[item.path] = info
+        return self.previous.get(item.path) or Info()
+
+    def prune(self, items):
+        self.previous = {f.path: self.previous[f.path] for f in items if f.path in self.previous}
+        # Keep recently viewed results ready for scrolling and tab changes.
+        idle = [key for key in self.jobs if key not in self.used]
+        for key in idle:
+            if self.jobs[key].cancel() or len(self.jobs) > len(self.used) + 48:
+                del self.jobs[key]
+        self.used.clear()
 
 
-@lru_cache(maxsize=24)
-def thumbnail(path, stamp):
-    """Keep the same small copy across resizes and scrolls."""
-    duration = ""
-    command = ["ffmpeg", "-v", "quiet", "-nostdin"]
-    if path == OUTPUT:
-        length = float(subprocess.check_output([
-            "ffprobe", "-v", "quiet", "-show_entries", "format=duration",
-            "-of", "csv=p=0", path,
-        ]))
-        minutes, seconds = divmod(round(length), 60)
-        duration = f"  {minutes:02}:{seconds:02}"
-        command += ["-ss", str(length / 2)]
+def fit(text, width):
+    """Keep control characters out of the terminal and count wide characters."""
+    result = ""
+    for char in text:
+        if not char.isprintable():
+            char = "?"
+        cells = 2 if unicodedata.east_asian_width(char) in "WF" else 1
+        if not unicodedata.combining(char):
+            if cells > width:
+                break
+            width -= cells
+        result += char
+    return result + " " * width
+
+
+def header(width, tab, grid, issues, space):
+    """Use the same cell positions to display controls and handle clicks."""
+    targets = {}
+
+    def control(row, col, label, value, active):
+        for x in range(col, col + len(label)):
+            targets[row, x] = value
+        return ("\x1b[1m" if active else DIM) + label + RESET
+
+    waiting, failed = issues
+    counts = " ".join(f"{symbol}{n}" for symbol, n in (("~", waiting), ("!", failed)) if n)
+    gap = "  " if width >= 38 else " "
+    labels = [t.name.title() for t in TABS]
+    if width < 5:
+        labels = [tab.name.title()[:width]]
+    elif len(gap.join(labels)) > width:
+        labels = [label[:max(1, (width - 2) // 3)] for label in labels]
+    left = ""
+    col = 1
+    for t, name in zip(TABS if width >= 5 else [tab], labels):
+        if col > 1:
+            left += gap
+            col += len(gap)
+        left += control(1, col, name, t, t == tab)
+        col += len(name)
+    room = width - col + 1
+    if len(counts) + 1 > room:
+        counts = ""
+    if len(space) + (len(counts) + 3 if counts else 1) > room:
+        space = ""
+    pad = "  " if counts and space else ""
+    left += " " * (room - len(counts + pad + space))
+    left += "\x1b[33m" + counts + RESET + pad + DIM + space + RESET
+
+    label = f"{tab}/"
+    right = ""
+    if tab != CAPTURE and width >= 10:
+        right = control(3, width - 9, "Grid", True, grid) + "  "
+        right += control(3, width - 3, "List", False, not grid)
+        width_left = width - 10
+        label = label if len(label) < width_left else ""
     else:
-        with path.open("rb") as png:
-            png.seek(-8, os.SEEK_END)
-            if png.read() != b"IEND\xaeB`\x82":
-                raise ValueError("unfinished PNG")
-    width = 480 if path == OUTPUT else 200
-    command += ["-i", path, "-frames:v", "1", "-vf", f"scale='min(iw,{width})':-1",
-                "-pix_fmt", "rgb24", "-c:v", "png", "-f", "image2pipe", "-"]
-    data = subprocess.check_output(command)
-    w, h = struct.unpack_from(">II", data, 16)
-    return data, h / w / 2, duration
+        width_left = width
+    return [left, DIM + "─" * width + RESET, fit(label, width_left) + right], targets
 
 
-def document(width, height):
-    """Lay out the whole list. Row keys keep a reader in place as files arrive."""
-    lines, pictures = [], []
+def file_line(item, info, width):
+    fields = [format_size(item.size)]
+    if info.duration:
+        fields.insert(0, info.duration)
+    if info.width and info.height:
+        fields.insert(0, f"{info.width}×{info.height}")
+    while fields and len("  ".join(fields)) + 2 + min(12, len(item.name)) > width:
+        fields.pop(0)
+    tail = "  " + "  ".join(fields) if fields else ""
+    name = fit(item.name, width - len(tail))
+    return link(name, item.path) + DIM + tail + RESET
 
-    def gallery(name, paths, columns=1):
-        if lines:
-            lines.append((name + "-gap", ""))
-        heading = len(lines)
-        lines.extend([(name, ""), (name + "-pad", "")])
-        limit = max(1, (height - 5) // 2 if columns > 1 else height - 2)
-        columns = min(columns, max(1, width // 2))
-        duration = ""
-        cell = max(1, (width + 1) // columns - 1)
-        for start in range(0, len(paths), columns):
-            if start:
-                lines.append((("pitch-gap", start), ""))
-            group = paths[start:start + columns]
-            if group[0].parent == PITCH and group[0].stem.isdecimal():
-                labels = [path.stem.center(cell) for path in group]
-                lines.append((("labels", start), " ".join(labels)))
-            top = len(lines)
-            tallest = 0
-            for index, path in enumerate(group):
-                try:
-                    stat = path.stat()
-                    stamp = stat.st_mtime_ns, stat.st_size
-                    data, aspect, duration = thumbnail(path, stamp)
-                except (OSError, ValueError, struct.error, subprocess.CalledProcessError):
-                    continue  # Still being written. Try again on the next poll.
-                cols = min(cell, max(1, int(limit / aspect)))
-                rows = min(limit, max(1, round(cols * aspect)))
-                col = index * (cell + 1) + (cell - cols) // 2
-                pictures.append((top, col, cols, rows, path, data))
-                tallest = max(tallest, rows)
-            for row in range(tallest):
-                lines.append(((group[0], row), ""))
-        room = width - len(name)
-        if room < len(duration) + 2:
-            duration = ""
-        rule = " " + "─" * (room - len(duration) - 1) if room > 0 else ""
-        lines[heading] = (name, f"\x1b[1m{name[:width]}{RESET}\x1b[2m{rule}{duration}{RESET}")
 
-    if PITCH.is_dir():
-        paths = [p for p in PITCH.glob("*.png") if p.name != "PREVIEW.png"]
-        numbered = [p for p in paths if p.stem.isdecimal()]
-        gallery("Pitch", sorted(numbered, key=lambda p: int(p.stem)) or sorted(paths), 3)
-    if OUTPUT.is_file():
-        gallery("Build", [OUTPUT])
-    return lines, pictures
+def grid_shape(width, height, ratios, other=0):
+    """Maximise the visible image area while keeping thumbnails legible."""
+    count = len(ratios)
+    best = None
+    for columns in range(1, min(count, max(1, (width + 2) // 21)) + 1):
+        cell = (width + 2) // columns - 2
+        rows = math.ceil(count / columns)
+        limit = (height - other + 1) // rows - 2  # caption, then a blank line
+        if limit < min(5, max(1, height - 1)):
+            continue
+        area = sum(min(cell, limit / r) ** 2 * r for r in ratios)
+        if best is None or area > best[0]:
+            best = area, columns, cell, limit
+    if best:
+        return best[1:]
+    if other:
+        return grid_shape(width, height, ratios)
+    columns = min(count, max(1, (width + 2) // 28))
+    return columns, (width + 2) // columns - 2, max(5, height - 1)
+
+
+def document(items, media, grid, width, height):
+    media.loading = False
+    lines, pictures, tiles = [], [], []
+    for item in items:
+        info = media.metadata(item)
+        if grid and info.width and info.height:
+            tiles.append((item, info, info.height / info.width / 2))
+        else:
+            lines.append(file_line(item, info, width))
+    if not tiles:
+        return lines or [DIM + fit("Empty", width) + RESET], pictures
+
+    other = [""] + lines if lines else []
+    lines = []
+    columns, cell, limit = grid_shape(width, height, [r for _, _, r in tiles], len(other))
+    for start in range(0, len(tiles), columns):
+        group = tiles[start:start + columns]
+        rows = min(limit, max(1, round(max(r for _, _, r in group) * cell)))
+        if start:
+            lines.append("")
+        top = len(lines)
+        labels = []
+        for index, (item, info, ratio) in enumerate(group):
+            w = max(1, min(cell, round(rows / ratio)))
+            h = max(1, min(rows, round(w * ratio)))
+            x = index * (cell + 2) + (cell - w) // 2
+            pictures.append((top + (rows - h) // 2, x, w, h, item, info.seconds))
+            name = item.name
+            if (item.path.parent in (PREVIEW, Path("pitch")) and
+                    item.path.stem.isdecimal() and item.path.suffix.lower() == ".png"):
+                name = item.path.stem
+            tail = "  " + info.duration if info.duration and cell > len(info.duration) + 4 else ""
+            label = fit(name, cell - len(tail)).rstrip() + tail
+            padding = len(fit(label, cell)) - len(label)
+            labels.append(link(" " * (padding // 2) + label + " " * ((padding + 1) // 2), item.path))
+        lines.extend([""] * rows)
+        lines.append("  ".join(labels))
+    return lines + other, pictures
 
 
 def send(keys, data=b""):
@@ -547,26 +674,30 @@ def send(keys, data=b""):
     sys.stdout.buffer.flush()
 
 
-def visible(pictures, offset, height, pinned):
+def visible(pictures, offset, height, media):
     """Clip both the image and its clickable area at the viewport edges."""
-    for top, col, width, rows, path, data in pictures:
+    for top, col, width, rows, item, seconds in pictures:
         start = max(0, offset - top)
         end = min(rows, offset + height - top)
         if start >= end:
             continue
+        data = media.get(thumbnail, item, seconds)
+        if not data:
+            continue
         w, h = struct.unpack_from(">II", data, 16)
         y = start * h // rows
         crop = f"w={w},h={end * h // rows - y},y={y}"
-        yield top + start - offset + 3 + pinned, col + 1, width, end - start, path, crop, data
+        yield top + start - offset + 4, col + 1, width, end - start, item.path, crop, data
 
 
 def draw(lines, pictures, uploaded):
     # Reuse the terminal's copy when scrolling. Drop it when a source changes.
-    if any(path in uploaded and uploaded[path][1] is not data
-           for *_, path, crop, data in pictures):
+    if len(uploaded) > 48 or any(
+        path in uploaded and uploaded[path][1] is not data for *_, path, crop, data in pictures
+    ):
         uploaded.clear()
     send("a=d,d=a,q=2" if uploaded else "a=d,d=A,q=2")
-    print("\x1b[3;1H\x1b[J" + "\r\n".join(lines), end="", flush=True)
+    print("\x1b[4;1H\x1b[J" + "\r\n".join(lines), end="", flush=True)
     pending = set()
     for row, col, width, rows, path, crop, data in pictures:
         for r in range(row, row + rows):
@@ -588,72 +719,76 @@ def draw(lines, pictures, uploaded):
 EVENT = re.compile(rb"\x1b(?:[\[O]([0-9;<]*[A-Za-z~])|_Gi=(\d+)[^\x1b]*?;([^\x1b]*)\x1b\\)")
 
 
-def run(title, downloads):
-    offset, follow = 0, True
-    lines, pending, uploaded = [], set(), {}
-    buffer = b""
+def run(downloads, pool):
+    tab = PREVIEW
+    grids = {PREVIEW: True, OUTPUT: True, CAPTURE: False}
+    offsets = dict.fromkeys(TABS, 0)
+    media = Media(pool)
+    pending, uploaded = set(), {}
     last_header = last_view = None
-    poll = last_reply = retry = 0
+    buffer = b""
+    poll = last_reply = retry = next_size = 0
     size = root = None
+    space = ""
+    total = pool.submit(workspace_size)
     while True:
         now = time.monotonic()
         current = os.get_terminal_size()
         if now >= poll or size != current:
-            anchor = lines[offset][0] if lines and not follow else None
-            file_root.cache_clear()
-            if size != current or root != file_root():
-                last_view = None
-            root = file_root()
+            if size != current:
+                last_header = last_view = None
             size = current
-            width = max(1, size.columns)
-            pinned = file_links(width)
-            if pinned:
-                pinned.append("")
-            pinned = pinned[:max(0, size.lines - 3)]
-            height = max(1, size.lines - 2 - len(pinned))
-            tasks, space = list(checklist()), media_size()
-            lines, pictures = document(width, height)
-            bottom = max(0, len(lines) - height)
-            if follow:
-                offset = bottom
-            else:
-                position = next((i for i, (key, _) in enumerate(lines) if key == anchor), offset)
-                offset = min(position, bottom)
-            poll = time.monotonic() + 1
-            if pictures:
+            width, height = max(1, size.columns), max(1, size.lines - 3)
+            file_root.cache_clear()
+            if root != file_root():
+                root = file_root()
+                last_view = None
+            items = files(tab)
+            if total is not None and total.done():
+                space = total.result()
+                total = None
+                next_size = now + 5
+            if total is None and now >= next_size:
+                total = pool.submit(workspace_size)
+            poll = now + 1
+            if uploaded or (grids[tab] and items):
                 # A hidden Herdr pane loses its graphics and stops answering.
                 send("i=99,s=1,v=1,a=q,f=24", b"\0\0\0")
-                # Remote uploads can delay the probe behind the picture itself.
                 expired = now >= retry if pending else now - last_reply > 3
                 if uploaded and expired:
                     uploaded.clear()
                     pending.clear()
                     last_view = None
 
-        heading = header(title, size.columns, tasks, downloads.status(now), space)
-        if last_header != (size, heading):
-            if last_header is None or last_header[0] != size:
-                print("\x1b[2;1H\x1b[2m" + "─" * size.columns + RESET, end="")
-            print(HOME + heading, end="", flush=True)
-            last_header = size, heading
-        images = ()
-        if pending or now - last_reply <= 3:
-            images = tuple(visible(pictures, offset, height, len(pinned)))
-        view = (pinned + [text for _, text in lines[offset:offset + height]], images)
-        if view != last_view:
+        heading, targets = header(width, tab, grids[tab], downloads.issues, space)
+        if heading != last_header:
+            print("\x1b[H" + "\r\n".join(heading[:size.lines]), end="", flush=True)
+            last_header = heading
+        graphics = bool(pending) or now - last_reply <= 3
+        lines, pictures = document(items, media, grids[tab] and graphics, width, height)
+        bottom = max(0, len(lines) - height)
+        offset = min(offsets[tab], bottom)
+        # Grid rows grow as stream headers arrive. Honour scrolls against the final layout.
+        if not media.loading and (not grids[tab] or graphics):
+            offsets[tab] = offset
+        images = tuple(visible(pictures, offset, height, media)) if size.lines > 3 else ()
+        media.prune(items)
+        view = (lines[offset:offset + height], images)
+        if size.lines > 3 and view != last_view:
             pending = draw(*view, uploaded)
             retry = time.monotonic() + 30
             last_view = view
 
         wait = max(0, poll - time.monotonic())
-        if downloads.started is not None:
-            wait = min(wait, 0.05)
-        if not select.select([sys.stdin], [], [], wait)[0]:
-            continue
-        chunk = os.read(sys.stdin.fileno(), 4096)
-        if not chunk:
-            return
-        buffer += chunk
+        if any(not job.done() for job in media.jobs.values()):
+            wait = min(wait, 0.1)
+        if not EVENT.search(buffer):
+            if not select.select([sys.stdin], [], [], wait)[0]:
+                continue
+            chunk = os.read(sys.stdin.fileno(), 4096)
+            if not chunk:
+                return
+            buffer += chunk
         consumed = 0
         for match in EVENT.finditer(buffer):
             consumed = match.end()
@@ -665,33 +800,68 @@ def run(title, downloads):
                 elif int(picture) in pending:
                     retry = 0
                 continue
-            delta = {b"A": -1, b"B": 1, b"5~": -height, b"6~": height,
-                     b"H": -bottom, b"F": bottom, b"1~": -bottom, b"4~": bottom}.get(key)
-            if key.startswith(b"<64;"):
-                delta = -3
-            if key.startswith(b"<65;"):
-                delta = 3
-            if delta is not None:
-                offset = min(bottom, max(0, offset + delta))
-                follow = offset == bottom
-        buffer = buffer[consumed:][-256:]
+            action = None
+            if key in (b"C", b"D"):
+                action = TABS[(TABS.index(tab) + (1 if key == b"C" else -1)) % len(TABS)]
+            elif click := re.fullmatch(rb"<0;(\d+);(\d+)M", key):
+                action = targets.get((int(click[2]), int(click[1])))
+            if action in TABS and action != tab:
+                tab = action
+                poll = 0
+            elif isinstance(action, bool) and action != grids[tab] and tab != CAPTURE:
+                grids[tab] = action
+                offsets[tab] = 0
+                poll = 0
+            else:
+                delta = {b"A": -1, b"B": 1, b"5~": -height, b"6~": height,
+                         b"H": -offset, b"F": math.inf, b"1~": -offset, b"4~": math.inf}.get(key)
+                if key.startswith(b"<64;"):
+                    delta = -3
+                if key.startswith(b"<65;"):
+                    delta = 3
+                if delta is not None:
+                    offsets[tab] = max(0, offset + delta)
+                    offset = min(bottom, offsets[tab])
+            if poll == 0:
+                break  # Recompute the new tab's scroll bounds before the next event.
+        buffer = buffer[consumed:]
+        if not consumed:
+            buffer = buffer[-256:]
+
+
+def announce():
+    """Let a kept Herdr terminal restart this program in the same workspace."""
+    token = os.environ.pop("OSC7577_TOKEN", None)
+    if not token:
+        return
+
+    def encode(path):
+        return base64.b64encode(os.fsencode(path)).decode("ascii")
+
+    args = f"{encode(sys.executable)},{encode(Path(__file__).absolute())}"
+    body = f"pid={os.getpid()}:time={int(time.time())}:argv={args}:cwd={encode(Path.cwd())}"
+    mac = hashlib.sha256(f"{body}:{token}".encode()).hexdigest()
+    print(f"\x1b]7577;{body}:mac={mac}\x1b\\", end="", flush=True)
 
 
 def main():
     for sig in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, lambda *_: sys.exit())
     old = termios.tcgetattr(sys.stdin)
+    announce()
     downloads = Downloads()
     worker = threading.Thread(target=downloads.work)
+    pool = ThreadPoolExecutor(max_workers=2)
     worker.start()
     try:
         tty.setcbreak(sys.stdin, termios.TCSANOW)
         print("\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[?1000h\x1b[?1006h\x1b[2J", end="", flush=True)
-        run(sys.argv[1], downloads)
+        run(downloads, pool)
     except KeyboardInterrupt:
         pass
     finally:
         downloads.stop.set()
+        pool.shutdown(wait=False, cancel_futures=True)
         worker.join()
         termios.tcsetattr(sys.stdin, termios.TCSANOW, old)
         print("\x1b[?1006l\x1b[?1000l\x1b[?7h\x1b[?25h\x1b[?1049l", end="", flush=True)

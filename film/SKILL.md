@@ -9,9 +9,7 @@ Each session lists direct links in `MEDIA.md`. The monitor downloads
 them into `media/` and shows the film's previews, outputs and captures.
 
 1. **Split** by film, keeping subjects that belong in the same film together.
-   Infer each format from the request. Use `short` for short-form films
-   including montages and `documentary` for documentaries. Ask only when
-   the subject, grouping or format is unclear.
+   Ask only when the subject or grouping is unclear.
 
    For one film, pass the request word for word. For several, write each
    request as if the user had asked for that film alone. Leave out how many
@@ -21,11 +19,10 @@ them into `media/` and shows the film's previews, outputs and captures.
    own notes or instructions to the brief.
 
 2. **Open** the workspaces one at a time. Run only the Bash block below, once
-   per film outside the sandbox. Replace `<format>` with `short` or
-   `documentary`, `<word>` with one lowercase word from the subject,
-   `<skill folder>` with this skill's absolute path and `<the request>`
-   with the request from step 1. If it contains a line `FILM_REQUEST`,
-   use another delimiter.
+   per film outside the sandbox. Replace `<word>` with one lowercase word
+   from the subject, `<skill folder>` with this skill's absolute path and
+   `<the request>` with the request from step 1. If it contains a line
+   `FILM_REQUEST`, use another delimiter.
 
 3. **Report** with one line for each film as your whole reply, without advice or
    a summary. If one failed, give its error instead.
@@ -37,10 +34,9 @@ them into `media/` and shows the film's previews, outputs and captures.
 ```bash
 set -euo pipefail
 skill="<skill folder>"
-format="<format>"
-brief=$(cat "$skill/formats/$format.md")
+brief=$(cat "$skill/session.md")
 if [[ $brief != *'<!-- end of brief -->' ]]; then
-  echo "Incomplete $format brief" >&2
+  echo "Incomplete film brief" >&2
   exit 1
 fi
 brief+=$(cat <<'FILM_REQUEST'

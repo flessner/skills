@@ -86,7 +86,7 @@ that job's stranded workers and check for missing frames before retrying.
 
 ## Media
 
-Only the main session appends download requests to `MEDIA.md`.
+Only the main session appends requests to `MEDIA.md`.
 Leave existing rows and markers intact. Use remote descriptions and
 metadata only. Reuse files in `media/` without listing them again.
 
@@ -97,19 +97,17 @@ approval, request only what writing or verification needs until then.
 Keep discoveries and backups in `RESEARCH.md` until needed.
 
 Link directly to identified images, videos or tracks. Only the bare URL
-follows the checkbox. Indent notes two spaces on line two. Keep
-discussion timestamps out of the checklist. Ask the user to supply
-protected tracks locally. Leave them off the download queue.
-For a downloadable track, append its URL and `Song` note together.
+follows the checkbox. Optionally add a note on the next line, indented
+two spaces. Keep discussion timestamps out of the checklist.
 
 ```markdown
 - [ ] https://example.org/still.jpg
-- [ ] https://example.org/track
-  Song
+  Hold on the empty room as the voices fade.
+- [ ] https://example.org/audio.wav
 ```
 
 - `[ ]` Outstanding, even if the file has arrived.
-- `[x]` Supplied. Verify the matching local file opens.
+- `[x]` Supplied. Verify the matching file in `media/` opens.
 - `[!]` Unavailable or unwanted. Skip it. Request an alternative if needed.
 
 When blocked, watch the required rows yourself in Bash with

@@ -66,10 +66,6 @@ work belonging to this film.
 
 ## Working rules
 
-Only use files in `capture/` when the user explicitly names them.
-Such files can be used directly wherever `media/` is allowed.
-Leave them in place and out of `MEDIA.md`.
-
 When discussing a particular moment in a song, make the time a link
 to that point in the exact recording. Link each moment separately.
 For example, `[1:12](https://youtu.be/<id>?t=72)`. If seeking isn't

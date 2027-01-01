@@ -31,8 +31,8 @@ MEDIA = Path("MEDIA.md")
 FILES = Path("media")
 PREVIEW = Path("preview")
 OUTPUT = Path("output")
-CAPTURE = Path("capture")
-TABS = (PREVIEW, OUTPUT, CAPTURE)
+TABS = (PREVIEW, OUTPUT)
+HEADER_ROWS = 2
 RESET = "\x1b[0m"
 DIM = "\x1b[2m"
 
@@ -544,30 +544,25 @@ def fit(text, width):
     return result + " " * width
 
 
-def header(width, tab, grid, issues, space):
-    """Use the same cell positions to display controls and handle clicks."""
+def header(width, tab, issues, space):
+    """Map the columns used by each tab to its click target."""
     targets = {}
-
-    def control(row, col, label, value, active):
-        for x in range(col, col + len(label)):
-            targets[row, x] = value
-        return ("\x1b[1m" if active else DIM) + label + RESET
-
     waiting, failed = issues
     counts = " ".join(f"{symbol}{n}" for symbol, n in (("~", waiting), ("!", failed)) if n)
     gap = "  " if width >= 38 else " "
-    labels = [t.name.title() for t in TABS]
-    if width < 5:
-        labels = [tab.name.title()[:width]]
-    elif len(gap.join(labels)) > width:
-        labels = [label[:max(1, (width - 2) // 3)] for label in labels]
+    tabs = TABS if width >= 3 else (tab,)
+    remaining = width - len(gap) * (len(tabs) - 1)
     left = ""
     col = 1
-    for t, name in zip(TABS if width >= 5 else [tab], labels):
+    for i, t in enumerate(tabs):
+        name = t.name.title()[:math.ceil(remaining / (len(tabs) - i))]
+        remaining -= len(name)
         if col > 1:
             left += gap
             col += len(gap)
-        left += control(1, col, name, t, t == tab)
+        for x in range(col, col + len(name)):
+            targets[x] = t
+        left += ("\x1b[1m" if t == tab else DIM) + name + RESET
         col += len(name)
     room = width - col + 1
     if len(counts) + 1 > room:
@@ -578,16 +573,7 @@ def header(width, tab, grid, issues, space):
     left += " " * (room - len(counts + pad + space))
     left += "\x1b[33m" + counts + RESET + pad + DIM + space + RESET
 
-    label = f"{tab}/"
-    right = ""
-    if tab != CAPTURE and width >= 10:
-        right = control(3, width - 9, "Grid", True, grid) + "  "
-        right += control(3, width - 3, "List", False, not grid)
-        width_left = width - 10
-        label = label if len(label) < width_left else ""
-    else:
-        width_left = width
-    return [left, DIM + "─" * width + RESET, fit(label, width_left) + right], targets
+    return [left, DIM + "─" * width + RESET], targets
 
 
 def file_line(item, info, width):
@@ -624,12 +610,12 @@ def grid_shape(width, height, ratios, other=0):
     return columns, (width + 2) // columns - 2, max(5, height - 1)
 
 
-def document(items, media, grid, width, height):
+def document(items, media, graphics, width, height):
     media.loading = False
     lines, pictures, tiles = [], [], []
     for item in items:
         info = media.metadata(item)
-        if grid and info.width and info.height:
+        if graphics and info.width and info.height:
             tiles.append((item, info, info.height / info.width / 2))
         else:
             lines.append(file_line(item, info, width))
@@ -687,7 +673,7 @@ def visible(pictures, offset, height, media):
         w, h = struct.unpack_from(">II", data, 16)
         y = start * h // rows
         crop = f"w={w},h={end * h // rows - y},y={y}"
-        yield top + start - offset + 4, col + 1, width, end - start, item.path, crop, data
+        yield HEADER_ROWS + 1 + top + start - offset, col + 1, width, end - start, item.path, crop, data
 
 
 def draw(lines, pictures, uploaded):
@@ -697,7 +683,7 @@ def draw(lines, pictures, uploaded):
     ):
         uploaded.clear()
     send("a=d,d=a,q=2" if uploaded else "a=d,d=A,q=2")
-    print("\x1b[4;1H\x1b[J" + "\r\n".join(lines), end="", flush=True)
+    print(f"\x1b[{HEADER_ROWS + 1};1H\x1b[J" + "\r\n".join(lines), end="", flush=True)
     pending = set()
     for row, col, width, rows, path, crop, data in pictures:
         for r in range(row, row + rows):
@@ -721,7 +707,6 @@ EVENT = re.compile(rb"\x1b(?:[\[O]([0-9;<]*[A-Za-z~])|_Gi=(\d+)[^\x1b]*?;([^\x1b
 
 def run(downloads, pool):
     tab = PREVIEW
-    grids = {PREVIEW: True, OUTPUT: True, CAPTURE: False}
     offsets = dict.fromkeys(TABS, 0)
     media = Media(pool)
     pending, uploaded = set(), {}
@@ -738,7 +723,7 @@ def run(downloads, pool):
             if size != current:
                 last_header = last_view = None
             size = current
-            width, height = max(1, size.columns), max(1, size.lines - 3)
+            width, height = max(1, size.columns), max(1, size.lines - HEADER_ROWS)
             file_root.cache_clear()
             if root != file_root():
                 root = file_root()
@@ -751,7 +736,7 @@ def run(downloads, pool):
             if total is None and now >= next_size:
                 total = pool.submit(workspace_size)
             poll = now + 1
-            if uploaded or (grids[tab] and items):
+            if uploaded or items:
                 # A hidden Herdr pane loses its graphics and stops answering.
                 send("i=99,s=1,v=1,a=q,f=24", b"\0\0\0")
                 expired = now >= retry if pending else now - last_reply > 3
@@ -760,21 +745,21 @@ def run(downloads, pool):
                     pending.clear()
                     last_view = None
 
-        heading, targets = header(width, tab, grids[tab], downloads.issues, space)
+        heading, targets = header(width, tab, downloads.issues, space)
         if heading != last_header:
             print("\x1b[H" + "\r\n".join(heading[:size.lines]), end="", flush=True)
             last_header = heading
         graphics = bool(pending) or now - last_reply <= 3
-        lines, pictures = document(items, media, grids[tab] and graphics, width, height)
+        lines, pictures = document(items, media, graphics, width, height)
         bottom = max(0, len(lines) - height)
         offset = min(offsets[tab], bottom)
         # Grid rows grow as stream headers arrive. Honour scrolls against the final layout.
-        if not media.loading and (not grids[tab] or graphics):
+        if not media.loading and graphics:
             offsets[tab] = offset
-        images = tuple(visible(pictures, offset, height, media)) if size.lines > 3 else ()
+        images = tuple(visible(pictures, offset, height, media)) if size.lines > HEADER_ROWS else ()
         media.prune(items)
         view = (lines[offset:offset + height], images)
-        if size.lines > 3 and view != last_view:
+        if size.lines > HEADER_ROWS and view != last_view:
             pending = draw(*view, uploaded)
             retry = time.monotonic() + 30
             last_view = view
@@ -802,15 +787,11 @@ def run(downloads, pool):
                 continue
             action = None
             if key in (b"C", b"D"):
-                action = TABS[(TABS.index(tab) + (1 if key == b"C" else -1)) % len(TABS)]
-            elif click := re.fullmatch(rb"<0;(\d+);(\d+)M", key):
-                action = targets.get((int(click[2]), int(click[1])))
+                action = OUTPUT if tab == PREVIEW else PREVIEW
+            elif click := re.fullmatch(rb"<0;(\d+);1M", key):
+                action = targets.get(int(click[1]))
             if action in TABS and action != tab:
                 tab = action
-                poll = 0
-            elif isinstance(action, bool) and action != grids[tab] and tab != CAPTURE:
-                grids[tab] = action
-                offsets[tab] = 0
                 poll = 0
             else:
                 delta = {b"A": -1, b"B": 1, b"5~": -height, b"6~": height,

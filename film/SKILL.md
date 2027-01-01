@@ -6,7 +6,7 @@ description: Launch film sessions when the user says "film".
 Your only task is to open one workspace per film and report the result.
 
 Each session lists direct links in `MEDIA.md`. The monitor downloads
-them into `media/` and shows the film's previews, outputs and captures.
+them into `media/` and shows the film's previews and outputs.
 
 1. **Split** by film, keeping subjects that belong in the same film together.
    Ask only when the subject or grouping is unclear.
@@ -63,7 +63,7 @@ films="$(jq -r .folder <<<"$parent")/.film"
 folder="$films/$name"
 mkdir -p "$films"
 echo '*' > "$films/.gitignore"
-mkdir "$folder" "$folder/capture"
+mkdir "$folder"
 
 # Pass arguments directly. Wait for Enter so a failed launch starts no work.
 open_pane() {

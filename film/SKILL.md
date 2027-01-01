@@ -47,19 +47,26 @@ brief+=$(cat <<'FILM_REQUEST'
 FILM_REQUEST
 )
 
-current=$(hc get "$HC_TERMINAL_ID" --json | jq -er '.labels["herdr.space"] // ""')
-# Match the sidebar's first slash and keep films out of disposable worktrees.
-parent=$(jq -nc '{jsonrpc:"2.0", id:1, method:"doc.get", params:{name:"herdr-app"}}' | hc connect |
-  jq -ec --arg current "$current" --arg cwd "$PWD" '
-    def title: if (.name // "") == "" then .folder | split("/") | last else .name end;
-    if .error then error(.error.message) else .result.value.spaces // [] end
-    | (map(select(.id == $current)) | first // {folder: $cwd} | title | split("/") | first) as $name
-    | {name: $name, folder: (map(select(title == $name)) | first.folder // $cwd)}')
+# The terminal can have moved since its workspace was created.
+cwd=$(hc get "$HC_TERMINAL_ID" --json | jq -r '.cwd // empty')
+# Keep new films beside existing ones and out of disposable worktrees.
+root=${cwd%/}
+root=${root%%/.film/*}
+root=${root%/.film}
+if [[ $root != /* || ! -d $root ]]; then
+  echo "Cannot resolve film folder from terminal directory: $cwd" >&2
+  exit 1
+fi
+if checkout=$(git -C "$root" rev-parse --show-toplevel 2>/dev/null); then
+  IFS= read -r -d '' first < <(git -C "$root" worktree list --porcelain -z)
+  main=${first#worktree }
+  if [[ $checkout != "$main" ]]; then root=$main; fi
+fi
 space="sp$(uuidgen | tr -d -)"
 tab="tb$(uuidgen | tr -d -)"
 name="<word>-$(uuidgen | head -c 4)"
-workspace="$(jq -r .name <<<"$parent")/$name"
-films="$(jq -r .folder <<<"$parent")/.film"
+workspace="${root##*/}/$name"
+films="$root/.film"
 folder="$films/$name"
 mkdir -p "$films"
 echo '*' > "$films/.gitignore"

@@ -81,6 +81,12 @@ For temporary work, run `mktemp -d --tmpdir "film.${PWD##*/}.XXXXXXXX"`
 from the project root. Remove your directory as soon as you no longer
 need it, even after a failed attempt.
 
+Run one memory-intensive job at a time, including preprocessing and
+previews. Start each with one worker. Use `render --workers 1` for
+HyperFrames renders. Increase concurrency only after measuring peak
+RAM and checking available memory. After a stall or failure, stop only
+that job's stranded workers and check for missing frames before retrying.
+
 ## Media
 
 Only the main session appends download requests to `MEDIA.md`.
@@ -259,6 +265,9 @@ the frame. Apply any requested reference technique to this subject.
 Preserve the subject's original appearance unless asked otherwise.
 Create effects locally. Give any text equal care.
 
+Prefer HyperFrames throughout. Before using another tool, check whether
+HyperFrames can achieve the intended result. If it can, use it.
+
 Work in your temporary directory at the preview dimensions above.
 If open, choose what suits this framing.
 Run `npx --offline -y hyperframes@0.10 snapshot`. Compare with the
@@ -299,6 +308,9 @@ longer part of the delivery. Keep no revision history there.
 
 Use only media from `media/`, unlisted or marked `[x]` in `MEDIA.md`.
 Create effects locally. Report missing material to the session.
+
+Prefer HyperFrames throughout. Before using another tool, check whether
+HyperFrames can achieve the intended result. If it can, use it.
 
 Use supplied narration where it matches the current spoken words.
 For missing passages use local `espeak-ng` in the script's language.

@@ -71,7 +71,9 @@ open_pane() {
     --label "herdr.space=$space" --label "herdr.tab=$tab" \
     -- bash -c 'read -rt 60 || exit 1; "$@"; exec "$SHELL" -i' film "$@" | jq -er .address
 }
-agent=$(open_pane claude --model claude-opus-5-6 --effort high -n "film/$name" "$brief")
+agent=$(open_pane env HYPERFRAMES_EXTRACT_CACHE_DIR=off \
+  HYPERFRAMES_HISTORY_ROOT="$folder/build/.history" \
+  claude --model claude-opus-5-6 --effort high -n "film/$name" "$brief")
 node "$skill/../herdr/scripts/name.mjs" "$space" "$workspace"
 monitor=$(open_pane python3 "$skill/monitor.py")
 hc ls --json --label "herdr.space=$space" --label "herdr.tab=$tab" |

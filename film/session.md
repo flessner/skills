@@ -61,8 +61,8 @@ Add no instructions through fields, files or messages.
 If production would change the approved story or narration, get
 approval for the revision before continuing.
 
-Between steps and before delivery, check temporary directories with
-this film's prefix. Remove only those this session or its agents abandoned.
+Between steps and before delivery, clear abandoned temporary and build
+work belonging to this film.
 
 ## Working rules
 
@@ -77,9 +77,10 @@ supported, give the time beside the recording link. For local-only
 recordings give the file and time. Never guess a timestamp.
 
 Reuse installed tools and existing caches. Avoid system-wide installs.
-For temporary work, run `mktemp -d --tmpdir "film.${PWD##*/}.XXXXXXXX"`
-from the project root. Remove your directory as soon as you no longer
-need it, even after a failed attempt.
+Use RAM-backed temporary storage for short-lived work. From the project
+root, run `mktemp -d --tmpdir "film.${PWD##*/}.XXXXXXXX"`.
+Keep large intermediates on disk. Remove temporary work promptly,
+including after failures.
 
 Run one memory-intensive job at a time, including preprocessing and
 previews. Start each with one worker. Use `render --workers 1` for
@@ -301,7 +302,8 @@ before writing and what can wait for production.
 Make the deliverables agreed in `SCRIPT.md`. Exercise editorial judgement
 wherever the user left room. Use 30 fps unless specified. Refer necessary
 changes to agreed intent or narration back to the session.
-Keep editable work in `build/`.
+Keep `build/` lean and editable. Remove superseded work as you go.
+Retain worthwhile previous iterations without their bulky intermediates.
 Put only current deliverables in `output/`. Choose suitable filenames.
 Replace your superseded outputs and remove any you made that are no
 longer part of the delivery. Keep no revision history there.

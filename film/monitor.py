@@ -31,8 +31,8 @@ MEDIA = Path("MEDIA.md")
 FILES = Path("media")
 PREVIEW = Path("preview")
 OUTPUT = Path("output")
-TABS = (PREVIEW, OUTPUT)
-HEADER_ROWS = 2
+SCRIPT = Path("SCRIPT.md")
+HEADER_ROWS = 1
 RESET = "\x1b[0m"
 DIM = "\x1b[2m"
 
@@ -529,10 +529,13 @@ class Media:
         self.used.clear()
 
 
-def fit(text, width):
+def clip(text, width):
     """Keep control characters out of the terminal and count wide characters."""
     result = ""
     for char in text:
+        if char in "\u200c\u200d":  # Zero-width join controls in prose.
+            result += char
+            continue
         if not char.isprintable():
             char = "?"
         cells = 2 if unicodedata.east_asian_width(char) in "WF" else 1
@@ -541,39 +544,129 @@ def fit(text, width):
                 break
             width -= cells
         result += char
-    return result + " " * width
+    return result, width
 
 
-def header(width, tab, issues, space):
+def fit(text, width):
+    line, padding = clip(text, width)
+    return line + " " * padding
+
+
+def wrap(text, width):
+    """Break at word boundaries where possible, measuring terminal cells."""
+    while text:
+        line, _ = clip(text, width)
+        if not line:  # A wide character in a one-column pane.
+            line = "?"
+        if len(line) < len(text) and not text[len(line)].isspace() and " " in line:
+            line = line.rsplit(" ", 1)[0]
+        yield line
+        text = text[len(line):].lstrip()
+
+
+def narration():
+    """Keep source line numbers for feedback, including gaps between paragraphs."""
+    try:
+        if SCRIPT.is_symlink() or not SCRIPT.is_file():
+            return None
+        text = SCRIPT.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return None
+    section = None
+    for number, line in enumerate(text.removesuffix("\n").split("\n"), 1):
+        line = line.strip()
+        if re.match(r"^#{1,2}(?:\s|$)", line):
+            if section is not None:
+                break
+            if re.fullmatch(r"##\s+Narration(?:\s+#+)?", line, re.I):
+                section = []
+        elif section is not None:
+            section.append((number, line))
+    return section
+
+
+def reading(section, width):
+    gutter = len(str(section[-1][0])) + 4 if section else 0
+    if gutter >= width:
+        gutter = 0
+    lines = []
+    words = 0
+    for number, text in section:
+        if not text:
+            lines.append("")
+            continue
+        style = ""
+        if match := re.fullmatch(r"#{3,6}\s+(.+?)(?:\s+#+)?", text):
+            style, text = "\x1b[1m", match[1]
+        elif re.fullmatch(r"\[[^\[\]]+\]", text):
+            style = DIM
+        else:
+            words += len(text.split())
+        prefix = DIM + f"{number:>{gutter - 2}}  " + RESET if gutter else ""
+        text = re.sub(r"\s", " ", text.expandtabs()).replace("\u00ad", "")
+        for row in wrap(text, min(76, width - gutter)):
+            lines.append(prefix + (style + row + RESET if style else row))
+            prefix = " " * gutter
+    minutes, seconds = divmod(round(words * 60 / 150), 60)
+    unit = "word" if words == 1 else "words"
+    return lines, f"{words:,} {unit}  ~{minutes}:{seconds:02}"
+
+
+def discover(previous, tab):
+    """Only newly available tabs should interrupt a manual selection."""
+    content = {
+        "Preview": files(PREVIEW) or None,
+        "Narration": narration(),
+        "Output": files(OUTPUT) or None,
+    }
+    tabs = [name for name, value in content.items() if value is not None]
+    new = [name for name in tabs if name not in previous]
+    if tab not in tabs or len(new) > 1:
+        tab = tabs[-1] if tabs else None
+    elif new:
+        tab = new[-1]
+    return tabs, tab, content.get(tab)
+
+
+def header(width, tabs, tab, issues, space, stats):
     """Map the columns used by each tab to its click target."""
+    if not tab:
+        return "", {}
+    bar = "\x1b[48;5;236;38;5;252m"
+    active = "\x1b[1;48;5;240;97m"
     targets = {}
+    if width < len(tabs):
+        tabs = [tab]
     waiting, failed = issues
     counts = " ".join(f"{symbol}{n}" for symbol, n in (("~", waiting), ("!", failed)) if n)
-    gap = "  " if width >= 38 else " "
-    tabs = TABS if width >= 3 else (tab,)
-    remaining = width - len(gap) * (len(tabs) - 1)
+    budget = width
+    if counts and width - len(counts) - 2 >= 2 * len(tabs) - 1:
+        budget -= len(counts) + 2
+    pad = " " if sum(len(t) + 2 for t in tabs) <= budget else ""
+    gap = " " if not pad and budget >= 2 * len(tabs) - 1 else ""
+    remaining = budget - len(gap) * (len(tabs) - 1)
+    limit = max(map(len, tabs))
+    while sum(min(len(t), limit) for t in tabs) > remaining:
+        limit -= 1
     left = ""
     col = 1
     for i, t in enumerate(tabs):
-        name = t.name.title()[:math.ceil(remaining / (len(tabs) - i))]
-        remaining -= len(name)
-        if col > 1:
-            left += gap
+        if i and gap:
+            left += bar + gap
             col += len(gap)
-        for x in range(col, col + len(name)):
+        label = pad + t[:limit] + pad
+        for x in range(col, col + len(label)):
             targets[x] = t
-        left += ("\x1b[1m" if t == tab else DIM) + name + RESET
-        col += len(name)
-    room = width - col + 1
-    if len(counts) + 1 > room:
-        counts = ""
-    if len(space) + (len(counts) + 3 if counts else 1) > room:
-        space = ""
-    pad = "  " if counts and space else ""
-    left += " " * (room - len(counts + pad + space))
-    left += "\x1b[33m" + counts + RESET + pad + DIM + space + RESET
+        left += (active if t == tab else bar) + label + RESET
+        col += len(label)
 
-    return [left, DIM + "─" * width + RESET], targets
+    room = width - col + 1
+    right = ""
+    for field, color in ((counts, "\x1b[33m"), (stats, bar), (space, bar)):
+        if field and len(field) + 2 <= room:
+            room -= len(field) + 2
+            right += "  " + color + field
+    return left + bar + " " * room + right + RESET, targets
 
 
 def file_line(item, info, width):
@@ -620,7 +713,7 @@ def document(items, media, graphics, width, height):
         else:
             lines.append(file_line(item, info, width))
     if not tiles:
-        return lines or [DIM + fit("Empty", width) + RESET], pictures
+        return lines, pictures
 
     other = [""] + lines if lines else []
     lines = []
@@ -676,14 +769,14 @@ def visible(pictures, offset, height, media):
         yield HEADER_ROWS + 1 + top + start - offset, col + 1, width, end - start, item.path, crop, data
 
 
-def draw(lines, pictures, uploaded):
+def draw(first_row, lines, pictures, uploaded):
     # Reuse the terminal's copy when scrolling. Drop it when a source changes.
     if len(uploaded) > 48 or any(
         path in uploaded and uploaded[path][1] is not data for *_, path, crop, data in pictures
     ):
         uploaded.clear()
     send("a=d,d=a,q=2" if uploaded else "a=d,d=A,q=2")
-    print(f"\x1b[{HEADER_ROWS + 1};1H\x1b[J" + "\r\n".join(lines), end="", flush=True)
+    print(f"\x1b[{first_row};1H\x1b[J" + "\r\n".join(lines), end="", flush=True)
     pending = set()
     for row, col, width, rows, path, crop, data in pictures:
         for r in range(row, row + rows):
@@ -702,12 +795,12 @@ def draw(lines, pictures, uploaded):
 
 
 # Graphics replies and scroll events arrive on the same stream, sometimes split.
-EVENT = re.compile(rb"\x1b(?:[\[O]([0-9;<]*[A-Za-z~])|_Gi=(\d+)[^\x1b]*?;([^\x1b]*)\x1b\\)")
+EVENT = re.compile(rb"\t|\x1b(?:[\[O]([0-9;<]*[A-Za-z~])|_Gi=(\d+)[^\x1b]*?;([^\x1b]*)\x1b\\)")
 
 
 def run(downloads, pool):
-    tab = PREVIEW
-    offsets = dict.fromkeys(TABS, 0)
+    tab, tabs = None, []
+    offsets = {}
     media = Media(pool)
     pending, uploaded = set(), {}
     last_header = last_view = None
@@ -723,12 +816,22 @@ def run(downloads, pool):
             if size != current:
                 last_header = last_view = None
             size = current
-            width, height = max(1, size.columns), max(1, size.lines - HEADER_ROWS)
+            width = max(1, size.columns)
             file_root.cache_clear()
             if root != file_root():
                 root = file_root()
                 last_view = None
-            items = files(tab)
+            tabs, tab, content = discover(tabs, tab)
+            top = HEADER_ROWS if tab else 0
+            height = max(0, size.lines - top)
+            items, pictures, stats = [], [], ""
+            if tab == "Narration":
+                lines, stats = reading(content, width)
+            elif tab:
+                items = content
+            else:
+                empty = DIM + "Empty"[:width].center(width) + RESET
+                lines = [""] * ((height - 1) // 2) + [empty]
             if total is not None and total.done():
                 space = total.result()
                 total = None
@@ -745,24 +848,25 @@ def run(downloads, pool):
                     pending.clear()
                     last_view = None
 
-        heading, targets = header(width, tab, downloads.issues, space)
-        if heading != last_header:
-            print("\x1b[H" + "\r\n".join(heading[:size.lines]), end="", flush=True)
-            last_header = heading
+        heading, targets = header(width, tabs, tab, downloads.issues, space, stats)
+        if heading and heading != last_header:
+            print("\x1b[H" + heading, end="", flush=True)
+        last_header = heading
         graphics = bool(pending) or now - last_reply <= 3
-        lines, pictures = document(items, media, graphics, width, height)
+        if items:
+            lines, pictures = document(items, media, graphics, width, height)
         bottom = max(0, len(lines) - height)
-        offset = min(offsets[tab], bottom)
+        offset = min(offsets.get(tab, 0), bottom)
         # Grid rows grow as stream headers arrive. Honour scrolls against the final layout.
-        if not media.loading and graphics:
+        if not items or (not media.loading and graphics):
             offsets[tab] = offset
-        images = tuple(visible(pictures, offset, height, media)) if size.lines > HEADER_ROWS else ()
+        images = tuple(visible(pictures, offset, height, media)) if height else ()
         media.prune(items)
-        view = (lines[offset:offset + height], images)
-        if size.lines > HEADER_ROWS and view != last_view:
+        view = (top + 1, lines[offset:offset + height], images)
+        if height and view != last_view:
             pending = draw(*view, uploaded)
             retry = time.monotonic() + 30
-            last_view = view
+        last_view = view
 
         wait = max(0, poll - time.monotonic())
         if any(not job.done() for job in media.jobs.values()):
@@ -785,12 +889,16 @@ def run(downloads, pool):
                 elif int(picture) in pending:
                     retry = 0
                 continue
+            if not tab:
+                continue
+            key = key or match[0]  # Plain Tab has no escape prefix.
             action = None
-            if key in (b"C", b"D"):
-                action = OUTPUT if tab == PREVIEW else PREVIEW
+            if key in (b"\t", b"Z", b"C", b"D"):
+                step = 1 if key in (b"\t", b"C") else -1
+                action = tabs[(tabs.index(tab) + step) % len(tabs)]
             elif click := re.fullmatch(rb"<0;(\d+);1M", key):
                 action = targets.get(int(click[1]))
-            if action in TABS and action != tab:
+            if action in tabs and action != tab:
                 tab = action
                 poll = 0
             else:

@@ -609,7 +609,13 @@ def reading(section, width):
             prefix = " " * gutter
     minutes, seconds = divmod(round(words * 60 / 150), 60)
     unit = "word" if words == 1 else "words"
-    return lines, f"{words:,} {unit}  ~{minutes}:{seconds:02}"
+    stats = f"{words:,} {unit}  ~{minutes}:{seconds:02}"
+    intro = [""]
+    for row in wrap(stats, width - gutter):
+        intro.append(" " * gutter + DIM + row + RESET)
+    if lines and lines[0]:
+        intro.append("")
+    return intro + lines
 
 
 def discover(previous, tab):
@@ -628,7 +634,7 @@ def discover(previous, tab):
     return tabs, tab, content.get(tab)
 
 
-def header(width, tabs, tab, issues, space, stats):
+def header(width, tabs, tab, issues, space):
     """Map the columns used by each tab to its click target."""
     if not tab:
         return [], {}
@@ -658,7 +664,7 @@ def header(width, tabs, tab, issues, space, stats):
 
     room = width - col + 1
     right = ""
-    for field, color in ((counts, "\x1b[33m"), (stats, DIM), (space, DIM)):
+    for field, color in ((counts, "\x1b[33m"), (space, DIM)):
         pad = "  " if right else ""
         if field and len(pad + field) < room:
             room -= len(pad + field)
@@ -821,9 +827,9 @@ def run(downloads, pool):
             tabs, tab, content = discover(tabs, tab)
             top = HEADER_ROWS if tab else 0
             height = max(0, size.lines - top)
-            items, pictures, stats = [], [], ""
+            items, pictures = [], []
             if tab == "Narration":
-                lines, stats = reading(content, width)
+                lines = reading(content, width)
             elif tab:
                 items = content
             else:
@@ -845,7 +851,7 @@ def run(downloads, pool):
                     pending.clear()
                     last_view = None
 
-        heading, targets = header(width, tabs, tab, downloads.issues, space, stats)
+        heading, targets = header(width, tabs, tab, downloads.issues, space)
         if heading and heading != last_header:
             print("\x1b[H" + "\r\n".join(heading[:size.lines]), end="", flush=True)
         last_header = heading

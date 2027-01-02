@@ -32,7 +32,7 @@ FILES = Path("media")
 PREVIEW = Path("preview")
 OUTPUT = Path("output")
 SCRIPT = Path("SCRIPT.md")
-HEADER_ROWS = 1
+HEADER_ROWS = 2
 RESET = "\x1b[0m"
 DIM = "\x1b[2m"
 
@@ -631,42 +631,39 @@ def discover(previous, tab):
 def header(width, tabs, tab, issues, space, stats):
     """Map the columns used by each tab to its click target."""
     if not tab:
-        return "", {}
-    bar = "\x1b[48;5;236;38;5;252m"
-    active = "\x1b[1;48;5;240;97m"
+        return [], {}
     targets = {}
-    if width < len(tabs):
+    if width < 2 * len(tabs) - 1:
         tabs = [tab]
     waiting, failed = issues
     counts = " ".join(f"{symbol}{n}" for symbol, n in (("~", waiting), ("!", failed)) if n)
-    budget = width
-    if counts and width - len(counts) - 2 >= 2 * len(tabs) - 1:
-        budget -= len(counts) + 2
-    pad = " " if sum(len(t) + 2 for t in tabs) <= budget else ""
-    gap = " " if not pad and budget >= 2 * len(tabs) - 1 else ""
-    remaining = budget - len(gap) * (len(tabs) - 1)
+    gap = "  " if width >= 38 else " "
+    remaining = width - len(gap) * (len(tabs) - 1)
+    if counts and remaining - len(counts) - 1 >= len(tabs):
+        remaining -= len(counts) + 1
     limit = max(map(len, tabs))
     while sum(min(len(t), limit) for t in tabs) > remaining:
         limit -= 1
     left = ""
     col = 1
     for i, t in enumerate(tabs):
-        if i and gap:
-            left += bar + gap
+        if i:
+            left += gap
             col += len(gap)
-        label = pad + t[:limit] + pad
+        label = t[:limit]
         for x in range(col, col + len(label)):
             targets[x] = t
-        left += (active if t == tab else bar) + label + RESET
+        left += ("\x1b[1m" if t == tab else DIM) + label + RESET
         col += len(label)
 
     room = width - col + 1
     right = ""
-    for field, color in ((counts, "\x1b[33m"), (stats, bar), (space, bar)):
-        if field and len(field) + 2 <= room:
-            room -= len(field) + 2
-            right += "  " + color + field
-    return left + bar + " " * room + right + RESET, targets
+    for field, color in ((counts, "\x1b[33m"), (stats, DIM), (space, DIM)):
+        pad = "  " if right else ""
+        if field and len(pad + field) < room:
+            room -= len(pad + field)
+            right += pad + color + field + RESET
+    return [left + " " * room + right, DIM + "─" * width + RESET], targets
 
 
 def file_line(item, info, width):
@@ -850,7 +847,7 @@ def run(downloads, pool):
 
         heading, targets = header(width, tabs, tab, downloads.issues, space, stats)
         if heading and heading != last_header:
-            print("\x1b[H" + heading, end="", flush=True)
+            print("\x1b[H" + "\r\n".join(heading[:size.lines]), end="", flush=True)
         last_header = heading
         graphics = bool(pending) or now - last_reply <= 3
         if items:
